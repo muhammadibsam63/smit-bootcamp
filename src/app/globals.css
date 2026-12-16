@@ -53,7 +53,8 @@
 html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 
 body {
-  background: var(--color-bg);
+  background: radial-gradient(1200px 600px at 50% -10%, rgba(57, 127, 193, 0.07), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(227, 169, 79, 0.05), transparent 55%), var(--color-bg);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-inter), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
