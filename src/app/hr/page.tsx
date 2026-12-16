@@ -46,25 +46,31 @@ export default function HrOverview() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow"><Sparkles className="h-3.5 w-3.5" /> HR Command Center</p>
-          <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold tracking-[-0.03em] text-primary sm:text-[2rem]">Platform overview</h2>
-          <p className="mt-1.5 text-sm text-muted">A live snapshot of people, academics and operations. Every number comes from the database.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/hr/users" className="btn btn-primary btn-sm"><UserPlus className="h-4 w-4" /> New user</Link>
-          <Link href="/hr/bootcamps" className="btn btn-secondary btn-sm"><BookOpen className="h-4 w-4" /> New bootcamp</Link>
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] p-6 text-white shadow-[0_30px_70px_-30px_rgba(40,104,168,0.7)] sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur"><Sparkles className="h-3.5 w-3.5" /> HR Command Center</span>
+            <h2 className="mt-3 font-display text-[1.9rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">Platform overview</h2>
+            <p className="mt-2 max-w-xl text-sm text-white/80">A live snapshot of people, academics and operations. Every number comes from the database.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/hr/users" className="btn btn-white btn-sm group"><UserPlus className="h-4 w-4" /> New user</Link>
+            <Link href="/hr/bootcamps" className="btn btn-outline-light btn-sm"><BookOpen className="h-4 w-4" /> New bootcamp</Link>
+          </div>
         </div>
       </div>
 
       <StaggerGroup className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4" stagger={0.06}>
         {cards.map((c) => (
           <StaggerItem key={c.label}>
-            <Link href={c.href} className="card card-hover flex h-full flex-col p-4 sm:p-5">
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.tone}`}><c.icon className="h-5 w-5" /></span>
-              <p className="mt-3.5 font-display text-[1.7rem] font-extrabold leading-none tracking-tight text-primary"><CountUp value={c.value} /></p>
-              <p className="mt-1.5 text-xs font-medium text-muted sm:text-[13px]">{c.label}</p>
+            <Link href={c.href} className="card card-hover group relative flex h-full flex-col overflow-hidden p-4 sm:p-5">
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-royal/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+              <span className={`flex h-11 w-11 items-center justify-center rounded-xl shadow-sm ring-1 ring-black/5 ${c.tone} transition-transform duration-300 group-hover:scale-110`}><c.icon className="h-5 w-5" /></span>
+              <p className="mt-4 font-display text-[1.9rem] font-extrabold leading-none tracking-tight text-primary"><CountUp value={c.value} /></p>
+              <p className="mt-1.5 text-xs font-semibold text-muted sm:text-[13px]">{c.label}</p>
             </Link>
           </StaggerItem>
         ))}
