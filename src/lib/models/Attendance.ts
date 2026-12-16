@@ -6,7 +6,7 @@ export interface IAttendance extends Document {
   status: "present" | "absent" | "late" | "excused";
   checkInAt?: Date;
   checkOutAt?: Date;
-  method?: "self" | "manual";
+  method?: "self" | "manual" | "qr";
   markedBy?: mongoose.Types.ObjectId;
   notes?: string;
   checkInGeo?: { latitude?: number; longitude?: number; accuracy?: number; distanceMeters?: number; verified?: boolean; at?: Date };
@@ -25,7 +25,7 @@ const AttendanceSchema = new Schema<IAttendance>({
   status: { type: String, enum: ["present", "absent", "late", "excused"], required: true },
   checkInAt: Date,
   checkOutAt: Date,
-  method: { type: String, enum: ["self", "manual"], default: "manual" },
+      method: { type: String, enum: ["self", "manual", "qr"], default: "manual" },
   checkInGeo: GeoPointSchema,
   checkOutGeo: GeoPointSchema,
   workedMinutes: Number,

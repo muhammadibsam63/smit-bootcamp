@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, GraduationCap, BookOpen, ClipboardList, CalendarCheck, Award, ArrowRight, UserPlus, Layers, FileText, ShieldCheck, Sparkles } from "lucide-react";
+import { Users, GraduationCap, BookOpen, ClipboardList, CalendarCheck, Award, ArrowRight, UserPlus, Layers, FileText, ShieldCheck, Sparkles, QrCode, UserCheck, UserX, Clock3 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
 import { Badge } from "@/components/ui/Badge";
 import { CountUp } from "@/components/motion/CountUp";
@@ -12,19 +12,29 @@ const PIE_COLORS = ["#2868a8", "#397fc1", "#e3a94f", "#26896a", "#7c6bb8", "#c94
 export default function HrOverview() {
   const [stats, setStats] = useState<any>(null);
   const [apps, setApps] = useState<any[]>([]);
+  const [roster, setRoster] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const [qrToken, setQrToken] = useState<string | null>(null);
+  const [qrExpires, setQrExpires] = useState<string | null>(null);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState("");
 
   useEffect(() => {
     Promise.all([
       fetch("/api/stats", { credentials: "include" }).then((r) => r.json()),
       fetch("/api/applications", { credentials: "include" }).then((r) => r.json()),
-    ]).then(([s, a]) => { setStats(s.data); setApps((a.data?.items || []).slice(0, 6)); }).catch(() => {}).finally(() => setLoading(false));
+      fetch("/api/attendance/roster", { credentials: "include" }).then((r) => r.json()),
+    ]).then(([s, a, r]) => { setStats(s.data); setApps((a.data?.items || []).slice(0, 6)); setRoster(r.data); }).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="space-y-6"><div className="skeleton h-20 w-72" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <div key={i} className="skeleton h-32" />)}</div><div className="skeleton h-72" /></div>;
   const t = stats?.totals || {};
   const cards = [
     { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]", href: "/hr/users" },
+    { label: "Present Today", value: stats?.todayAttendance?.present ?? 0, icon: UserCheck, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/attendance" },
+    { label: "Late Today", value: stats?.todayAttendance?.late ?? 0, icon: Clock3, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/attendance" },
+    { label: "Absent Today", value: stats?.todayAttendance?.absent ?? 0, icon: UserX, tone: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", href: "/hr/attendance" },
     { label: "Mentors", value: t.mentors ?? 0, icon: GraduationCap, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/users" },
     { label: "Staff", value: t.staff ?? 0, icon: UserPlus, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/users" },
     { label: "Bootcamps", value: t.bootcamps ?? 0, icon: BookOpen, tone: "bg-[#397fc1]/12 text-[#2868a8] dark:text-[#7bb3e6]", href: "/hr/bootcamps" },
@@ -35,6 +45,21 @@ export default function HrOverview() {
   ];
   const pieData = Object.entries(stats?.statusDist || {}).map(([name, value]) => ({ name: name.replace(/_/g, " "), value: Number(value) }));
   const barData = Object.entries(stats?.monthlyEnrollments || {}).map(([name, value]) => ({ name, value: Number(value) }));
+  const generateQr = async () => {
+    setQrLoading(true); setQrError("");
+    try {
+      const res = await fetch("/api/attendance/qr-token", { method: "POST", credentials: "include" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not generate QR");
+      setQrToken(json.data.token);
+      setQrExpires(json.data.expiresAt);
+      const QRCode = (await import("qrcode")).default;
+      const url = await QRCode.toDataURL(json.data.url, { width: 260, margin: 2, color: { dark: "#203d59", light: "#ffffff" } });
+      setQrUrl(url);
+    } catch (e: any) { setQrError(e.message || "Could not generate QR"); }
+    setQrLoading(false);
+  };
+
   const quickActions = [
     { href: "/hr/users", label: "Manage users", desc: "Create accounts & roles", icon: Users },
     { href: "/hr/applications", label: "Review applications", desc: "Move applicants forward", icon: ClipboardList },
@@ -185,6 +210,62 @@ export default function HrOverview() {
           </div>
         </div>
       </Reveal>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Reveal>
+          <div className="card h-full p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="icon-tile h-10 w-10 rounded-xl"><QrCode className="h-5 w-5" /></span>
+                <div><h3 className="font-display text-[16px] font-bold text-primary">QR check-in</h3><p className="text-xs text-muted">Open a QR code. Students scan it to check in.</p></div>
+              </div>
+              <button onClick={generateQr} disabled={qrLoading} className="btn btn-primary btn-sm">{qrLoading ? "Generating…" : (qrUrl ? "Refresh QR" : "Open QR")}</button>
+            </div>
+            <div className="mt-5 flex flex-col items-center gap-3">
+              {qrUrl ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={qrUrl} alt="Attendance QR code" className="h-56 w-56 rounded-2xl border border-border bg-white p-2 shadow-lg" />
+                  <p className="text-center text-xs text-muted">Valid until {qrExpires ? new Date(qrExpires).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}. Students must be signed in.</p>
+                </>
+              ) : (
+                <div className="flex h-56 w-56 items-center justify-center rounded-2xl border border-dashed border-border bg-bg/40 text-center text-xs text-muted">{qrError || "Click Open QR to generate a code."}</div>
+              )}
+              {qrError && <p className="text-xs text-[#a83a3a]">{qrError}</p>}
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.08}>
+          <div className="card h-full p-5 sm:p-6">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-[16px] font-bold text-primary">Absent today</h3>
+                <p className="text-xs text-muted">Students who have not checked in yet.</p>
+              </div>
+              <span className="rounded-full bg-[#c94747]/12 px-3 py-1 text-xs font-bold text-[#a83a3a]">{roster?.absentCount ?? 0}</span>
+            </div>
+            <div className="max-h-72 space-y-1 overflow-y-auto">
+              {(roster?.absent || []).length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted">Everyone has checked in.</p>
+              ) : (roster.absent).map((a: any) => (
+                <div key={a.student.id} className="flex items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-light-blue/50">
+                  {a.student.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={a.student.avatarUrl} alt="" className="h-9 w-9 rounded-xl object-cover" />
+                  ) : (
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#c94747]/20 to-[#e3a94f]/20 font-display text-xs font-extrabold text-[#a83a3a]">{a.student.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-primary">{a.student.name}</p>
+                    <p className="truncate text-xs text-muted">{a.student.email}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </div>
     </div>
   );
 }

@@ -41,7 +41,7 @@ const faqs = [
   { q: "How long does the review take?", a: "The admissions team reviews applications and contacts you by email with the next steps. Timelines can differ by cohort." },
   { q: "How does daily attendance work?", a: "Students check in and check out from the portal during the daily shift (Asia/Karachi). Attendance appears on the calendar and history with times and duration." },
   { q: "What if I forget to check in or out?", a: "You can send a correction request from your attendance page. HR reviews the request and updates the record if it is approved." },
-  { q: "How do I get a login account?", a: "Accounts are created by HR only. There is no public sign-up. Once your account is ready, sign in from the Login page." },
+  { q: "How do I get a login account?", a: "Accounts are created by HR only. There is no public sign-up. Need access or help with your password? Contact your administrator. Once your account is ready, sign in from the Login page." },
   { q: "Can I install the portal as an app?", a: "Yes. Use the Install App button in the top bar. On Android use the browser install prompt; on iPhone use Share → Add to Home Screen." },
 ];
 
@@ -90,6 +90,11 @@ export default function Home() {
     <>
       {/* ---------- HERO ---------- */}
       <section className="hero-glow relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-[#397fc1]/20 blur-3xl animate-blob" />
+          <div className="absolute right-0 top-0 h-[30rem] w-[30rem] rounded-full bg-[#e3a94f]/18 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
+          <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#2868a8]/15 blur-3xl animate-blob" style={{ animationDelay: "-11s" }} />
+        </div>
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-[#397fc1]/15 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute right-0 top-0 h-80 w-80 rounded-full bg-[#e3a94f]/15 blur-3xl animate-blob" style={{ animationDelay: "-7s" }} aria-hidden="true" />

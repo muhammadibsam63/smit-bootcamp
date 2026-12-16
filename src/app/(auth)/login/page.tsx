@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Suspense } from "react";
 import { Eye, EyeOff, Mail, Lock, ShieldCheck, CalendarCheck, Award, ArrowLeft, AlertCircle, KeyRound, ArrowRight, Sparkles, Loader2, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 
@@ -11,8 +12,10 @@ import { LogoMark } from "@/components/Logo";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const DEST: Record<string, string> = { hr: "/hr", staff: "/staff", mentor: "/mentor", student: "/student" };
 
-export default function Login() {
+function LoginInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next");
   const { refresh, user, loading: authLoading } = useAuth();
   const reduce = useReducedMotion();
   const [email, setEmail] = useState("");
@@ -24,8 +27,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user?.role) router.replace(DEST[user.role] || "/student");
-  }, [authLoading, user, router]);
+    if (!authLoading && user?.role) router.replace(next || DEST[user.role] || "/student");
+  }, [authLoading, user, router, next]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +48,7 @@ export default function Login() {
         return;
       }
       await refresh();
-      router.replace(DEST[json.data?.role] || "/student");
+      router.replace(next || DEST[json.data?.role] || "/student");
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);
@@ -129,7 +132,12 @@ export default function Login() {
       </aside>
 
       {/* ---------- Form panel ---------- */}
-      <main className="relative flex min-h-screen flex-col bg-bg">
+      <main className="relative flex min-h-screen flex-col bg-bg overflow-hidden">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#397fc1]/12 blur-3xl animate-blob" />
+          <div className="absolute right-0 bottom-1/4 h-80 w-80 rounded-full bg-[#e3a94f]/10 blur-3xl animate-blob" style={{ animationDelay: "-5s" }} />
+          <div className="absolute inset-0 bg-grid opacity-40" />
+        </div>
         {/* Mobile / tablet header: compact brand + welcome band */}
         <div className="relative overflow-hidden bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] px-5 pb-14 pt-5 text-white lg:hidden">
           <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-[#e3a94f]/30 blur-2xl" aria-hidden="true" />
@@ -153,7 +161,7 @@ export default function Login() {
               <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-royal-dark dark:hover:text-royal"><ArrowLeft className="h-4 w-4" /> Back to website</Link>
             </div>
 
-            <motion.div className="card p-6 shadow-[0_30px_70px_-34px_rgba(40,104,168,0.55)] sm:p-8" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05, ease: EASE }}>
+            <motion.div className="relative card glass p-6 shadow-[0_40px_90px_-36px_rgba(40,104,168,0.6)] ring-1 ring-white/60 sm:p-8" initial={reduce ? false : { opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.55, delay: 0.05, ease: EASE }}>
               <div className="hidden lg:block">
                 <span className="icon-tile"><Sparkles className="h-5 w-5" /></span>
                 <h2 className="mt-4 font-display text-[1.65rem] font-extrabold tracking-tight text-primary">Welcome back</h2>
@@ -214,8 +222,8 @@ export default function Login() {
                 </button>
               </form>
 
-              <div className="mt-6 rounded-xl bg-light-blue/60 px-4 py-3 text-center text-xs leading-relaxed text-muted">
-                Accounts are created by HR only. Public sign-up is not available.
+              <div className="mt-6 rounded-xl border border-border/70 bg-light-blue/60 px-4 py-3 text-center text-xs leading-relaxed text-muted">
+                Need access or help with your password? Contact your administrator.
               </div>
             </motion.div>
 
@@ -232,5 +240,13 @@ export default function Login() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={null}>
+      <LoginInner />
+    </Suspense>
   );
 }

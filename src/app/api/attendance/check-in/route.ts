@@ -16,6 +16,22 @@ export async function POST(req: NextRequest) {
     let body: any = {};
     try { body = await req.json(); } catch { /* empty body is fine */ }
 
+    // Optional QR token issued by HR/staff/mentor: lets a student check in by scanning a QR code.
+    let qrIssuer: string | null = null;
+    let viaQr = false;
+    if (body?.token) {
+      try {
+        const SECRET = new TextEncoder().encode(process.env.SESSION_SECRET || "dev-secret-change-me-in-production-please-32chars");
+        const { jwtVerify } = await import("jose");
+        const { payload } = await jwtVerify(body.token, SECRET);
+        if (payload.type !== "attendance-qr") throw new Error("bad type");
+        qrIssuer = String(payload.hrId || "");
+        viaQr = true;
+      } catch {
+        return fail("Invalid or expired QR code. Ask HR to refresh it.", 400);
+      }
+    }
+
     const { policy } = await getPolicy();
     const now = new Date();
     const date = dayStartInTz(now, policy.timezone);
@@ -31,11 +47,17 @@ export async function POST(req: NextRequest) {
     const existing = await Attendance.findOne({ studentId: s.id, date });
     if (existing?.checkInAt) return fail("You have already checked in today.", 409);
 
-    const geo = checkLocation(policy, body);
-    if (!geo.ok) return fail(geo.error, geo.status);
+    let geo: any;
+    if (viaQr) {
+      geo = { ok: true, geo: { verified: true, method: "qr", issuedBy: qrIssuer, at: now } };
+    } else {
+      const r = checkLocation(policy, body);
+      if (!r.ok) return fail(r.error, r.status);
+      geo = r;
+    }
 
     const status: "present" | "late" = minutesOfDayInTz(now, policy.timezone) > parseHHMM(policy.shiftStart) + policy.graceMinutes ? "late" : "present";
-    const fields = { status, checkInAt: now, method: "self" as const, checkInGeo: geo.geo, ...(batchId ? { batchId } : {}) };
+    const fields = { status, checkInAt: now, method: (viaQr ? "qr" : "self") as "self" | "manual" | "qr", checkInGeo: geo.geo, ...(batchId ? { batchId } : {}) };
     const item = existing
       ? await Attendance.findByIdAndUpdate(existing._id, { $set: fields }, { new: true })
       : await Attendance.create({ studentId: s.id, date, ...fields });

@@ -43,3 +43,5 @@ next-env.d.ts
 # local qa artifacts
 /screenshots
 /QA-REPORT.md
+
+.vercel

@@ -16,6 +16,19 @@ export async function GET() {
       User.countDocuments({ role: "student" }), User.countDocuments({ role: "mentor" }), User.countDocuments({ role: "staff" }),
       Bootcamp.countDocuments(), Batch.countDocuments(), Application.countDocuments(), Enrollment.countDocuments(), Assignment.countDocuments(), Certificate.countDocuments(), Stipend.countDocuments(),
     ]);
+    // Today's attendance counts (Asia/Karachi day)
+    let todayPresent = 0, todayLate = 0, todayCheckedOut = 0;
+    try {
+      const { getPolicy } = await import("@/lib/attendance-server");
+      const { dayStartInTz } = await import("@/lib/attendance");
+      const { policy } = await getPolicy();
+      const date = dayStartInTz(new Date(), policy.timezone);
+      const todayRecs = await Attendance.find({ date });
+      todayRecs.forEach((r: any) => {
+        if (r.checkInAt) { if (r.status === "late") todayLate++; else todayPresent++; }
+        if (r.checkOutAt) todayCheckedOut++;
+      });
+    } catch { /* ignore */ }
     const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const att = await Attendance.find({ date: { $gte: since } });
     const present = att.filter((a: any) => a.status === "present").length;
@@ -26,6 +39,6 @@ export async function GET() {
     const enrollmentsList = await Enrollment.find().select("createdAt");
     const monthly: Record<string, number> = {};
     enrollmentsList.forEach((e: any) => { const k = new Date(e.createdAt).toISOString().slice(0, 7); monthly[k] = (monthly[k] || 0) + 1; });
-    return ok({ totals: { students, mentors, staff, bootcamps, batches, applications, enrollments, assignments, certificates, stipends }, attendanceRate: Math.round((present / totalAtt) * 100), statusDist, monthlyEnrollments: monthly });
+    return ok({ totals: { students, mentors, staff, bootcamps, batches, applications, enrollments, assignments, certificates, stipends }, attendanceRate: Math.round((present / totalAtt) * 100), statusDist, monthlyEnrollments: monthly, todayAttendance: { present: todayPresent, late: todayLate, checkedOut: todayCheckedOut, totalStudents: students, absent: Math.max(0, students - (todayPresent + todayLate)) } });
   } catch (e) { return handleApiError(e); }
 }
