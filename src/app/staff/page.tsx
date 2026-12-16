@@ -36,10 +36,21 @@ export default function StaffOverview() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      <div>
-        <p className="eyebrow"><Sparkles className="h-3.5 w-3.5" /> Staff Workspace</p>
-        <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold tracking-[-0.03em] text-primary sm:text-[2rem]">Operations overview</h2>
-        <p className="mt-1.5 text-sm text-muted">Process applications, mark attendance, support students and keep records accurate.</p>
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#26896a] via-[#2fa57f] to-[#3aab88] p-6 text-white shadow-[0_30px_70px_-30px_rgba(38,137,106,0.7)] sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur"><Sparkles className="h-3.5 w-3.5" /> Staff Workspace</span>
+            <h2 className="mt-3 font-display text-[1.9rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">Operations overview</h2>
+            <p className="mt-2 max-w-xl text-sm text-white/85">Process applications, mark attendance, support students and keep records accurate.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/staff/applications" className="btn btn-white btn-sm group"><ClipboardList className="h-4 w-4" /> Applications</Link>
+            <Link href="/staff/students" className="btn btn-outline-light btn-sm"><Users className="h-4 w-4" /> Students</Link>
+          </div>
+        </div>
       </div>
 
       <StaggerGroup className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4" stagger={0.07}>
