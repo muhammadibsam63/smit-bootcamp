@@ -1,0 +1,55 @@
+import mongoose, { Schema, Document, Model } from "mongoose";
+
+/** One configurable daily attendance policy (singleton, key = "default"). */
+export interface IAttendanceSettings extends Document {
+  key: string;
+  timezone: string;
+  shiftStart: string;
+  shiftEnd: string;
+  graceMinutes: number;
+  geofenceEnabled: boolean;
+  campusId?: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+const AttendanceSettingsSchema = new Schema<IAttendanceSettings>({
+  key: { type: String, required: true, unique: true, default: "default" },
+  timezone: { type: String, default: "Asia/Karachi" },
+  shiftStart: { type: String, default: "17:00" },
+  shiftEnd: { type: String, default: "23:00" },
+  graceMinutes: { type: Number, default: 15 },
+  geofenceEnabled: { type: Boolean, default: false },
+  campusId: { type: Schema.Types.ObjectId, ref: "Campus" },
+}, { timestamps: true });
+export const AttendanceSettings: Model<IAttendanceSettings> =
+  mongoose.models.AttendanceSettings || mongoose.model<IAttendanceSettings>("AttendanceSettings", AttendanceSettingsSchema);
+
+/** A request to fix a missing or wrong attendance time. HR approves or rejects it. */
+export interface IAttendanceCorrection extends Document {
+  userId: mongoose.Types.ObjectId;
+  date: Date;
+  kind: "missing_check_in" | "missing_check_out" | "time_correction";
+  requestedCheckInAt?: Date;
+  requestedCheckOutAt?: Date;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  reviewedBy?: mongoose.Types.ObjectId;
+  reviewNote?: string;
+  reviewedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+const AttendanceCorrectionSchema = new Schema<IAttendanceCorrection>({
+  userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  date: { type: Date, required: true, index: true },
+  kind: { type: String, enum: ["missing_check_in", "missing_check_out", "time_correction"], default: "time_correction" },
+  requestedCheckInAt: Date,
+  requestedCheckOutAt: Date,
+  reason: { type: String, required: true },
+  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", index: true },
+  reviewedBy: { type: Schema.Types.ObjectId, ref: "User" },
+  reviewNote: String,
+  reviewedAt: Date,
+}, { timestamps: true });
+export const AttendanceCorrection: Model<IAttendanceCorrection> =
+  mongoose.models.AttendanceCorrection || mongoose.model<IAttendanceCorrection>("AttendanceCorrection", AttendanceCorrectionSchema);

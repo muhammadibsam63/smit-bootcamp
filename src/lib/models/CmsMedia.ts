@@ -1,0 +1,7 @@
+import mongoose, { Schema, Document, Model } from "mongoose";
+export interface ICmsPage extends Document { slug: string; title: string; content: string; status: "draft"|"published"; seoTitle?: string; seoDescription?: string; updatedBy?: mongoose.Types.ObjectId; createdAt: Date; updatedAt: Date; }
+const CmsPageSchema = new Schema<ICmsPage>({ slug: { type: String, required: true, unique: true, index: true }, title: { type: String, required: true }, content: { type: String, default: "" }, status: { type: String, enum: ["draft","published"], default: "draft", index: true }, seoTitle: String, seoDescription: String, updatedBy: { type: Schema.Types.ObjectId, ref: "User" } }, { timestamps: true });
+export const CmsPage: Model<ICmsPage> = mongoose.models.CmsPage || mongoose.model<ICmsPage>("CmsPage", CmsPageSchema);
+export interface IMedia extends Document { name: string; url: string; publicId?: string; type: string; size?: number; uploadedBy: mongoose.Types.ObjectId; createdAt: Date; updatedAt: Date; }
+const MediaSchema = new Schema<IMedia>({ name: { type: String, required: true }, url: { type: String, required: true }, publicId: String, type: { type: String, required: true }, size: Number, uploadedBy: { type: Schema.Types.ObjectId, ref: "User", required: true } }, { timestamps: true });
+export const Media: Model<IMedia> = mongoose.models.Media || mongoose.model<IMedia>("Media", MediaSchema);

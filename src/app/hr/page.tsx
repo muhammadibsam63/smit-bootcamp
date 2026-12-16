@@ -1,0 +1,184 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Users, GraduationCap, BookOpen, ClipboardList, CalendarCheck, Award, ArrowRight, UserPlus, Layers, FileText, ShieldCheck, Sparkles } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
+import { Badge } from "@/components/ui/Badge";
+import { CountUp } from "@/components/motion/CountUp";
+import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
+
+const PIE_COLORS = ["#2868a8", "#397fc1", "#e3a94f", "#26896a", "#7c6bb8", "#c94747", "#5aa0dc"];
+
+export default function HrOverview() {
+  const [stats, setStats] = useState<any>(null);
+  const [apps, setApps] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/stats", { credentials: "include" }).then((r) => r.json()),
+      fetch("/api/applications", { credentials: "include" }).then((r) => r.json()),
+    ]).then(([s, a]) => { setStats(s.data); setApps((a.data?.items || []).slice(0, 6)); }).catch(() => {}).finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <div className="space-y-6"><div className="skeleton h-20 w-72" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <div key={i} className="skeleton h-32" />)}</div><div className="skeleton h-72" /></div>;
+  const t = stats?.totals || {};
+  const cards = [
+    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]", href: "/hr/users" },
+    { label: "Mentors", value: t.mentors ?? 0, icon: GraduationCap, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/users" },
+    { label: "Staff", value: t.staff ?? 0, icon: UserPlus, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/users" },
+    { label: "Bootcamps", value: t.bootcamps ?? 0, icon: BookOpen, tone: "bg-[#397fc1]/12 text-[#2868a8] dark:text-[#7bb3e6]", href: "/hr/bootcamps" },
+    { label: "Batches", value: t.batches ?? 0, icon: Layers, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/hr/batches" },
+    { label: "Applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/applications" },
+    { label: "Enrollments", value: t.enrollments ?? 0, icon: FileText, tone: "bg-[#5aa0dc]/18 text-[#2868a8] dark:text-[#8fc0ee]", href: "/hr/batches" },
+    { label: "Certificates", value: t.certificates ?? 0, icon: Award, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/certificates" },
+  ];
+  const pieData = Object.entries(stats?.statusDist || {}).map(([name, value]) => ({ name: name.replace(/_/g, " "), value: Number(value) }));
+  const barData = Object.entries(stats?.monthlyEnrollments || {}).map(([name, value]) => ({ name, value: Number(value) }));
+  const quickActions = [
+    { href: "/hr/users", label: "Manage users", desc: "Create accounts & roles", icon: Users },
+    { href: "/hr/applications", label: "Review applications", desc: "Move applicants forward", icon: ClipboardList },
+    { href: "/hr/attendance", label: "Attendance policy", desc: "Shift, GPS & corrections", icon: CalendarCheck },
+    { href: "/hr/certificates", label: "Certificates", desc: "Issue and verify", icon: Award },
+    { href: "/hr/bootcamps", label: "Bootcamps", desc: "Publish programs", icon: BookOpen },
+    { href: "/hr/reports", label: "Reports", desc: "Live platform data", icon: ShieldCheck },
+  ];
+
+  return (
+    <div className="space-y-6 sm:space-y-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow"><Sparkles className="h-3.5 w-3.5" /> HR Command Center</p>
+          <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold tracking-[-0.03em] text-primary sm:text-[2rem]">Platform overview</h2>
+          <p className="mt-1.5 text-sm text-muted">A live snapshot of people, academics and operations. Every number comes from the database.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/hr/users" className="btn btn-primary btn-sm"><UserPlus className="h-4 w-4" /> New user</Link>
+          <Link href="/hr/bootcamps" className="btn btn-secondary btn-sm"><BookOpen className="h-4 w-4" /> New bootcamp</Link>
+        </div>
+      </div>
+
+      <StaggerGroup className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4" stagger={0.06}>
+        {cards.map((c) => (
+          <StaggerItem key={c.label}>
+            <Link href={c.href} className="card card-hover flex h-full flex-col p-4 sm:p-5">
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.tone}`}><c.icon className="h-5 w-5" /></span>
+              <p className="mt-3.5 font-display text-[1.7rem] font-extrabold leading-none tracking-tight text-primary"><CountUp value={c.value} /></p>
+              <p className="mt-1.5 text-xs font-medium text-muted sm:text-[13px]">{c.label}</p>
+            </Link>
+          </StaggerItem>
+        ))}
+      </StaggerGroup>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Reveal className="lg:col-span-2">
+          <div className="card h-full p-5 sm:p-6">
+            <div className="mb-4">
+              <h3 className="font-display text-[16px] font-bold text-primary">Monthly enrollments</h3>
+              <p className="text-xs text-muted">Enrollments created per month.</p>
+            </div>
+            <div className="h-64">
+              {barData.length === 0 ? <div className="flex h-full items-center justify-center text-sm text-muted">No enrollment data yet.</div> : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={barData} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
+                    <Tooltip cursor={{ fill: "color-mix(in srgb, var(--color-royal) 8%, transparent)" }} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12, fontSize: 12, color: "var(--color-primary)" }} />
+                    <Bar dataKey="value" fill="#397fc1" radius={[8, 8, 0, 0]} maxBarSize={46} animationDuration={900} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.08}>
+          <div className="card flex h-full flex-col p-5 sm:p-6">
+            <div className="mb-2">
+              <h3 className="font-display text-[16px] font-bold text-primary">Attendance rate</h3>
+              <p className="text-xs text-muted">Last 7 days · present share</p>
+            </div>
+            <div className="flex flex-1 flex-col items-center justify-center py-4">
+              <div className="relative flex h-40 w-40 items-center justify-center rounded-full" style={{ background: `conic-gradient(#397fc1 ${stats?.attendanceRate ?? 0}%, var(--color-light-blue) 0)` }}>
+                <div className="flex h-[7.7rem] w-[7.7rem] flex-col items-center justify-center rounded-full bg-card shadow-inner">
+                  <span className="font-display text-3xl font-extrabold text-primary"><CountUp value={stats?.attendanceRate ?? 0} suffix="%" /></span>
+                  <span className="text-xs text-muted">present</span>
+                </div>
+              </div>
+              <Link href="/hr/attendance" className="btn btn-secondary btn-sm mt-5"><CalendarCheck className="h-4 w-4" /> Open attendance</Link>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Reveal>
+          <div className="card h-full p-5 sm:p-6">
+            <div className="mb-4">
+              <h3 className="font-display text-[16px] font-bold text-primary">Application status</h3>
+              <p className="text-xs text-muted">Distribution of all applications.</p>
+            </div>
+            <div className="h-60">
+              {pieData.length === 0 ? <div className="flex h-full items-center justify-center text-sm text-muted">No applications yet.</div> : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={pieData} dataKey="value" nameKey="name" outerRadius={84} innerRadius={48} paddingAngle={3} animationDuration={900}>
+                      {pieData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} stroke="var(--color-card)" strokeWidth={2} />)}
+                    </Pie>
+                    <Tooltip contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12, fontSize: 12, color: "var(--color-primary)" }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+            {pieData.length > 0 && (
+              <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-muted">
+                {pieData.map((p, i) => <span key={p.name} className="inline-flex items-center gap-1.5 capitalize"><span className="h-2 w-2 rounded-full" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />{p.name} ({p.value})</span>)}
+              </div>
+            )}
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.08}>
+          <div className="card h-full p-5 sm:p-6">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-[16px] font-bold text-primary">Recent applications</h3>
+                <p className="text-xs text-muted">Latest submissions.</p>
+              </div>
+              <Link href="/hr/applications" className="text-sm font-semibold text-royal-dark hover:underline dark:text-royal">View all</Link>
+            </div>
+            {apps.length === 0 ? <p className="py-8 text-center text-sm text-muted">No applications yet.</p> : (
+              <div className="space-y-1">
+                {apps.map((a) => (
+                  <div key={a._id} className="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 transition hover:bg-light-blue/50">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-primary">{a.applicantName}</p>
+                      <p className="truncate text-xs text-muted">{a.applicantEmail} · {a.reference}</p>
+                    </div>
+                    <Badge status={a.status}>{a.status.replace(/_/g, " ")}</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </Reveal>
+      </div>
+
+      <Reveal>
+        <div className="card p-5 sm:p-6">
+          <h3 className="font-display text-[16px] font-bold text-primary">Quick actions</h3>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {quickActions.map((q) => (
+              <Link key={q.href} href={q.href} className="group flex items-center gap-3 rounded-2xl border border-border bg-bg/40 p-3.5 transition hover:border-royal/40 hover:bg-light-blue/50">
+                <span className="icon-tile h-10 w-10 rounded-xl transition-colors group-hover:bg-royal group-hover:text-white"><q.icon className="h-4.5 w-4.5" /></span>
+                <div className="min-w-0 flex-1"><p className="text-sm font-bold text-primary">{q.label}</p><p className="truncate text-xs text-muted">{q.desc}</p></div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+    </div>
+  );
+}

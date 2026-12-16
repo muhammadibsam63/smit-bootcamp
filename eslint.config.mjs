@@ -13,6 +13,14 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  {
+    rules: {
+      // API payloads and Mongoose lean documents are loosely typed across this codebase.
+      "@typescript-eslint/no-explicit-any": "off",
+      // Data fetching and client-only values (clock, timezone date) are set inside effects by design.
+      "react-hooks/set-state-in-effect": "warn",
+    },
+  },
 ]);
 
 export default eslintConfig;

@@ -1,0 +1,8 @@
+import { NextRequest } from "next/server";
+import { connectDB } from "@/lib/db";
+import { Project } from "@/lib/models/ProjectsCertificates";
+import { Enrollment } from "@/lib/models/Academic";
+import { getSession } from "@/lib/auth/session";
+import { fail, ok, handleApiError } from "@/lib/api";
+export async function GET(req: NextRequest) { try { const s = await getSession(); if (!s) return fail("Unauthenticated", 401); await connectDB(); const { searchParams } = new URL(req.url); const batchId = searchParams.get("batchId"); const filter: any = {}; if (batchId) filter.batchId = batchId; if (s.role === "student") filter.studentId = s.id; const items = await Project.find(filter).sort({ createdAt: -1 }); return ok({ items }); } catch (e) { return handleApiError(e); } }
+export async function POST(req: NextRequest) { try { const s = await getSession(); if (!s) return fail("Unauthenticated", 401); await connectDB(); const body = await req.json(); if (!body.title || String(body.title).trim().length < 2) return fail("Project title is required", 400); if (s.role === "student") { const enr = await Enrollment.findOne({ studentId: s.id, status: "active" }).sort({ createdAt: -1 }); if (!enr) return fail("You need an active batch to start a project.", 400); const item = await Project.create({ title: String(body.title).trim(), description: body.description || "", batchId: enr.batchId, studentId: s.id, status: "proposed" }); return ok(item, 201); } const item = await Project.create({ ...body, studentId: body.studentId }); return ok(item, 201); } catch (e) { return handleApiError(e); } }

@@ -1,0 +1,17 @@
+{
+  "name": "SMIT BOOTCAMP",
+  "short_name": "SMIT Bootcamp",
+  "description": "Learn. Build. Innovate. Bootcamp admissions, attendance, assignments, projects and certificates.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F8FC",
+  "theme_color": "#2868A8",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

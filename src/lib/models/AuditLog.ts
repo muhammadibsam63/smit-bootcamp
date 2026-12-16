@@ -1,0 +1,7 @@
+import mongoose, { Schema, Document, Model } from "mongoose";
+export interface IAuditLog extends Document { actorId?: mongoose.Types.ObjectId; action: string; targetType?: string; targetId?: string; metadata?: Record<string, unknown>; ip?: string; createdAt: Date; }
+const AuditLogSchema = new Schema<IAuditLog>({ actorId: { type: Schema.Types.ObjectId, ref: "User", index: true }, action: { type: String, required: true, index: true }, targetType: String, targetId: String, metadata: Schema.Types.Mixed, ip: String }, { timestamps: true });
+export const AuditLog: Model<IAuditLog> = mongoose.models.AuditLog || mongoose.model<IAuditLog>("AuditLog", AuditLogSchema);
+export interface ISecurityEvent extends Document { type: string; userId?: mongoose.Types.ObjectId; ip?: string; metadata?: Record<string, unknown>; createdAt: Date; }
+const SecurityEventSchema = new Schema<ISecurityEvent>({ type: { type: String, required: true, index: true }, userId: { type: Schema.Types.ObjectId, ref: "User", index: true }, ip: String, metadata: Schema.Types.Mixed }, { timestamps: true });
+export const SecurityEvent: Model<ISecurityEvent> = mongoose.models.SecurityEvent || mongoose.model<ISecurityEvent>("SecurityEvent", SecurityEventSchema);

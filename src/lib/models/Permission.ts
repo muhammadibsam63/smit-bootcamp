@@ -1,0 +1,10 @@
+import mongoose, { Schema, Document, Model } from "mongoose";
+export interface IPermission extends Document { key: string; label: string; description?: string; createdAt: Date; }
+const PermissionSchema = new Schema<IPermission>({ key: { type: String, required: true, unique: true, index: true }, label: { type: String, required: true }, description: String }, { timestamps: true });
+export const Permission: Model<IPermission> = mongoose.models.Permission || mongoose.model<IPermission>("Permission", PermissionSchema);
+export interface IInvitation extends Document { email: string; role: "staff"|"mentor"|"student"; tokenHash: string; expiresAt: Date; acceptedAt?: Date; invitedBy: mongoose.Types.ObjectId; status: "pending"|"accepted"|"expired"|"revoked"; createdAt: Date; }
+const InvitationSchema = new Schema<IInvitation>({ email: { type: String, required: true, lowercase: true, trim: true, index: true }, role: { type: String, enum: ["staff","mentor","student"], required: true }, tokenHash: { type: String, required: true, unique: true, index: true }, expiresAt: { type: Date, required: true, index: true }, acceptedAt: Date, invitedBy: { type: Schema.Types.ObjectId, ref: "User", required: true }, status: { type: String, enum: ["pending","accepted","expired","revoked"], default: "pending", index: true } }, { timestamps: true });
+export const Invitation: Model<IInvitation> = mongoose.models.Invitation || mongoose.model<IInvitation>("Invitation", InvitationSchema);
+export interface IPasswordReset extends Document { userId: mongoose.Types.ObjectId; tokenHash: string; expiresAt: Date; used: boolean; createdAt: Date; }
+const PasswordResetSchema = new Schema<IPasswordReset>({ userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true }, tokenHash: { type: String, required: true, unique: true, index: true }, expiresAt: { type: Date, required: true, index: true }, used: { type: Boolean, default: false } }, { timestamps: true });
+export const PasswordReset: Model<IPasswordReset> = mongoose.models.PasswordReset || mongoose.model<IPasswordReset>("PasswordReset", PasswordResetSchema);

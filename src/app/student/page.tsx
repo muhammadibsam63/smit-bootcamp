@@ -1,0 +1,404 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  CalendarCheck, ClipboardList, Award, Bell, ArrowRight, BookOpen, Users, Clock, MapPin,
+  FolderKanban, TrendingUp, GraduationCap, Sparkles, AlertCircle,
+} from "lucide-react";
+import { CheckInCard } from "@/components/CheckInCard";
+import { AttendanceCalendar } from "@/components/AttendanceCalendar";
+import { CountUp } from "@/components/motion/CountUp";
+import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
+import { useAuth } from "@/components/AuthContext";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+const STATUS_LABEL: Record<string, string> = { proposed: "Proposed", in_progress: "In progress", review: "In review", completed: "Completed" };
+const STATUS_CHIP: Record<string, string> = {
+  proposed: "bg-light-blue text-royal-dark dark:text-royal",
+  in_progress: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]",
+  review: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]",
+  completed: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]",
+};
+const PROGRESS_ORDER = ["proposed", "in_progress", "review", "completed"];
+
+function greetingFor(hour: number) {
+  if (hour < 5) return "Good night";
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function dueMeta(due?: string | null) {
+  if (!due) return { label: "No deadline", urgent: false, overdue: false };
+  const d = new Date(due);
+  const days = Math.ceil((d.getTime() - Date.now()) / 86400000);
+  if (days < 0) return { label: `Overdue by ${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"}`, urgent: true, overdue: true };
+  if (days === 0) return { label: "Due today", urgent: true, overdue: false };
+  if (days === 1) return { label: "Due tomorrow", urgent: true, overdue: false };
+  return { label: `Due in ${days} days`, urgent: false, overdue: false };
+}
+
+export default function StudentOverview() {
+  const { user } = useAuth();
+  const reduce = useReducedMotion();
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [greeting, setGreeting] = useState("Welcome");
+  const [todayLabel, setTodayLabel] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/student/home", { credentials: "include" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not load your dashboard");
+      setData(json.data);
+      setError("");
+    } catch (e: any) { setError(e.message || "Could not load your dashboard"); }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const now = new Date();
+    const tz = "Asia/Karachi";
+    const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).format(now));
+    setGreeting(greetingFor(hour));
+    setTodayLabel(new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now));
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="skeleton h-16 w-72" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-28" />)}</div>
+        <div className="grid gap-6 lg:grid-cols-2"><div className="skeleton h-80" /><div className="skeleton h-80" /></div>
+      </div>
+    );
+  }
+
+  if (error && !data) {
+    return (
+      <div className="card p-10 text-center">
+        <AlertCircle className="mx-auto h-8 w-8 text-danger" />
+        <p className="mt-3 font-bold text-primary">{error}</p>
+        <button onClick={() => { setLoading(true); load(); }} className="btn btn-primary mt-5">Try again</button>
+      </div>
+    );
+  }
+
+  const profile = data?.profile || {};
+  const firstName = (profile.name || user?.name || "").split(" ")[0] || "there";
+  const batch = data?.batch;
+  const bootcamp = data?.bootcamp;
+  const mentors: any[] = data?.mentors || [];
+  const attendance = data?.attendance || { items: [], counts: {}, total: 0, rate: 0 };
+  const assignments: any[] = data?.assignments || [];
+  const projects: any[] = data?.projects || [];
+  const announcements: any[] = data?.announcements || [];
+  const policy = data?.policy || {};
+  const shift = data?.shift || {};
+  const campus = data?.campus;
+  const timezone = policy.timezone || "Asia/Karachi";
+
+  const submittedCount = assignments.filter((a) => a.submission).length;
+  const pendingAssignments = assignments.filter((a) => !a.submission);
+  const upcoming = [...pendingAssignments].sort((a, b) => {
+    const da = a.dueDate ? new Date(a.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+    const db = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+    return da - db;
+  }).slice(0, 4);
+  const gradedAssignments = assignments.filter((a) => a.submission?.status === "graded").length;
+
+  const projectProgress = projects.length
+    ? Math.round(projects.reduce((sum, p) => {
+        if (p.status === "completed") return sum + 100;
+        const ms = p.milestones || [];
+        const done = ms.filter((m: any) => m.done).length;
+        const base = PROGRESS_ORDER.indexOf(p.status) / (PROGRESS_ORDER.length - 1);
+        return sum + (ms.length ? Math.round((done / ms.length) * 100) : Math.round(base * 100));
+      }, 0) / projects.length)
+    : 0;
+
+  const stats = [
+    { label: "Attendance rate", value: attendance.rate ?? 0, suffix: "%", icon: CalendarCheck, tone: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]", href: "/student/attendance" },
+    { label: "Assignments submitted", value: submittedCount, suffix: `/${assignments.length}`, icon: ClipboardList, tone: "bg-[#e3a94f]/15 text-[#a8701f] dark:text-[#edc283]", href: "/student/assignments" },
+    { label: "Academic average", value: data?.academicAvg ?? 0, suffix: data?.academicAvg != null ? "%" : "", icon: TrendingUp, tone: "bg-[#7c6bb8]/12 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/student/attendance" },
+    { label: "Project progress", value: projectProgress, suffix: "%", icon: FolderKanban, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/student/projects" },
+  ];
+
+  return (
+    <div className="space-y-6 sm:space-y-7">
+      {/* Greeting */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow"><Sparkles className="h-3.5 w-3.5" /> {todayLabel || "Student Portal"}</p>
+          <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold leading-tight tracking-[-0.03em] text-primary sm:text-[2rem]">
+            {greeting}, {firstName}<span className="gradient-text">.</span>
+          </h2>
+          <p className="mt-1.5 text-sm text-muted">
+            {batch ? <>You are in <strong className="font-semibold text-primary">{batch.name}</strong>{bootcamp?.name ? <> · {bootcamp.name}</> : null}.</> : "Welcome to your learning portal."}
+          </p>
+        </div>
+        {policy.shiftStartLabel && (
+          <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-muted shadow-sm">
+            <Clock className="h-4 w-4 text-royal" /> Today&apos;s shift: <span className="text-primary">{policy.shiftStartLabel} – {policy.shiftEndLabel}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Stat cards */}
+      <StaggerGroup className="grid grid-cols-2 gap-3.5 lg:grid-cols-4 sm:gap-4">
+        {stats.map((s) => (
+          <StaggerItem key={s.label}>
+            <Link href={s.href} className="card card-hover flex h-full flex-col p-4 sm:p-5">
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.tone}`}><s.icon className="h-5 w-5" /></span>
+              <p className="mt-3.5 font-display text-[1.65rem] font-extrabold leading-none tracking-tight text-primary">
+                {data?.academicAvg == null && s.label === "Academic average" ? <span className="text-lg text-muted">—</span> : <><CountUp value={s.value} /><span className="text-base font-bold text-muted">{s.suffix}</span></>}
+              </p>
+              <p className="mt-1.5 text-xs font-medium leading-snug text-muted sm:text-[13px]">{s.label}</p>
+            </Link>
+          </StaggerItem>
+        ))}
+      </StaggerGroup>
+
+      {/* Attendance + bootcamp */}
+      <div className="grid gap-6 lg:grid-cols-[1.02fr_0.98fr]">
+        <div className="space-y-4">
+          <CheckInCard onUpdate={load} />
+          {/* Today's class */}
+          <div className="card p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="icon-tile h-10 w-10 rounded-xl"><GraduationCap className="h-5 w-5" /></span>
+                <div>
+                  <h3 className="font-display text-[16px] font-bold text-primary">Today&apos;s class</h3>
+                  <p className="text-xs text-muted">{batch ? `${batch.name}${batch.code ? ` · ${batch.code}` : ""}` : "No active batch yet"}</p>
+                </div>
+              </div>
+              <span className={`badge ${shift.inShift ? "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>
+                {shift.inShift ? "In progress" : shift.isLate ? "Shift window open" : "Upcoming"}
+              </span>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl bg-light-blue/55 p-4">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted"><Clock className="h-3.5 w-3.5" /> Daily shift</p>
+                <p className="mt-1.5 font-display text-lg font-extrabold text-primary">{policy.shiftStartLabel || "5:00 PM"} – {policy.shiftEndLabel || "11:00 PM"}</p>
+                <p className="mt-0.5 text-xs text-muted">{timezone} · grace {policy.graceMinutes ?? 15} min</p>
+              </div>
+              <div className="rounded-2xl bg-light-blue/55 p-4">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted"><MapPin className="h-3.5 w-3.5" /> Campus</p>
+                <p className="mt-1.5 font-display text-lg font-extrabold text-primary">{campus?.name || policy.campusName || "Shared by staff"}</p>
+                <p className="mt-0.5 text-xs text-muted">{campus?.city ? `${campus.city}${campus.address ? ` · ${campus.address}` : ""}` : "Campus details are shared by the team."}</p>
+              </div>
+            </div>
+            {policy.geofenceEnabled && <p className="mt-3 text-xs text-muted">Check-in and check-out need your location inside the {campus?.name || "campus"} geofence.</p>}
+          </div>
+        </div>
+
+        {/* Bootcamp card */}
+        <div className="card flex h-full flex-col p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="icon-tile h-10 w-10 rounded-xl"><BookOpen className="h-5 w-5" /></span>
+              <div>
+                <h3 className="font-display text-[16px] font-bold text-primary">My bootcamp</h3>
+                <p className="text-xs text-muted">Program, batch and academic progress</p>
+              </div>
+            </div>
+          </div>
+
+          {!batch ? (
+            <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center">
+              <BookOpen className="h-7 w-7 text-royal" />
+              <p className="mt-3 font-bold text-primary">No active enrollment yet</p>
+              <p className="mt-1 max-w-xs text-sm text-muted">Once admissions enrolls you in a batch, your bootcamp, mentor and schedule will appear here.</p>
+              <Link href="/apply" className="btn btn-secondary btn-sm mt-4">View application page</Link>
+            </div>
+          ) : (
+            <>
+              <div className="mt-5 rounded-2xl bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] p-5 text-white">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/70">{bootcamp?.name || "Bootcamp"}</p>
+                <p className="mt-1.5 font-display text-xl font-extrabold">{batch.name}</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-[11.5px] text-white/85">
+                  <span className="rounded-full bg-white/12 px-2.5 py-1">{batch.code}</span>
+                  {batch.startDate && <span className="rounded-full bg-white/12 px-2.5 py-1">Starts {new Date(batch.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>}
+                  {batch.endDate && <span className="rounded-full bg-white/12 px-2.5 py-1">Ends {new Date(batch.endDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>}
+                  <span className="rounded-full bg-white/12 px-2.5 py-1 capitalize">{batch.status}</span>
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-1.5 font-semibold text-primary"><TrendingUp className="h-4 w-4 text-royal" /> Academic progress</span>
+                  <span className="font-display text-base font-extrabold text-primary">{data?.academicAvg != null ? `${data.academicAvg}%` : "—"}</span>
+                </div>
+                <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-light-blue">
+                  <motion.div className="h-full rounded-full bg-gradient-to-r from-[#2868a8] via-[#397fc1] to-[#e3a94f]" initial={reduce ? { width: `${data?.academicAvg ?? 0}%` } : { width: 0 }} animate={{ width: `${data?.academicAvg ?? 0}%` }} transition={{ duration: 1.1, ease: EASE }} />
+                </div>
+                <div className="mt-2 flex flex-wrap gap-x-4 text-xs text-muted">
+                  <span>{gradedAssignments} graded assignment{gradedAssignments === 1 ? "" : "s"}</span>
+                  <span>{data?.results?.length || 0} result{(data?.results?.length || 0) === 1 ? "" : "s"} recorded</span>
+                </div>
+              </div>
+
+              <div className="mt-5 border-t border-border pt-4">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-muted"><Users className="h-3.5 w-3.5" /> Your mentor{mentors.length > 1 ? "s" : ""}</p>
+                {mentors.length === 0 ? (
+                  <p className="mt-2 text-sm text-muted">Mentor details will appear once a mentor is assigned to your batch.</p>
+                ) : (
+                  <div className="mt-3 space-y-2.5">
+                    {mentors.map((m) => (
+                      <div key={m._id} className="flex items-center gap-3 rounded-xl border border-border bg-bg/50 px-3.5 py-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e3a94f] to-[#edbd6c] text-xs font-extrabold text-[#203d59]">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-primary">{m.name}</p>
+                          <p className="truncate text-xs text-muted">{m.profile?.designation || "Mentor"}{m.profile?.department ? ` · ${m.profile.department}` : ""}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Assignments + Announcements */}
+      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="card p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="icon-tile h-10 w-10 rounded-xl"><ClipboardList className="h-5 w-5" /></span>
+              <div>
+                <h3 className="font-display text-[16px] font-bold text-primary">Upcoming assignments</h3>
+                <p className="text-xs text-muted">{pendingAssignments.length} pending · {submittedCount} submitted</p>
+              </div>
+            </div>
+            <Link href="/student/assignments" className="text-sm font-semibold text-royal-dark hover:underline dark:text-royal">View all</Link>
+          </div>
+          {upcoming.length === 0 ? (
+            <div className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">
+              {assignments.length === 0 ? "No assignments have been published for your batch yet." : "All assignments are submitted. Great work!"}
+            </div>
+          ) : (
+            <div className="mt-4 space-y-2.5">
+              {upcoming.map((a) => {
+                const meta = dueMeta(a.dueDate);
+                return (
+                  <Link key={a._id} href="/student/assignments" className="group flex items-center gap-3.5 rounded-2xl border border-border bg-bg/40 px-4 py-3.5 transition hover:border-royal/40 hover:bg-light-blue/45">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.overdue ? "bg-[#c94747]/12 text-[#c94747]" : "bg-light-blue text-royal-dark dark:text-royal"}`}><ClipboardList className="h-4.5 w-4.5" /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-primary group-hover:text-royal-dark dark:group-hover:text-royal">{a.title}</p>
+                      <p className="mt-0.5 text-xs text-muted">{a.dueDate ? new Date(a.dueDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "No deadline"} · {meta.label}</p>
+                    </div>
+                    <span className={`badge hidden sm:inline-flex ${meta.overdue ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : meta.urgent ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.label.split(" ")[0]}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="card p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="icon-tile h-10 w-10 rounded-xl"><Bell className="h-5 w-5" /></span>
+              <div>
+                <h3 className="font-display text-[16px] font-bold text-primary">Announcements</h3>
+                <p className="text-xs text-muted">Updates from your team</p>
+              </div>
+            </div>
+          </div>
+          {announcements.length === 0 ? (
+            <p className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">No announcements yet.</p>
+          ) : (
+            <div className="mt-4 space-y-2.5">
+              {announcements.slice(0, 4).map((n) => (
+                <div key={n._id} className="rounded-2xl border border-border bg-bg/40 px-4 py-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-bold text-primary">{n.title}</p>
+                    <span className="shrink-0 text-[10.5px] text-muted">{new Date(n.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">{n.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Calendar + Projects */}
+      <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+        <AttendanceCalendar items={attendance.items || []} timezone={timezone} />
+        <div className="card p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="icon-tile h-10 w-10 rounded-xl"><FolderKanban className="h-5 w-5" /></span>
+              <div>
+                <h3 className="font-display text-[16px] font-bold text-primary">Project progress</h3>
+                <p className="text-xs text-muted">Milestones and evaluations</p>
+              </div>
+            </div>
+            <Link href="/student/projects" className="text-sm font-semibold text-royal-dark hover:underline dark:text-royal">Open</Link>
+          </div>
+          {projects.length === 0 ? (
+            <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center">
+              <FolderKanban className="h-7 w-7 text-royal" />
+              <p className="mt-3 text-sm font-bold text-primary">No project yet</p>
+              <p className="mt-1 text-xs text-muted">Start your project from the Projects page and track it here.</p>
+              <Link href="/student/projects" className="btn btn-secondary btn-sm mt-4">Start a project</Link>
+            </div>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {projects.slice(0, 3).map((p) => {
+                const ms = p.milestones || [];
+                const done = ms.filter((m: any) => m.done).length;
+                const pct = p.status === "completed" ? 100 : ms.length ? Math.round((done / ms.length) * 100) : Math.round((PROGRESS_ORDER.indexOf(p.status) / (PROGRESS_ORDER.length - 1)) * 100);
+                return (
+                  <div key={p._id} className="rounded-2xl border border-border bg-bg/40 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-bold text-primary">{p.title}</p>
+                      <span className={`badge ${STATUS_CHIP[p.status] || "bg-light-blue text-royal"}`}>{STATUS_LABEL[p.status] || p.status}</span>
+                    </div>
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-light-blue">
+                        <motion.div className="h-full rounded-full bg-gradient-to-r from-[#2868a8] to-[#397fc1]" initial={reduce ? { width: `${pct}%` } : { width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: EASE }} />
+                      </div>
+                      <span className="text-xs font-bold tabular-nums text-primary">{pct}%</span>
+                    </div>
+                    <p className="mt-2 text-[11.5px] text-muted">{ms.length ? `${done}/${ms.length} milestones done` : "Milestones are added by your mentor"}{typeof p.score === "number" ? ` · Score ${p.score}` : ""}</p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom: attendance quick link & recently graded */}
+      <Reveal>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Link href="/student/assignments" className="card card-hover group flex items-center gap-3.5 p-4">
+            <span className="icon-tile h-10 w-10 rounded-xl"><ClipboardList className="h-5 w-5" /></span>
+            <div className="min-w-0 flex-1"><p className="text-sm font-bold text-primary">Assignments</p><p className="truncate text-xs text-muted">{pendingAssignments.length} pending</p></div>
+            <ArrowRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-1" />
+          </Link>
+          <Link href="/student/attendance" className="card card-hover group flex items-center gap-3.5 p-4">
+            <span className="icon-tile h-10 w-10 rounded-xl"><CalendarCheck className="h-5 w-5" /></span>
+            <div className="min-w-0 flex-1"><p className="text-sm font-bold text-primary">Attendance</p><p className="truncate text-xs text-muted">{attendance.rate ?? 0}% overall · corrections</p></div>
+            <ArrowRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-1" />
+          </Link>
+          <Link href="/student/projects" className="card card-hover group flex items-center gap-3.5 p-4">
+            <span className="icon-tile h-10 w-10 rounded-xl"><Award className="h-5 w-5" /></span>
+            <div className="min-w-0 flex-1"><p className="text-sm font-bold text-primary">Projects</p><p className="truncate text-xs text-muted">{projects.length} project{projects.length === 1 ? "" : "s"}</p></div>
+            <ArrowRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </Reveal>
+    </div>
+  );
+}

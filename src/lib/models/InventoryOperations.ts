@@ -1,0 +1,22 @@
+import mongoose, { Schema, Document, Model } from "mongoose";
+export interface IInventoryItem extends Document { name: string; category: string; serialNumber?: string; status: "available"|"allocated"|"repair"|"retired"; campusId?: mongoose.Types.ObjectId; createdAt: Date; updatedAt: Date; }
+const InventoryItemSchema = new Schema<IInventoryItem>({ name: { type: String, required: true }, category: { type: String, required: true, index: true }, serialNumber: { type: String, unique: true, sparse: true }, status: { type: String, enum: ["available","allocated","repair","retired"], default: "available", index: true }, campusId: { type: Schema.Types.ObjectId, ref: "Campus" } }, { timestamps: true });
+export const InventoryItem: Model<IInventoryItem> = mongoose.models.InventoryItem || mongoose.model<IInventoryItem>("InventoryItem", InventoryItemSchema);
+export interface IEquipmentAllocation extends Document { itemId: mongoose.Types.ObjectId; userId: mongoose.Types.ObjectId; allocatedAt: Date; returnedAt?: Date; condition?: string; createdAt: Date; updatedAt: Date; }
+const EquipmentAllocationSchema = new Schema<IEquipmentAllocation>({ itemId: { type: Schema.Types.ObjectId, ref: "InventoryItem", required: true, index: true }, userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true }, allocatedAt: { type: Date, default: Date.now }, returnedAt: Date, condition: String }, { timestamps: true });
+export const EquipmentAllocation: Model<IEquipmentAllocation> = mongoose.models.EquipmentAllocation || mongoose.model<IEquipmentAllocation>("EquipmentAllocation", EquipmentAllocationSchema);
+export interface IClassroom extends Document { campusId?: mongoose.Types.ObjectId; name: string; capacity?: number; type: "classroom"|"lab"; createdAt: Date; updatedAt: Date; }
+const ClassroomSchema = new Schema<IClassroom>({ campusId: { type: Schema.Types.ObjectId, ref: "Campus" }, name: { type: String, required: true }, capacity: Number, type: { type: String, enum: ["classroom","lab"], default: "classroom" } }, { timestamps: true });
+export const Classroom: Model<IClassroom> = mongoose.models.Classroom || mongoose.model<IClassroom>("Classroom", ClassroomSchema);
+export interface IEvent extends Document { title: string; description?: string; startsAt: Date; endsAt?: Date; location?: string; audience: "all"|"students"|"mentors"|"staff"|"hr"; createdBy: mongoose.Types.ObjectId; createdAt: Date; updatedAt: Date; }
+const EventSchema = new Schema<IEvent>({ title: { type: String, required: true }, description: String, startsAt: { type: Date, required: true, index: true }, endsAt: Date, location: String, audience: { type: String, enum: ["all","students","mentors","staff","hr"], default: "all" }, createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true } }, { timestamps: true });
+export const Event: Model<IEvent> = mongoose.models.Event || mongoose.model<IEvent>("Event", EventSchema);
+export interface ISponsor extends Document { name: string; logoUrl?: string; website?: string; tier?: string; createdAt: Date; updatedAt: Date; }
+const SponsorSchema = new Schema<ISponsor>({ name: { type: String, required: true }, logoUrl: String, website: String, tier: String }, { timestamps: true });
+export const Sponsor: Model<ISponsor> = mongoose.models.Sponsor || mongoose.model<ISponsor>("Sponsor", SponsorSchema);
+export interface IEmployer extends Document { name: string; industry?: string; contactEmail?: string; createdAt: Date; updatedAt: Date; }
+const EmployerSchema = new Schema<IEmployer>({ name: { type: String, required: true }, industry: String, contactEmail: String }, { timestamps: true });
+export const Employer: Model<IEmployer> = mongoose.models.Employer || mongoose.model<IEmployer>("Employer", EmployerSchema);
+export interface IInternship extends Document { employerId?: mongoose.Types.ObjectId; title: string; description?: string; location?: string; deadline?: Date; status: "open"|"closed"; createdAt: Date; updatedAt: Date; }
+const InternshipSchema = new Schema<IInternship>({ employerId: { type: Schema.Types.ObjectId, ref: "Employer" }, title: { type: String, required: true }, description: String, location: String, deadline: Date, status: { type: String, enum: ["open","closed"], default: "open", index: true } }, { timestamps: true });
+export const Internship: Model<IInternship> = mongoose.models.Internship || mongoose.model<IInternship>("Internship", InternshipSchema);

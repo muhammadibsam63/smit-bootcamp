@@ -1,0 +1,32 @@
+"use client";
+import { useState, useEffect } from "react";
+import { useResource } from "@/lib/useResource";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Modal } from "@/components/ui/Modal";
+import { Badge } from "@/components/ui/Badge";
+import { Spinner, EmptyState } from "@/components/ui/Spinner";
+export default function CertificatesPage() {
+  const { items, loading, create, update } = useResource<any>("/api/certificates");
+  const [students, setStudents] = useState<any[]>([]);
+  const [batches, setBatches] = useState<any[]>([]);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ studentId: "", batchId: "", title: "Certificate of Completion" });
+  useEffect(() => { fetch("/api/users?role=student").then((r) => r.json()).then((j) => setStudents(j.data?.items || [])); fetch("/api/batches").then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
+  const submit = async (e: React.FormEvent) => { e.preventDefault(); try { await create(form); setOpen(false); } catch (err: any) { alert(err.message); } };
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between"><h2 className="text-2xl font-bold text-primary">Certificates</h2><Button onClick={() => setOpen(true)}>+ Issue Certificate</Button></div>
+      <Card>{loading ? <Spinner /> : items.length === 0 ? <EmptyState title="No certificates" /> : (<table className="w-full text-sm"><thead><tr className="text-left text-muted border-b border-border"><th className="py-2">Certificate ID</th><th>Student</th><th>Title</th><th>Revoked</th><th></th></tr></thead><tbody>{items.map((c) => (<tr key={c._id} className="border-b border-border/50"><td className="py-2 text-primary">{c.certificateId}</td><td>{c.studentId}</td><td>{c.title}</td><td><Badge status={c.revoked ? "rejected" : "active"}>{c.revoked ? "Revoked" : "Valid"}</Badge></td><td className="text-right">{!c.revoked && <button className="text-danger text-xs" onClick={() => update(c._id, { revoked: true, revokedReason: "Revoked by HR" }).catch((e) => alert(e.message))}>Revoke</button>}</td></tr>))}</tbody></table>)}</Card>
+      <Modal open={open} onClose={() => setOpen(false)} title="Issue Certificate">
+        <form onSubmit={submit} className="space-y-3">
+          <select className="input" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} required><option value="">Select student</option>{students.map((s) => <option key={s._id} value={s._id}>{s.name}</option>)}</select>
+          <select className="input" value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })} required><option value="">Select batch</option>{batches.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}</select>
+          <Input placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <Button type="submit" className="w-full">Issue</Button>
+        </form>
+      </Modal>
+    </div>
+  );
+}

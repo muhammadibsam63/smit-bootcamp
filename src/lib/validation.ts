@@ -1,0 +1,12 @@
+import { z } from "zod";
+export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1), mfaToken: z.string().optional() });
+export const createUserSchema = z.object({ name: z.string().min(2), email: z.string().email(), role: z.enum(["staff","mentor","student"]), permissions: z.array(z.string()).default([]), password: z.string().min(10).optional() });
+export const applicationSchema = z.object({ applicantName: z.string().min(2), applicantEmail: z.string().email(), applicantPhone: z.string().optional(), bootcampId: z.string().optional() });
+export const bootcampSchema = z.object({ name: z.string().min(2), slug: z.string().min(2), description: z.string().optional(), durationWeeks: z.number().optional(), status: z.enum(["draft","published","archived"]).optional(), topics: z.array(z.string()).optional(), technologies: z.array(z.string()).optional(), eligibility: z.string().optional() });
+export const batchSchema = z.object({ bootcampId: z.string(), name: z.string().min(2), code: z.string().min(2), startDate: z.string().optional(), endDate: z.string().optional(), status: z.enum(["planned","active","completed","cancelled"]).optional(), capacity: z.number().optional() });
+export const assignmentSchema = z.object({ batchId: z.string(), courseId: z.string().optional(), title: z.string().min(2), description: z.string().optional(), dueDate: z.string().optional(), maxScore: z.number().optional() });
+export const announcementSchema = z.object({ title: z.string().min(2), body: z.string().min(2), audience: z.enum(["all","students","mentors","staff","hr","batch"]).default("all"), batchId: z.string().optional() });
+export const cmsPageSchema = z.object({ slug: z.string().min(2), title: z.string().min(2), content: z.string().default(""), status: z.enum(["draft","published"]).default("draft"), seoTitle: z.string().optional(), seoDescription: z.string().optional() });
+export const inventorySchema = z.object({ name: z.string().min(2), category: z.string().min(2), serialNumber: z.string().optional(), status: z.enum(["available","allocated","repair","retired"]).optional() });
+export const supportTicketSchema = z.object({ subject: z.string().min(2), body: z.string().min(2), priority: z.enum(["low","medium","high"]).optional() });
+export const eventSchema = z.object({ title: z.string().min(2), description: z.string().optional(), startsAt: z.string(), endsAt: z.string().optional(), location: z.string().optional(), audience: z.enum(["all","students","mentors","staff","hr"]).default("all") });
