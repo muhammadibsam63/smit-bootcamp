@@ -17,7 +17,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (s.role !== "hr") return fail("Forbidden", 403);
     const { id } = await params;
     const parsed = schema.safeParse(await req.json());
-    if (!parsed.success) return fail("Invalid input", 400);
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
     await connectDB();
     const correction = await AttendanceCorrection.findById(id);
     if (!correction) return fail("Request not found", 404);

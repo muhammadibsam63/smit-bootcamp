@@ -17,7 +17,7 @@ export async function PATCH(req: NextRequest) {
     const s = await getSession();
     if (!s) return fail("Unauthenticated", 401);
     const parsed = schema.safeParse(await req.json());
-    if (!parsed.success) return fail("Invalid input", 400);
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
     await connectDB();
     const user = await User.findById(s.id);
     if (!user) return fail("Not found", 404);

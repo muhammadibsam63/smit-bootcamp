@@ -301,7 +301,7 @@ export default function StudentProfile() {
           <form onSubmit={changePassword} className="card space-y-4 p-5 sm:p-6">
             <div className="flex items-center gap-2.5">
               <span className="icon-tile h-10 w-10 rounded-xl"><KeyRound className="h-5 w-5" /></span>
-              <div><h3 className="font-display text-[16px] font-bold text-primary">Change password</h3><p className="text-xs text-muted">Use at least 10 characters with an uppercase letter, a lowercase letter and a number.</p></div>
+              <div><h3 className="font-display text-[16px] font-bold text-primary">Change password</h3><p className="text-xs text-muted">Use at least 8 characters with a letter and a number.</p></div>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               {pwInputs.map((f) => (

@@ -1,6 +1,6 @@
 import { z } from "zod";
 export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1), mfaToken: z.string().optional() });
-export const createUserSchema = z.object({ name: z.string().min(2), email: z.string().email(), role: z.enum(["staff","mentor","student"]), permissions: z.array(z.string()).default([]), password: z.string().min(10).optional() });
+export const createUserSchema = z.object({ name: z.string().min(2), email: z.string().email(), role: z.enum(["staff","mentor","student"]), permissions: z.array(z.string()).default([]), password: z.string().min(8).optional() });
 export const applicationSchema = z.object({ applicantName: z.string().min(2), applicantEmail: z.string().email(), applicantPhone: z.string().optional(), bootcampId: z.string().optional() });
 export const bootcampSchema = z.object({ name: z.string().min(2), slug: z.string().min(2), description: z.string().optional(), durationWeeks: z.number().optional(), status: z.enum(["draft","published","archived"]).optional(), topics: z.array(z.string()).optional(), technologies: z.array(z.string()).optional(), eligibility: z.string().optional() });
 export const batchSchema = z.object({ bootcampId: z.string(), name: z.string().min(2), code: z.string().min(2), startDate: z.string().optional(), endDate: z.string().optional(), status: z.enum(["planned","active","completed","cancelled"]).optional(), capacity: z.number().optional() });

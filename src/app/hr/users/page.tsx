@@ -121,7 +121,7 @@ export default function UsersPage() {
               </div>
             </div>
           )}
-          <div><label className="label">Password <span className="font-normal text-muted">(optional — leave blank to generate)</span></label><Input placeholder="Min 10 chars, upper, lower, number" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
+          <div><label className="label">Password <span className="font-normal text-muted">(optional — leave blank to generate)</span></label><Input placeholder="Min 8 chars, letter and number" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
           {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{error}</p>}
           <Button type="submit" className="w-full" loading={saving}>Create User</Button>
         </form>

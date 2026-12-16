@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     if (s.role !== "hr") return fail("Forbidden", 403);
     const body = await req.json();
     const parsed = createUserSchema.safeParse(body);
-    if (!parsed.success) return fail("Invalid input", 400);
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
     await connectDB();
     const { name, email, role, permissions, password } = parsed.data;
     const exists = await User.findOne({ email: email.toLowerCase(), role });

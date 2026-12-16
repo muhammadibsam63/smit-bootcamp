@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     if (s.role !== "hr" && !hasPermission(s, "academic.manage")) return fail("Forbidden", 403);
     const body = await req.json();
     const parsed = bootcampSchema.safeParse(body);
-    if (!parsed.success) return fail("Invalid input", 400);
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
     await connectDB();
     const item = await Bootcamp.create(parsed.data);
     await audit(s, "bootcamp.created", "Bootcamp", item._id.toString());

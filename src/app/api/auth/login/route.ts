@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);
-    if (!parsed.success) return fail("Invalid input", 400);
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
     const { email, password, mfaToken } = parsed.data;
     await connectDB();
     // One email can belong to more than one role. Find the account whose password matches.

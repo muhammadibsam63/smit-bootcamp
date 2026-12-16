@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     if (s.role !== "hr" && !hasPermission(s, "academic.manage")) return fail("Forbidden", 403);
     const body = await req.json();
     const parsed = batchSchema.safeParse(body);
-    if (!parsed.success) return fail("Invalid input", 400);
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
     await connectDB();
     const data: any = { ...parsed.data };
     if (data.startDate) data.startDate = new Date(data.startDate);
