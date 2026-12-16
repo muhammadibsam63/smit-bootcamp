@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { createContext, useContext } from "react";
 import { AuthProvider } from "@/components/AuthContext";
+import { ToastProvider } from "@/components/ui/Toast";
 
 type Theme = "light" | "dark";
 const ThemeCtx = createContext<{ theme: Theme; toggle: () => void }>({ theme: "light", toggle: () => {} });
@@ -19,5 +20,5 @@ export function Providers({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("load", register);
   }, []);
 
-  return <ThemeCtx.Provider value={{ theme, toggle: () => {} }}><AuthProvider>{children}</AuthProvider></ThemeCtx.Provider>;
+  return <ThemeCtx.Provider value={{ theme, toggle: () => {} }}><ToastProvider><AuthProvider>{children}</AuthProvider></ToastProvider></ThemeCtx.Provider>;
 }
