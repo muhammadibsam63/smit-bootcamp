@@ -10,12 +10,12 @@ import { fail, ok, handleApiError } from "@/lib/api";
 import { audit, newCorrelationId } from "@/lib/audit";
 import { SecurityEvent } from "@/lib/models/AuditLog";
 import { generateOtp, hashOtp, generateToken, hashToken } from "@/lib/auth/tokens";
-import { sendEmail, otpEmail, appBaseUrl, passwordResetEmail } from "@/lib/email";
+import { sendEmail, otpEmail, appBaseUrl, passwordResetEmail, invitationEmail } from "@/lib/email";
 import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
 import { notifyUser } from "@/lib/notify";
 
 const schema = z.object({
-  action: z.enum(["suspend", "reactivate", "deactivate", "revoke_sessions", "resend_verification", "send_password_reset"]),
+  action: z.enum(["suspend", "reactivate", "deactivate", "revoke_sessions", "resend_verification", "resend_invitation", "send_password_reset"]),
 });
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -65,7 +65,45 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       verification.deliveryError = sent.error;
       await verification.save();
       await audit(s, "email.verification_resent", "User", id, { delivered: sent.ok, verificationId: verification._id.toString() }, ip, opts);
-      return ok({ sent: sent.ok, error: sent.ok ? undefined : sent.error, verificationId: verification._id.toString(), ...(sent.ok ? {} : { manualOtp: otp, activateLink: link }) });
+      return ok({ sent: sent.ok, error: sent.ok ? undefined : sent.error, verificationId: verification._id.toString() });
+    }
+
+    if (action === "resend_invitation") {
+      if (user.status !== "verified" && user.status !== "invited") {
+        return fail("This account must verify its email before an activation link can be sent.", 409);
+      }
+      const rl = consumeRateLimit(`invite:${id}`, 5, 15 * 60_000);
+      if (!rl.allowed) return fail(`Please wait ${rl.retryAfterSeconds} seconds before sending another invitation.`, 429);
+      const last = await Invitation.findOne({ userId: user._id }).sort({ createdAt: -1 });
+      if (last && Date.now() - new Date(last.createdAt).getTime() < 60_000) {
+        const wait = Math.ceil((60_000 - (Date.now() - new Date(last.createdAt).getTime())) / 1000);
+        return fail(`Please wait ${wait} seconds before sending a new invitation.`, 429);
+      }
+      await Invitation.updateMany({ userId: user._id, status: "pending" }, { $set: { status: "revoked" } });
+      const token = generateToken(32);
+      const invitation = await Invitation.create({
+        userId: user._id,
+        email: user.email,
+        role: user.role,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
+        invitedBy: s.id as any,
+        status: "pending",
+        deliveryStatus: "pending",
+      });
+      const link = `${appBaseUrl()}/activate?token=${token}`;
+      const tpl = invitationEmail(user.name, user.role, link);
+      const sent = await sendEmail({ to: user.email, subject: tpl.subject, html: tpl.html, text: tpl.text, kind: "account_invitation" });
+      invitation.deliveryStatus = sent.ok ? "sent" : "failed";
+      invitation.deliveryId = sent.id;
+      invitation.deliveryError = sent.error;
+      await invitation.save();
+      if (sent.ok) {
+        user.status = "invited";
+        await user.save();
+      }
+      await audit(s, "email.invitation_resent", "User", id, { delivered: sent.ok, invitationId: invitation._id.toString() }, ip, opts);
+      return ok({ sent: sent.ok, error: sent.ok ? undefined : sent.error, invitationId: invitation._id.toString() });
     }
 
     if (action === "send_password_reset") {

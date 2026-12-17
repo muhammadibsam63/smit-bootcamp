@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
     invitation.deliveryId = sent.id;
     invitation.deliveryError = sent.error;
     await invitation.save();
-    if (user.status === "verified") user.status = "invited";
+    if (sent.ok && user.status === "verified") user.status = "invited";
     await user.save();
 
     await audit(

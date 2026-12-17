@@ -67,7 +67,7 @@ export default function UsersCommandCenter() {
   const [refreshKey, setRefreshKey] = useState(0);
   const reload = useCallback(() => setRefreshKey((k) => k + 1), []);
 
-  const [confirm, setConfirm] = useState<null | { kind: "suspend" | "reactivate" | "deactivate" | "delete" | "revoke_sessions" | "resend_verification" | "send_password_reset"; user: Row }>(null);
+  const [confirm, setConfirm] = useState<null | { kind: "suspend" | "reactivate" | "deactivate" | "delete" | "revoke_sessions" | "resend_verification" | "resend_invitation" | "send_password_reset"; user: Row }>(null);
 
   useEffect(() => {
     const t = setTimeout(() => { setDebouncedQ(q); setPage(1); }, 350);
@@ -126,9 +126,9 @@ export default function UsersCommandCenter() {
       toast.success(`${user.name} was deactivated and removed from active lists. History is kept.`);
     } else {
       const result = await runAction(user._id, kind);
-      if (kind === "resend_verification" || kind === "send_password_reset") {
-        if (result?.sent) toast.success(kind === "resend_verification" ? `New verification code sent to ${user.email}.` : `Password reset link sent to ${user.email}.`);
-        else throw new Error(`${result?.error || "The email provider could not deliver the message."}${result?.manualOtp ? ` Manual code: ${result.manualOtp} · Link: ${result.activateLink}` : ""}`);
+      if (kind === "resend_verification" || kind === "resend_invitation" || kind === "send_password_reset") {
+        if (result?.sent) toast.success(kind === "resend_verification" ? `New verification code sent to ${user.email}.` : kind === "resend_invitation" ? `New activation link sent to ${user.email}.` : `Password reset link sent to ${user.email}.`);
+        else throw new Error(result?.error || "The email provider could not deliver the message.");
       } else if (kind === "reactivate") {
         toast.success(`${user.name} was reactivated.`);
       } else if (kind === "revoke_sessions") {
@@ -247,7 +247,7 @@ export default function UsersCommandCenter() {
                             ) : u.status === "suspended" || u.status === "deactivated" ? (
                               <button title="Reactivate account" aria-label={`Reactivate ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#16A36A]/12 hover:text-[#16A36A]" onClick={() => setConfirm({ kind: "reactivate", user: u })}><UserCheck className="h-4 w-4" /></button>
                             ) : (
-                              <button title="Resend verification code" aria-label={`Resend verification to ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-light-blue hover:text-royal" onClick={() => setConfirm({ kind: "resend_verification", user: u })}><Mail className="h-4 w-4" /></button>
+                              <button title="Resend verification email" aria-label={`Resend verification to ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-light-blue hover:text-royal" onClick={() => setConfirm({ kind: u.status === "invited" ? "resend_invitation" : "resend_verification", user: u })}><Mail className="h-4 w-4" /></button>
                             )}
                             <button title="Remove user (soft delete)" aria-label={`Delete ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#c94747]/10 hover:text-[#c94747]" onClick={() => setConfirm({ kind: "delete", user: u })}><Trash2 className="h-4 w-4" /></button>
                           </div>
@@ -302,6 +302,7 @@ export default function UsersCommandCenter() {
             : confirm.kind === "reactivate" ? `Reactivate ${confirm.user.name}?`
             : confirm.kind === "revoke_sessions" ? `Revoke all sessions for ${confirm.user.name}?`
             : confirm.kind === "resend_verification" ? `Resend verification code to ${confirm.user.name}?`
+            : confirm.kind === "resend_invitation" ? `Resend activation link to ${confirm.user.name}?`
             : `Send password reset link to ${confirm.user.name}?`
         }
         description={
@@ -318,13 +319,14 @@ export default function UsersCommandCenter() {
                 {confirm.kind === "reactivate" && "The account will be able to sign in again. A verification code is sent instead if the email was never verified."}
                 {confirm.kind === "revoke_sessions" && "Every active session (browser/device) for this user will be signed out."}
                 {confirm.kind === "resend_verification" && "A fresh 6-digit code will be emailed. The previous code stops working."}
+                {confirm.kind === "resend_invitation" && "A fresh single-use activation link will be emailed. The previous link stops working."}
                 {confirm.kind === "send_password_reset" && "A single-use reset link (valid 30 minutes) will be emailed. Existing sessions are revoked after the password changes."}
               </p>
             </div>
           )
         }
         confirmLabel={
-          !confirm ? "Confirm" : confirm.kind === "delete" ? "Remove user" : confirm.kind === "suspend" ? "Suspend account" : confirm.kind === "deactivate" ? "Deactivate account" : confirm.kind === "reactivate" ? "Reactivate account" : confirm.kind === "revoke_sessions" ? "Revoke sessions" : confirm.kind === "resend_verification" ? "Send new code" : "Send reset link"
+          !confirm ? "Confirm" : confirm.kind === "delete" ? "Remove user" : confirm.kind === "suspend" ? "Suspend account" : confirm.kind === "deactivate" ? "Deactivate account" : confirm.kind === "reactivate" ? "Reactivate account" : confirm.kind === "revoke_sessions" ? "Revoke sessions" : confirm.kind === "resend_verification" ? "Send new code" : confirm.kind === "resend_invitation" ? "Send new link" : "Send reset link"
         }
         requireText={confirm?.kind === "delete" ? confirm.user.email : undefined}
       />
@@ -345,7 +347,7 @@ function CreateUserModal({
   const [form, setForm] = useState(empty);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<null | { name: string; email: string; role: string; verificationId: string; emailSent: boolean; emailError?: string; manualOtp?: string; activateLink?: string }>(null);
+  const [result, setResult] = useState<null | { name: string; email: string; role: string; verificationId: string; emailSent: boolean; emailError?: string }>(null);
 
   useEffect(() => { if (open) { setForm(empty); setError(""); setResult(null); } }, [open]);
 
@@ -364,7 +366,7 @@ function CreateUserModal({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not create user");
       const d = json.data;
-      setResult({ name: form.name, email: d.email, role: d.role, verificationId: d.verificationId, emailSent: !!d.emailSent, emailError: d.emailError, manualOtp: d.manualOtp, activateLink: d.activateLink });
+      setResult({ name: form.name, email: d.email, role: d.role, verificationId: d.verificationId, emailSent: !!d.emailSent, emailError: d.emailError });
       onCreated();
       if (d.emailSent) toast.success(`Verification code sent to ${d.email}.`);
       else toast.error(d.emailError || "Account created, but the verification email could not be delivered.");
@@ -393,23 +395,7 @@ function CreateUserModal({
             {!result.emailSent && (
               <div className="mt-3 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]">
                 {result.emailError || "The email provider did not accept the message."}
-                <div className="mt-1 text-xs">Check that <code>RESEND_API_KEY</code> and <code>EMAIL_FROM</code> are set on the server, or verify a domain at resend.com/domains.</div>
-                {result.manualOtp && (
-                  <div className="mt-3 rounded-xl bg-[#e3a94f]/15 px-3 py-2.5 text-[#8a5a16] dark:text-[#edc283]">
-                    <p className="text-xs font-bold">Manual verification (email failed)</p>
-                    <p className="mt-1 text-xs">Share this code and link with the user:</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <code className="rounded-lg bg-white/70 px-2.5 py-1 font-mono text-sm font-bold text-[#0B1F3A]">{result.manualOtp}</code>
-                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => { navigator.clipboard?.writeText(result.manualOtp || ""); }}>Copy code</button>
-                    </div>
-                    {result.activateLink && (
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <code className="break-all rounded-lg bg-white/70 px-2.5 py-1 font-mono text-[10.5px] text-[#0B1F3A]">{result.activateLink}</code>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => { navigator.clipboard?.writeText(result.activateLink || ""); }}>Copy link</button>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <div className="mt-1 text-xs">The account stays in Pending Verification. Verify a domain at resend.com/domains, set EMAIL_FROM on Vercel, then use “Resend verification code” on the user profile. No password or code is shown here.</div>
               </div>
             )}
             <div className="mt-5 flex justify-end">
@@ -554,15 +540,15 @@ function UserDrawer({
     setSaving(false);
   };
 
-  const runQuick = async (action: "resend_verification" | "send_password_reset" | "revoke_sessions") => {
+  const runQuick = async (action: "resend_verification" | "resend_invitation" | "send_password_reset" | "revoke_sessions") => {
     setError("");
     try {
       const res = await fetch(`/api/users/${userId}/actions`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Action failed");
-      if (action === "resend_verification" || action === "send_password_reset") {
-        if (json.data?.sent) toast.success(action === "resend_verification" ? "New verification code sent." : "Password reset link sent.");
-        else throw new Error(`${json.data?.error || "Email provider could not deliver the message."}${json.data?.manualOtp ? ` Manual code: ${json.data.manualOtp} · Link: ${json.data.activateLink}` : ""}`);
+      if (action === "resend_verification" || action === "resend_invitation" || action === "send_password_reset") {
+        if (json.data?.sent) toast.success(action === "resend_verification" ? "New verification code sent." : action === "resend_invitation" ? "New activation link sent." : "Password reset link sent.");
+        else throw new Error(json.data?.error || "Email provider could not deliver the message.");
       } else toast.success(`${json.data?.revoked ?? 0} session(s) revoked.`);
       const r = await fetch(`/api/users/${userId}`, { credentials: "include" }); const j = await r.json(); if (r.ok) setData(j.data);
       onChanged();
@@ -700,7 +686,12 @@ function UserDrawer({
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-muted">Account actions</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   <button className="btn btn-secondary btn-sm" onClick={startEdit}><ShieldCheck className="h-3.5 w-3.5" /> Edit user</button>
-                  <button className="btn btn-secondary btn-sm" onClick={() => runQuick("resend_verification")}><Mail className="h-3.5 w-3.5" /> Resend code</button>
+                  {(u.status === "pending_verification" || u.status === "verified") && (
+                    <button className="btn btn-secondary btn-sm" onClick={() => runQuick("resend_verification")}><Mail className="h-3.5 w-3.5" /> Resend code</button>
+                  )}
+                  {(u.status === "verified" || u.status === "invited") && (
+                    <button className="btn btn-secondary btn-sm" onClick={() => runQuick("resend_invitation")}><Mail className="h-3.5 w-3.5" /> Resend activation link</button>
+                  )}
                   <button className="btn btn-secondary btn-sm" onClick={() => runQuick("send_password_reset")}><KeyRound className="h-3.5 w-3.5" /> Reset password</button>
                   <button className="btn btn-secondary btn-sm" onClick={() => runQuick("revoke_sessions")}><LogOut className="h-3.5 w-3.5" /> Revoke sessions</button>
                   {u.status === "active" ? (

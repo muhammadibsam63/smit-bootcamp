@@ -172,7 +172,6 @@ export async function POST(req: NextRequest) {
         status: user.status,
         emailSent: sent.ok,
         emailError: sent.ok ? undefined : sent.error || "The email provider could not deliver the verification code.",
-        ...(sent.ok ? {} : { manualOtp: otp, activateLink: link }),
       },
       201
     );

@@ -25,10 +25,20 @@ function appUrl() {
  */
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || "SMIT BOOTCAMP <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM;
 
   if (!apiKey) {
     const error = "Email service is not configured. Set RESEND_API_KEY on the server.";
+    await logDelivery(input, "failed", undefined, error);
+    return { ok: false, error };
+  }
+  if (!from) {
+    const error = "EMAIL_FROM is not configured. Set it to a verified sender address, e.g. SMIT BOOTCAMP <no-reply@yourdomain.com>.";
+    await logDelivery(input, "failed", undefined, error);
+    return { ok: false, error };
+  }
+  if (process.env.NODE_ENV === "production" && /resend\.dev/i.test(from)) {
+    const error = "EMAIL_FROM uses the Resend test sender. Verify a domain at resend.com/domains and set EMAIL_FROM to an address on that domain.";
     await logDelivery(input, "failed", undefined, error);
     return { ok: false, error };
   }
