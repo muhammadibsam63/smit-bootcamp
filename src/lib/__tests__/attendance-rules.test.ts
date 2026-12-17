@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canCheckIn,
   canCheckOut,
+  checkoutState,
   computeWorkedMinutes,
   dateKeyToUtc,
   evaluateCheckInStatus,
@@ -46,6 +47,26 @@ describe("attendance rule engine", () => {
     expect(canCheckOut({ checkInAt: new Date("2026-12-17T12:00:00Z") }, now).ok).toBe(true);
     // check-in in the future must block checkout
     expect(canCheckOut({ checkInAt: new Date("2026-12-17T14:00:00Z") }, now).ok).toBe(false);
+  });
+
+  it("enforces the minimum working duration before check-out", () => {
+    const checkInAt = new Date("2026-12-17T12:12:00Z"); // 5:12 PM PKT
+    // 6:50 PM PKT = 110 minutes later -> blocked
+    const early = new Date("2026-12-17T13:50:00Z");
+    const blocked = canCheckOut({ checkInAt }, early, 120);
+    expect(blocked.ok).toBe(false);
+    expect(blocked.reason).toContain("after completing 2 hours");
+    // 7:12 PM PKT = exactly 120 minutes -> allowed
+    expect(canCheckOut({ checkInAt }, new Date("2026-12-17T14:12:00Z"), 120).ok).toBe(true);
+    // 11:00 PM PKT = shift end, still allowed without any extra wait
+    expect(canCheckOut({ checkInAt }, new Date("2026-12-17T18:00:00Z"), 120).ok).toBe(true);
+    // check-out state message for UI
+    const state = checkoutState({ checkInAt }, early, 120);
+    expect(state.eligible).toBe(false);
+    expect(state.message).toContain("completing 2 hours");
+    const ready = checkoutState({ checkInAt }, new Date("2026-12-17T14:12:00Z"), 120);
+    expect(ready.eligible).toBe(true);
+    expect(ready.message).toBe("Checkout is now available.");
   });
 
   it("computes worked minutes and never returns negative values", () => {

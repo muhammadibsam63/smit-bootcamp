@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     const now = new Date();
     const date = dayStartInTz(now, policy.timezone);
     const existing = await Attendance.findOne({ studentId: s.id, date });
-    const check = canCheckOut(existing, now);
+    const check = canCheckOut(existing, now, policy.minWorkedMinutes);
     if (!check.ok) return fail(check.reason || "You cannot check out now.", 400);
 
     const geo = checkLocation(policy, body);

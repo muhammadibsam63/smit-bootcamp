@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { dayStartInTz, formatHHMM, isValidCoord, shiftInfo } from "@/lib/attendance";
 import { getPolicy } from "@/lib/attendance-server";
+import { checkoutState, nextQrAction } from "@/lib/attendance-rules";
 
 export async function GET() {
   try {
@@ -22,10 +23,14 @@ export async function GET() {
     }
     const shift = shiftInfo(now, policy);
     const hasCampusLocation = !!(policy.campus && isValidCoord(policy.campus.latitude, policy.campus.longitude));
+    const checkout = checkoutState(record, now, policy.minWorkedMinutes, policy.timezone);
     return ok({
       record,
       batch,
       date,
+      now: now.toISOString(),
+      nextAction: nextQrAction(record),
+      checkout,
       policy: {
         timezone: policy.timezone,
         shiftStart: policy.shiftStart,
@@ -33,6 +38,7 @@ export async function GET() {
         shiftStartLabel: formatHHMM(policy.shiftStart),
         shiftEndLabel: formatHHMM(policy.shiftEnd),
         graceMinutes: policy.graceMinutes,
+        minWorkedMinutes: policy.minWorkedMinutes,
         geofenceEnabled: policy.geofenceEnabled,
         hasCampusLocation,
         campusName: policy.campus?.name || null,

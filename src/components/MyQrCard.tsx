@@ -60,7 +60,13 @@ export function MyQrCard({ onChanged }: { onChanged?: () => void }) {
   };
 
   const rec = today?.record;
+  const checkout = today?.checkout as { eligible: boolean; eligibleAt: string | null; message: string; action: string } | undefined;
   const statusText = rec?.checkOutAt ? "Checked out" : rec?.checkInAt ? "Checked in" : "Not checked in yet";
+  const complete = !!rec?.checkOutAt;
+  const checkoutLocked = !!rec?.checkInAt && !rec?.checkOutAt && !!checkout && !checkout.eligible;
+  const canGenerate = !complete && !checkoutLocked;
+  const qrLabel = complete ? "Attendance complete" : rec?.checkInAt ? (checkout?.eligible ? "Show Check-Out QR" : "Checkout locked") : "Show Check-In QR";
+  const minHours = Math.round(((today?.policy?.minWorkedMinutes ?? 120) / 60) * 10) / 10;
 
   return (
     <div className="card overflow-hidden p-5 sm:p-6">
@@ -108,15 +114,25 @@ export function MyQrCard({ onChanged }: { onChanged?: () => void }) {
           )}
         </AnimatePresence>
 
-        <button onClick={generate} disabled={loading} className="btn btn-primary mt-4 w-full max-w-xs">
+        {checkoutLocked && (
+          <p role="status" className="mt-4 flex w-full items-start gap-2 rounded-xl bg-[#e3a94f]/15 px-3.5 py-2.5 text-xs font-medium text-[#8a5a16] dark:text-[#edc283]">
+            <Timer className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>Your checkout becomes available after completing {minHours} hour{minHours === 1 ? "" : "s"}.{checkout?.eligibleAt ? ` Available at ${new Date(checkout.eligibleAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true })}.` : ""}</span>
+          </p>
+        )}
+        {rec?.checkInAt && !rec?.checkOutAt && checkout?.eligible && (
+          <p role="status" className="mt-4 flex w-full items-center gap-2 rounded-xl bg-[#16A36A]/10 px-3.5 py-2.5 text-xs font-semibold text-[#16A36A]"><CheckCircle2 className="h-4 w-4 shrink-0" /> Checkout is now available.</p>
+        )}
+
+        <button onClick={generate} disabled={loading || !canGenerate} className="btn btn-primary mt-4 w-full max-w-xs">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : challenge ? <RefreshCw className="h-4 w-4" /> : <QrCode className="h-4 w-4" />}
-          {loading ? "Generating…" : challenge ? "Generate new QR" : "Show My QR"}
+          {loading ? "Generating…" : challenge ? "Generate new QR" : qrLabel}
         </button>
 
         {error && <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#c94747]/10 px-3 py-2 text-xs text-[#a83a3a]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
 
         <ul className="mt-4 w-full space-y-1.5 rounded-2xl bg-light-blue/50 p-3.5 text-[11.5px] leading-relaxed text-muted">
-          <li className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A36A]" /> The code works once and expires in 45 seconds.</li>
+          <li className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A36A]" /> The code works once and expires in 45 seconds. Server time decides check-in and checkout.</li>
           <li className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A36A]" /> The QR contains no personal data. A screenshot shared after expiry will not work.</li>
           <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal" /> HR scans it with the HR QR scanner. You can also use Check In / Check Out directly.</li>
         </ul>

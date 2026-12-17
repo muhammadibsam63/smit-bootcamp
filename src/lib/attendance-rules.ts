@@ -44,13 +44,66 @@ export function canCheckIn(existing?: AttendanceSnapshot | null): { ok: boolean;
   return { ok: true };
 }
 
-export function canCheckOut(existing?: AttendanceSnapshot | null, now?: Date): { ok: boolean; reason?: string } {
+export function canCheckOut(
+  existing?: AttendanceSnapshot | null,
+  now?: Date,
+  minWorkedMinutes = 0
+): { ok: boolean; reason?: string } {
   if (!existing?.checkInAt) return { ok: false, reason: "You have not checked in today." };
   if (existing.checkOutAt) return { ok: false, reason: "You have already checked out today." };
   if (now && new Date(existing.checkInAt).getTime() > now.getTime()) {
     return { ok: false, reason: "Check-out cannot be earlier than check-in." };
   }
+  if (now && minWorkedMinutes > 0) {
+    const eligibleAt = new Date(existing.checkInAt).getTime() + minWorkedMinutes * 60000;
+    if (now.getTime() < eligibleAt) {
+      const remaining = Math.ceil((eligibleAt - now.getTime()) / 60000);
+      const hours = Math.round((minWorkedMinutes / 60) * 10) / 10;
+      return {
+        ok: false,
+        reason: `Your checkout becomes available after completing ${hours} hour${hours === 1 ? "" : "s"}. ${remaining} minute${remaining === 1 ? "" : "s"} remaining.`,
+      };
+    }
+  }
   return { ok: true };
+}
+
+/** When check-out becomes available for a check-in, given the configured minimum duration. */
+export function checkoutEligibleAt(checkInAt: Date | string, minWorkedMinutes: number): Date {
+  return new Date(new Date(checkInAt).getTime() + Math.max(0, minWorkedMinutes) * 60000);
+}
+
+/** Check-out state for UI and APIs. Server time is always passed by the caller. */
+export function checkoutState(
+  existing: AttendanceSnapshot | null | undefined,
+  now: Date,
+  minWorkedMinutes: number,
+  timezone = "Asia/Karachi"
+): {
+  eligible: boolean;
+  eligibleAt: Date | null;
+  message: string;
+  action: "none" | "check_in" | "check_out" | "complete";
+} {
+  if (!existing?.checkInAt) {
+    return { eligible: false, eligibleAt: null, message: "You have not checked in today.", action: "check_in" };
+  }
+  if (existing.checkOutAt) {
+    return { eligible: false, eligibleAt: null, message: "Attendance is complete for today.", action: "complete" };
+  }
+  const eligibleAt = checkoutEligibleAt(existing.checkInAt, minWorkedMinutes);
+  const check = canCheckOut(existing, now, minWorkedMinutes);
+  const hours = Math.round((minWorkedMinutes / 60) * 10) / 10;
+  if (!check.ok) {
+    const time = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hour12: true }).format(eligibleAt);
+    return {
+      eligible: false,
+      eligibleAt,
+      message: `Your checkout becomes available after completing ${hours} hour${hours === 1 ? "" : "s"} (at ${time}).`,
+      action: "check_out",
+    };
+  }
+  return { eligible: true, eligibleAt, message: "Checkout is now available.", action: "check_out" };
 }
 
 export function computeWorkedMinutes(checkInAt: Date | string, checkOutAt: Date | string): number {

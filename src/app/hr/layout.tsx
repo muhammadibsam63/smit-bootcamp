@@ -4,11 +4,12 @@ import { Home, Users, BookOpen, ClipboardList, CalendarCheck, FileText, Award, B
 const nav = [
   { label: "Overview", href: "/hr", icon: <Home className="h-4 w-4" />, group: "Workspace" },
   { label: "Users & Roles", href: "/hr/users", icon: <Users className="h-4 w-4" />, group: "People" },
-  { label: "Bootcamps", href: "/hr/bootcamps", icon: <BookOpen className="h-4 w-4" />, group: "Academics" },
+  { label: "Blockchain 8.0", href: "/hr/bootcamps", icon: <BookOpen className="h-4 w-4" />, group: "Academics" },
   { label: "Batches", href: "/hr/batches", icon: <Layers className="h-4 w-4" />, group: "Academics" },
   { label: "Applications", href: "/hr/applications", icon: <ClipboardList className="h-4 w-4" />, group: "Academics" },
   { label: "Attendance", href: "/hr/attendance", icon: <CalendarCheck className="h-4 w-4" />, group: "Academics" },
   { label: "Assignments", href: "/hr/assignments", icon: <FileText className="h-4 w-4" />, group: "Academics" },
+  { label: "Quizzes", href: "/hr/quizzes", icon: <ClipboardList className="h-4 w-4" />, group: "Academics" },
   { label: "Certificates", href: "/hr/certificates", icon: <Award className="h-4 w-4" />, group: "Academics" },
   { label: "Projects", href: "/hr/projects", icon: <Briefcase className="h-4 w-4" />, group: "Academics" },
   { label: "Stipends", href: "/hr/stipends", icon: <DollarSign className="h-4 w-4" />, group: "Finance & Operations" },

@@ -7,6 +7,8 @@ export interface IAttendanceSettings extends Document {
   shiftStart: string;
   shiftEnd: string;
   graceMinutes: number;
+  /** Minimum minutes after check-in before check-out is allowed. */
+  minWorkedMinutes: number;
   geofenceEnabled: boolean;
   campusId?: mongoose.Types.ObjectId;
   createdAt: Date;
@@ -19,6 +21,7 @@ const AttendanceSettingsSchema = new Schema<IAttendanceSettings>(
     shiftStart: { type: String, default: "17:00" },
     shiftEnd: { type: String, default: "23:00" },
     graceMinutes: { type: Number, default: 15 },
+    minWorkedMinutes: { type: Number, default: 120, min: 0, max: 720 },
     geofenceEnabled: { type: Boolean, default: false },
     campusId: { type: Schema.Types.ObjectId, ref: "Campus" },
   },

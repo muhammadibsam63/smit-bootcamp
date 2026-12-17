@@ -3,6 +3,7 @@ export const DEFAULT_SHIFT_START = "17:00";
 export const DEFAULT_SHIFT_END = "23:00";
 export const DEFAULT_GRACE_MINUTES = 15;
 export const DEFAULT_GEOFENCE_RADIUS = 150;
+export const DEFAULT_MIN_WORKED_MINUTES = 120;
 
 export function dayStart(input: Date | string): Date {
   const d = new Date(input);

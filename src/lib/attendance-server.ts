@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { Campus } from "@/lib/models/Academic";
 import { AttendanceSettings } from "@/lib/models/AttendancePolicy";
-import { DEFAULT_GRACE_MINUTES, DEFAULT_SHIFT_END, DEFAULT_SHIFT_START, DEFAULT_TZ, DEFAULT_GEOFENCE_RADIUS, haversineMeters, isValidCoord } from "@/lib/attendance";
+import { DEFAULT_GRACE_MINUTES, DEFAULT_SHIFT_END, DEFAULT_SHIFT_START, DEFAULT_TZ, DEFAULT_GEOFENCE_RADIUS, DEFAULT_MIN_WORKED_MINUTES, haversineMeters, isValidCoord } from "@/lib/attendance";
 
 export interface PolicyCampus {
   _id?: string;
@@ -18,6 +18,7 @@ export interface Policy {
   shiftStart: string;
   shiftEnd: string;
   graceMinutes: number;
+  minWorkedMinutes: number;
   geofenceEnabled: boolean;
   campus: PolicyCampus | null;
 }
@@ -40,6 +41,7 @@ export async function getPolicy(): Promise<{ settingsDoc: any; policy: Policy }>
       shiftStart: settingsDoc.shiftStart || DEFAULT_SHIFT_START,
       shiftEnd: settingsDoc.shiftEnd || DEFAULT_SHIFT_END,
       graceMinutes: settingsDoc.graceMinutes ?? DEFAULT_GRACE_MINUTES,
+      minWorkedMinutes: settingsDoc.minWorkedMinutes ?? DEFAULT_MIN_WORKED_MINUTES,
       geofenceEnabled: !!settingsDoc.geofenceEnabled,
       campus,
     },

@@ -53,6 +53,18 @@ export async function POST(req: NextRequest) {
     if (!user) return failScan("User account not found.", 404, s.id, correlationId, ip, hint);
     if (user.status !== "active" || user.deletedAt) return failScan("This account is not active. Attendance cannot be recorded.", 403, s.id, correlationId, ip, hint);
 
+    const { policy } = await getPolicy();
+    const date = dayStartInTz(now, policy.timezone);
+    const existing = await Attendance.findOne({ studentId: user._id, date });
+    const action = nextQrAction(existing);
+    if (action === "complete") {
+      return failScan("Attendance is already complete for today (checked in and out).", 409, s.id, correlationId, ip, hint);
+    }
+    if (action === "check_out") {
+      const check = canCheckOut(existing, now, policy.minWorkedMinutes);
+      if (!check.ok) return failScan(check.reason || "Check-out is not available yet.", 409, s.id, correlationId, ip, hint);
+    }
+
     // Atomic one-time consumption. If two scanners race, exactly one update succeeds.
     const consumed = await QRChallenge.findOneAndUpdate(
       {
@@ -65,14 +77,6 @@ export async function POST(req: NextRequest) {
       { new: true }
     );
     if (!consumed) return failScan("This QR code was already used or expired.", 409, s.id, correlationId, ip, hint);
-
-    const { policy } = await getPolicy();
-    const date = dayStartInTz(now, policy.timezone);
-    const existing = await Attendance.findOne({ studentId: user._id, date });
-    const action = nextQrAction(existing);
-    if (action === "complete") {
-      return fail("Attendance is already complete for today (checked in and out).", 409);
-    }
 
     let batchId: any = user.batchId || existing?.batchId || undefined;
     if (user.role === "student") {
@@ -110,8 +114,8 @@ export async function POST(req: NextRequest) {
         }
       }
     } else {
-      const check = canCheckOut(existing, now);
-      if (!check.ok) return fail(check.reason || "Check-out is not allowed.", 400);
+      const check = canCheckOut(existing, now, policy.minWorkedMinutes);
+      if (!check.ok) return fail(check.reason || "Check-out is not allowed.", 409);
       const workedMinutes = computeWorkedMinutes(existing!.checkInAt!, now);
       item = await Attendance.findOneAndUpdate(
         { _id: existing!._id, $or: [{ checkOutAt: { $exists: false } }, { checkOutAt: null }] },
