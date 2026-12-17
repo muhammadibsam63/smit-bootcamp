@@ -84,7 +84,7 @@ export default function SecurityCenterPage() {
           </div>
           <p className={`mt-2 font-display text-lg font-extrabold ${data?.emailProvider?.configured ? "text-[#16A36A]" : "text-[#a8701f]"}`}>{data?.emailProvider?.configured ? "Configured" : "Not configured"}</p>
           <p className="mt-1 text-xs text-muted">From: {data?.emailProvider?.from}</p>
-          {!data?.emailProvider?.configured && <p className="mt-2 rounded-lg bg-[#c94747]/8 px-2.5 py-1.5 text-[11px] text-[#a83a3a]">Set BREVO_API_KEY (Brevo HTTP API key, starts with xkeysib-) and EMAIL_FROM (Brevo-verified sender). Verification and reset emails cannot be sent without them.</p>}
+          {!data?.emailProvider?.configured && <p className="mt-2 rounded-lg bg-[#c94747]/8 px-2.5 py-1.5 text-[11px] text-[#a83a3a]">Set BREVO_API_KEY (Brevo HTTP API key, starts with xkeysib-) or BREVO_SMTP_KEY + BREVO_SMTP_LOGIN (Brevo SMTP relay), plus EMAIL_FROM (Brevo-verified sender). Verification and reset emails cannot be sent without them.</p>}
         </div>
         <div className="card p-5">
           <div className="flex items-center justify-between">

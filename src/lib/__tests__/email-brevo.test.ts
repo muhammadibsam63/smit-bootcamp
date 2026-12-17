@@ -11,7 +11,10 @@ vi.mock("@/lib/models/Identity", () => ({
   },
 }));
 
-import { parseEmailFrom, sendEmail } from "@/lib/email";
+const smtp = vi.hoisted(() => ({ sendMail: vi.fn(), createTransport: vi.fn() }));
+vi.mock("nodemailer", () => ({ default: { createTransport: smtp.createTransport } }));
+
+import { isEmailConfigured, parseEmailFrom, sendEmail } from "@/lib/email";
 
 const input = { to: "student@example.com", subject: "Code", html: "<p>hi</p>", text: "hi", kind: "email_verification" };
 const fetchMock = vi.fn();
@@ -19,6 +22,11 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   deliveries.length = 0;
   fetchMock.mockReset();
+  smtp.sendMail.mockReset();
+  smtp.createTransport.mockReset();
+  smtp.createTransport.mockReturnValue({ sendMail: smtp.sendMail, close: vi.fn() });
+  delete process.env.BREVO_SMTP_KEY;
+  delete process.env.BREVO_SMTP_LOGIN;
   vi.stubGlobal("fetch", fetchMock);
   process.env.BREVO_API_KEY = "xkeysib-test-key-not-real";
   process.env.EMAIL_FROM = "SMIT BOOTCAMP <no-reply@example.com>";
@@ -26,6 +34,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   delete process.env.BREVO_API_KEY;
+  delete process.env.BREVO_SMTP_KEY;
+  delete process.env.BREVO_SMTP_LOGIN;
   delete process.env.EMAIL_FROM;
 });
 
@@ -70,14 +80,15 @@ describe("sendEmail via Brevo", () => {
     expect(deliveries[0]).toMatchObject({ provider: "brevo", status: "failed" });
   });
 
-  it("rejects an xsmtpsib- SMTP key with instructions to generate an xkeysib- key", async () => {
+  it("asks for BREVO_SMTP_LOGIN when only an xsmtpsib- SMTP key is present", async () => {
     process.env.BREVO_API_KEY = "xsmtpsib-test-smtp-key-not-real";
     const result = await sendEmail(input);
     expect(result.ok).toBe(false);
-    expect(result.error).toMatch(/SMTP key/);
+    expect(result.error).toMatch(/BREVO_SMTP_LOGIN/);
     expect(result.error).toMatch(/xkeysib-/);
     expect(result.error).not.toContain("xsmtpsib-test");
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(smtp.createTransport).not.toHaveBeenCalled();
   });
 
   it("fails clearly with an invalid EMAIL_FROM", async () => {
@@ -111,5 +122,85 @@ describe("sendEmail via Brevo", () => {
     expect(result.ok).toBe(false);
     expect(result.error).toMatch(/Could not reach Brevo/);
     expect(deliveries[0]).toMatchObject({ status: "failed" });
+  });
+});
+
+describe("sendEmail via Brevo SMTP relay", () => {
+  beforeEach(() => {
+    delete process.env.BREVO_API_KEY;
+    process.env.BREVO_SMTP_KEY = "xsmtpsib-test-smtp-key-not-real";
+    process.env.BREVO_SMTP_LOGIN = "login@smtp-brevo.com";
+  });
+
+  it("sends through smtp-relay.brevo.com:587 STARTTLS and logs provider=brevo", async () => {
+    smtp.sendMail.mockResolvedValue({ messageId: "<smtp123@brevo>" });
+    const result = await sendEmail(input);
+    expect(result).toEqual({ ok: true, id: "<smtp123@brevo>" });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(smtp.createTransport).toHaveBeenCalledWith(expect.objectContaining({
+      host: "smtp-relay.brevo.com",
+      port: 587,
+      secure: false,
+      requireTLS: true,
+      auth: { user: "login@smtp-brevo.com", pass: "xsmtpsib-test-smtp-key-not-real" },
+    }));
+    expect(smtp.sendMail).toHaveBeenCalledWith({
+      from: { name: "SMIT BOOTCAMP", address: "no-reply@example.com" },
+      to: "student@example.com",
+      subject: "Code",
+      html: "<p>hi</p>",
+      text: "hi",
+    });
+    expect(deliveries[0]).toMatchObject({ provider: "brevo", status: "sent", providerId: "<smtp123@brevo>" });
+  });
+
+  it("maps SMTP 535 auth failure to BREVO_SMTP_LOGIN guidance without leaking the key", async () => {
+    smtp.sendMail.mockRejectedValue(Object.assign(new Error("535 5.7.8 Authentication failed"), { code: "EAUTH", responseCode: 535 }));
+    const result = await sendEmail(input);
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/BREVO_SMTP_LOGIN/);
+    expect(result.error).toMatch(/@smtp-brevo\.com/);
+    expect(result.error).not.toContain("xsmtpsib-test");
+    expect(deliveries[0]).toMatchObject({ provider: "brevo", status: "failed" });
+  });
+
+  it("maps an unverified sender rejection to an EMAIL_FROM message", async () => {
+    smtp.sendMail.mockRejectedValue(Object.assign(new Error("550 sender not authorized"), { responseCode: 550 }));
+    const result = await sendEmail(input);
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/EMAIL_FROM/);
+    expect(result.error).toMatch(/verified in Brevo/);
+  });
+
+  it("prefers the HTTP API when a valid xkeysib- key is also set", async () => {
+    process.env.BREVO_API_KEY = "xkeysib-test-key-not-real";
+    fetchMock.mockResolvedValue({ ok: true, status: 201, json: async () => ({ messageId: "<api@brevo>" }) });
+    const result = await sendEmail(input);
+    expect(result).toEqual({ ok: true, id: "<api@brevo>" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(smtp.createTransport).not.toHaveBeenCalled();
+  });
+
+  it("fails clearly when SMTP key is set without a login", async () => {
+    delete process.env.BREVO_SMTP_LOGIN;
+    const result = await sendEmail(input);
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/BREVO_SMTP_LOGIN/);
+    expect(smtp.createTransport).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("isEmailConfigured", () => {
+  const base = { EMAIL_FROM: "SMIT BOOTCAMP <no-reply@example.com>" };
+  it("accepts either transport", () => {
+    expect(isEmailConfigured({ ...base, BREVO_API_KEY: "xkeysib-x" })).toBe(true);
+    expect(isEmailConfigured({ ...base, BREVO_SMTP_KEY: "xsmtpsib-x", BREVO_SMTP_LOGIN: "login@smtp-brevo.com" })).toBe(true);
+    expect(isEmailConfigured({ ...base, BREVO_API_KEY: "xsmtpsib-x", BREVO_SMTP_LOGIN: "login@smtp-brevo.com" })).toBe(true);
+  });
+  it("rejects incomplete config", () => {
+    expect(isEmailConfigured({ ...base })).toBe(false);
+    expect(isEmailConfigured({ ...base, BREVO_SMTP_KEY: "xsmtpsib-x" })).toBe(false);
+    expect(isEmailConfigured({ BREVO_API_KEY: "xkeysib-x" })).toBe(false);
   });
 });

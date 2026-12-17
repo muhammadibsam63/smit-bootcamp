@@ -15,12 +15,13 @@
 | `MONGODB_URI` | MongoDB Atlas connection string |
 | `SESSION_SECRET` | 32+ char secret for session JWT, OTP HMAC, QR HMAC |
 | `NEXT_PUBLIC_APP_URL` | Public base URL used in email links (e.g. `https://smit-bootcamp.vercel.app`) |
-| `BREVO_API_KEY` | Brevo **HTTP API** key (starts with `xkeysib-`; an `xsmtpsib-` SMTP key will not work). Server-only. **Required** for real OTP, activation and reset emails |
+| `BREVO_API_KEY` | Brevo **HTTP API** key (starts with `xkeysib-`). Server-only. One of the two Brevo transports; **required unless SMTP relay below is set** |
+| `BREVO_SMTP_KEY` + `BREVO_SMTP_LOGIN` | Brevo **SMTP relay** alternative: SMTP key (starts with `xsmtpsib-`) and the SMTP login shown in Brevo under SMTP & API > SMTP (may be a `@smtp-brevo.com` address, not necessarily the account Gmail). Server-only |
 | `EMAIL_FROM` | Brevo-verified sender, e.g. `SMIT BOOTCAMP <no-reply@yourdomain.com>` |
 | `CLOUDINARY_URL` | Optional; enables Cloudinary uploads on serverless hosting |
 | `HR_SETUP_TOKEN` | One-time bootstrap token for `/api/setup/hr` |
 
-Email delivery is never faked and goes through the Brevo transactional API (`POST https://api.brevo.com/v3/smtp/email`). If `BREVO_API_KEY` is missing/invalid or Brevo rejects the message, the API returns a clear failure state, the account stays `pending_verification`, and a `failed` row is written in `emaildeliveries`. `EMAIL_FROM` must be a sender verified in Brevo (verified sender address or authenticated domain with DNS records) before real mailboxes receive email. Generate the key in Brevo under SMTP & API > API Keys.
+Email delivery is never faked and goes through Brevo: the transactional HTTP API (`POST https://api.brevo.com/v3/smtp/email`) when a valid `xkeysib-` `BREVO_API_KEY` is set, otherwise the Brevo SMTP relay (`smtp-relay.brevo.com:587`, STARTTLS) when `BREVO_SMTP_KEY` + `BREVO_SMTP_LOGIN` are set. If neither transport is configured or Brevo rejects the message, the API returns a clear failure state, the account stays `pending_verification`, and a `failed` row is written in `emaildeliveries`. `EMAIL_FROM` must be a sender verified in Brevo (verified sender address or authenticated domain with DNS records) before real mailboxes receive email. Generate keys in Brevo under SMTP & API (API Keys tab for `xkeysib-`, SMTP tab for `xsmtpsib-` + login).
 
 ## 3. Identity lifecycle
 `pending_verification → verified → invited → active → suspended → deactivated`
@@ -81,6 +82,6 @@ Legacy permission names are mapped to the new keys. New accounts created by HR r
 - If the camera is unavailable, the scanner panel offers a manual payload verification box that runs the same server checks.
 
 ## 12. Known external configuration still required
-- `BREVO_API_KEY` (xkeysib- HTTP API key) + Brevo-verified `EMAIL_FROM` sender for real email delivery on production/local.
+- `BREVO_API_KEY` (xkeysib- HTTP API key) **or** `BREVO_SMTP_KEY` + `BREVO_SMTP_LOGIN` (SMTP relay), plus a Brevo-verified `EMAIL_FROM` sender, for real email delivery on production/local.
 - `CLOUDINARY_URL` for uploads on Vercel (serverless filesystem is read-only).
 - Playwright browser binaries for E2E tests.

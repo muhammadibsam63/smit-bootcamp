@@ -8,6 +8,7 @@ import { getSession } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/permissions";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { verifyAuditChain } from "@/lib/audit";
+import { isEmailConfigured } from "@/lib/email";
 
 /** HR Security Center: real session, login, reset and audit-chain data. */
 export async function GET() {
@@ -108,7 +109,7 @@ export async function GET() {
       suspicious: { ips: failedByIp.map((x: any) => ({ ip: x._id || "unknown", count: x.count })), emails: suspiciousEmails.map((x: any) => ({ email: x._id || "unknown", count: x.count })) },
       auditChain: { valid: (auditChain as any).valid !== false, checked: (auditChain as any).checked || 0, brokenAt: (auditChain as any).brokenAt || null },
       recentAudit,
-      emailProvider: { provider: "brevo", configured: !!process.env.BREVO_API_KEY && !process.env.BREVO_API_KEY.startsWith("xsmtpsib-") && !!process.env.EMAIL_FROM, from: process.env.EMAIL_FROM || "Not configured" },
+      emailProvider: { provider: "brevo", configured: isEmailConfigured(), from: process.env.EMAIL_FROM || "Not configured" },
     });
   } catch (e) {
     return handleApiError(e);

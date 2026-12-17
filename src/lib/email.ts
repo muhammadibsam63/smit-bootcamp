@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { connectDB } from "@/lib/db";
 import { EmailDelivery } from "@/lib/models/Identity";
 
@@ -46,31 +47,90 @@ function brevoErrorMessage(status: number, body: unknown): string {
   return safe ? `Brevo could not deliver the email: ${safe}` : "Brevo could not deliver the email. Please try again later.";
 }
 
+/** True when either Brevo transport (HTTP API or SMTP relay) plus a sender is configured. */
+export function isEmailConfigured(env: Record<string, string | undefined> = process.env): boolean {
+  const apiKey = env.BREVO_API_KEY?.trim();
+  const smtpKey = env.BREVO_SMTP_KEY?.trim() || (apiKey?.startsWith("xsmtpsib-") ? apiKey : undefined);
+  const smtpLogin = env.BREVO_SMTP_LOGIN?.trim();
+  return !!parseEmailFrom(env.EMAIL_FROM) && (!!apiKey?.startsWith("xkeysib-") || (!!smtpKey && !!smtpLogin));
+}
+
+function smtpErrorMessage(e: unknown): string {
+  const err = e as { code?: string; responseCode?: number; response?: string; message?: string } | null;
+  const detail = `${err?.response || ""} ${err?.message || ""}`;
+  if (err?.code === "EAUTH" || err?.responseCode === 535 || /\b535\b|authentication failed|invalid login/i.test(detail)) {
+    return "Brevo SMTP authentication failed. Set BREVO_SMTP_LOGIN to the exact SMTP login shown in Brevo under SMTP & API > SMTP (it may be a @smtp-brevo.com address, not necessarily your Gmail) and BREVO_SMTP_KEY to the matching SMTP key (starts with xsmtpsib-).";
+  }
+  if (/sender|from address|not authorized|domain|not.*verif/i.test(detail)) {
+    return "Brevo rejected the sender. Set EMAIL_FROM to a sender address verified in Brevo (Senders & IP / authenticated domain) and try again.";
+  }
+  if (err?.code === "ETIMEDOUT" || err?.code === "ESOCKET" || /timed? ?out/i.test(detail)) {
+    return "Brevo SMTP did not respond in time. The account stays pending; please resend the email.";
+  }
+  return "Could not deliver the email through Brevo SMTP. Please try again later.";
+}
+
 /**
- * Sends a transactional email through the Brevo HTTP API. Never fakes success:
- * every attempt is recorded in EmailDelivery and failures are returned to the caller.
- * BREVO_API_KEY is server-only and is never included in errors, logs or responses.
+ * Sends a transactional email through Brevo. Preferred transport is the HTTP
+ * API (BREVO_API_KEY, xkeysib-); otherwise the Brevo SMTP relay is used when
+ * BREVO_SMTP_KEY (xsmtpsib-) and BREVO_SMTP_LOGIN are set. Never fakes
+ * success: every attempt is recorded in EmailDelivery and failures are
+ * returned to the caller. Keys are server-only and never appear in errors,
+ * logs or responses.
  */
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
   const apiKey = process.env.BREVO_API_KEY?.trim();
+  const smtpKey = process.env.BREVO_SMTP_KEY?.trim() || (apiKey?.startsWith("xsmtpsib-") ? apiKey : undefined);
+  const smtpLogin = process.env.BREVO_SMTP_LOGIN?.trim();
   const sender = parseEmailFrom(process.env.EMAIL_FROM);
 
-  if (!apiKey) {
-    const error = "Email service is not configured. Set BREVO_API_KEY (a Brevo HTTP API key starting with xkeysib-) on the server.";
-    await logDelivery(input, "failed", undefined, error);
-    return { ok: false, error };
-  }
-  if (apiKey.startsWith("xsmtpsib-")) {
-    const error = "BREVO_API_KEY contains a Brevo SMTP key (xsmtpsib-), which the Brevo HTTP API rejects. Generate an HTTP API key (starts with xkeysib-) in Brevo under SMTP & API > API Keys and set it as BREVO_API_KEY.";
-    await logDelivery(input, "failed", undefined, error);
-    return { ok: false, error };
-  }
   if (!sender) {
     const error = "EMAIL_FROM is not configured correctly. Set it to a Brevo-verified sender, e.g. SMIT BOOTCAMP <no-reply@yourdomain.com>.";
     await logDelivery(input, "failed", undefined, error);
     return { ok: false, error };
   }
+  if (apiKey?.startsWith("xkeysib-")) return sendViaBrevoApi(input, apiKey, sender);
+  if (smtpKey && smtpLogin) return sendViaBrevoSmtp(input, smtpLogin, smtpKey, sender);
 
+  const error = smtpKey && !smtpLogin
+    ? "Email service is not fully configured. Set BREVO_SMTP_LOGIN to the SMTP login shown in Brevo under SMTP & API > SMTP (it may be a @smtp-brevo.com address), or set BREVO_API_KEY to a Brevo HTTP API key starting with xkeysib-."
+    : "Email service is not configured. Set BREVO_API_KEY (a Brevo HTTP API key starting with xkeysib-), or BREVO_SMTP_KEY (xsmtpsib- SMTP key) together with BREVO_SMTP_LOGIN, on the server.";
+  await logDelivery(input, "failed", undefined, error);
+  return { ok: false, error };
+}
+
+async function sendViaBrevoSmtp(input: SendEmailInput, login: string, key: string, sender: BrevoSender): Promise<SendEmailResult> {
+  const transport = nodemailer.createTransport({
+    host: "smtp-relay.brevo.com",
+    port: 587,
+    secure: false,
+    requireTLS: true,
+    auth: { user: login, pass: key },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+  try {
+    const info = await transport.sendMail({
+      from: sender.name ? { name: sender.name, address: sender.email } : sender.email,
+      to: input.to,
+      subject: input.subject,
+      html: input.html,
+      ...(input.text ? { text: input.text } : {}),
+    });
+    const id = typeof info?.messageId === "string" ? info.messageId : undefined;
+    await logDelivery(input, "sent", id);
+    return { ok: true, id };
+  } catch (e) {
+    const error = smtpErrorMessage(e);
+    await logDelivery(input, "failed", undefined, error);
+    return { ok: false, error };
+  } finally {
+    transport.close?.();
+  }
+}
+
+async function sendViaBrevoApi(input: SendEmailInput, apiKey: string, sender: BrevoSender): Promise<SendEmailResult> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10_000);
   try {
