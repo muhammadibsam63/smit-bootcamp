@@ -8,7 +8,19 @@ export async function connectDB() {
   if (!MONGODB_URI) throw new Error("MONGODB_URI is not set");
   if (cached.conn) return cached.conn;
   if (!cached.promise) cached.promise = mongoose.connect(MONGODB_URI, { bufferCommands: false }).then((m) => m);
-  try { cached.conn = await cached.promise; } catch (e) { cached.promise = null; throw e; }
+  try {
+    cached.conn = await cached.promise;
+  } catch (e) {
+    // Retry once for transient serverless/network failures.
+    cached.promise = null;
+    try {
+      cached.promise = mongoose.connect(MONGODB_URI, { bufferCommands: false }).then((m) => m);
+      cached.conn = await cached.promise;
+    } catch (e2) {
+      cached.promise = null;
+      throw e2;
+    }
+  }
   return cached.conn;
 }
 export function isDBConfigured() { return Boolean(MONGODB_URI); }

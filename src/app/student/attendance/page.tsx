@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarCheck, CheckCircle2, XCircle, Clock, Percent, History, Wrench } from "lucide-react";
 import { CheckInCard } from "@/components/CheckInCard";
 import { MyQrCard } from "@/components/MyQrCard";
+import { QrCode } from "lucide-react";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CorrectionRequests } from "@/components/CorrectionRequests";
 import { formatTime, durationBetween, formatMinutes } from "@/lib/attendance";
@@ -50,6 +51,16 @@ export default function StudentAttendance() {
         <p className="eyebrow"><CalendarCheck className="h-3.5 w-3.5" /> Attendance</p>
         <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold tracking-[-0.03em] text-primary">My Attendance</h2>
         <p className="mt-1.5 text-sm text-muted">Check in when your shift starts and check out when it ends. See your calendar, history and correction requests in one place.</p>
+      </div>
+
+      <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white"><QrCode className="h-5 w-5" /></span>
+          <div>
+            <p className="font-display text-base font-bold text-primary">Scan HR&apos;s attendance QR</p>
+            <p className="mt-0.5 text-sm text-muted">When HR shows the attendance QR code, open your phone camera and scan it. The portal opens and marks your check-in or check-out automatically.</p>
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

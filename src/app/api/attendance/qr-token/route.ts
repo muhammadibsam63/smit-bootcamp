@@ -3,7 +3,7 @@ import { connectDB } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { SignJWT, jwtVerify } from "jose";
-import { dayStartInTz } from "@/lib/attendance";
+import { dayStartInTz, tzDateKey } from "@/lib/attendance";
 import { getPolicy } from "@/lib/attendance-server";
 
 const SECRET = new TextEncoder().encode(process.env.SESSION_SECRET || "dev-secret-change-me-in-production-please-32chars");
@@ -17,14 +17,15 @@ export async function POST(req: NextRequest) {
     const { policy } = await getPolicy();
     const now = new Date();
     const date = dayStartInTz(now, policy.timezone);
+    const dateKey = tzDateKey(now, policy.timezone);
     const expiresInMinutes = 10;
     const expiresAt = new Date(now.getTime() + expiresInMinutes * 60 * 1000);
-    const token = await new SignJWT({ type: "attendance-qr", hrId: s.id, role: s.role, date: date.toISOString().slice(0, 10) })
+    const token = await new SignJWT({ type: "attendance-qr", hrId: s.id, role: s.role, date: dateKey })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()
       .setExpirationTime(`${expiresInMinutes}m`)
       .sign(SECRET);
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin).replace(/\/$/, "");
     const url = `${baseUrl}/student/attendance/scan?token=${encodeURIComponent(token)}`;
     return ok({ token, expiresAt: expiresAt.toISOString(), expiresInMinutes, url, issuer: s.name });
   } catch (e) { return handleApiError(e); }

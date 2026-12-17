@@ -65,7 +65,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       verification.deliveryError = sent.error;
       await verification.save();
       await audit(s, "email.verification_resent", "User", id, { delivered: sent.ok, verificationId: verification._id.toString() }, ip, opts);
-      return ok({ sent: sent.ok, error: sent.ok ? undefined : sent.error, verificationId: verification._id.toString() });
+      return ok({ sent: sent.ok, error: sent.ok ? undefined : sent.error, verificationId: verification._id.toString(), ...(sent.ok ? {} : { manualOtp: otp, activateLink: link }) });
     }
 
     if (action === "send_password_reset") {

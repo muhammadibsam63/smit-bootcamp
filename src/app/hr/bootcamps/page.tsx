@@ -83,7 +83,7 @@ export default function BlockchainProgramPage() {
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-white/10 px-3 py-1 font-semibold">Slug: {bootcamp?.slug}</span>
             <span className={`rounded-full px-3 py-1 font-semibold ${form.status === "published" ? "bg-[#16A36A] text-white" : "bg-[#e3a94f] text-[#0B1F3A]"}`}>{form.status === "published" ? "Published on website" : form.status === "draft" ? "Draft (hidden from website)" : "Archived"}</span>
-            <Link href="/blockchain-8-0" target="_blank" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 font-semibold hover:bg-white/20"><ExternalLink className="h-3 w-3" /> View public page</Link>
+            <Link href="/bootcamps/blockchain-8-0" target="_blank" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 font-semibold hover:bg-white/20"><ExternalLink className="h-3 w-3" /> View public page</Link>
           </div>
         </div>
       </div>

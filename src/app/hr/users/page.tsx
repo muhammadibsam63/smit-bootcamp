@@ -128,7 +128,7 @@ export default function UsersCommandCenter() {
       const result = await runAction(user._id, kind);
       if (kind === "resend_verification" || kind === "send_password_reset") {
         if (result?.sent) toast.success(kind === "resend_verification" ? `New verification code sent to ${user.email}.` : `Password reset link sent to ${user.email}.`);
-        else throw new Error(result?.error || "The email provider could not deliver the message.");
+        else throw new Error(`${result?.error || "The email provider could not deliver the message."}${result?.manualOtp ? ` Manual code: ${result.manualOtp} · Link: ${result.activateLink}` : ""}`);
       } else if (kind === "reactivate") {
         toast.success(`${user.name} was reactivated.`);
       } else if (kind === "revoke_sessions") {
@@ -345,9 +345,9 @@ function CreateUserModal({
   const [form, setForm] = useState(empty);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<null | { name: string; email: string; role: string; verificationId: string; emailSent: boolean; emailError?: string }>(null);
+  const [result, setResult] = useState<null | { name: string; email: string; role: string; verificationId: string; emailSent: boolean; emailError?: string; manualOtp?: string; activateLink?: string }>(null);
 
-  useEffect(() => { if (open) { setForm(empty); setError(""); setResult(null); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open]);
+  useEffect(() => { if (open) { setForm(empty); setError(""); setResult(null); } }, [open]);
 
   const togglePerm = (p: string) => setForm((f) => ({ ...f, permissions: f.permissions.includes(p) ? f.permissions.filter((x) => x !== p) : [...f.permissions, p] }));
   const filteredBatches = useMemo(() => (form.bootcampId ? batches.filter((b) => String(b.bootcampId?._id || b.bootcampId) === form.bootcampId) : batches), [batches, form.bootcampId]);
@@ -364,7 +364,7 @@ function CreateUserModal({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not create user");
       const d = json.data;
-      setResult({ name: form.name, email: d.email, role: d.role, verificationId: d.verificationId, emailSent: !!d.emailSent, emailError: d.emailError });
+      setResult({ name: form.name, email: d.email, role: d.role, verificationId: d.verificationId, emailSent: !!d.emailSent, emailError: d.emailError, manualOtp: d.manualOtp, activateLink: d.activateLink });
       onCreated();
       if (d.emailSent) toast.success(`Verification code sent to ${d.email}.`);
       else toast.error(d.emailError || "Account created, but the verification email could not be delivered.");
@@ -393,7 +393,23 @@ function CreateUserModal({
             {!result.emailSent && (
               <div className="mt-3 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]">
                 {result.emailError || "The email provider did not accept the message."}
-                <div className="mt-1 text-xs">Check that <code>RESEND_API_KEY</code> and <code>EMAIL_FROM</code> are set on the server, then resend from the user profile.</div>
+                <div className="mt-1 text-xs">Check that <code>RESEND_API_KEY</code> and <code>EMAIL_FROM</code> are set on the server, or verify a domain at resend.com/domains.</div>
+                {result.manualOtp && (
+                  <div className="mt-3 rounded-xl bg-[#e3a94f]/15 px-3 py-2.5 text-[#8a5a16] dark:text-[#edc283]">
+                    <p className="text-xs font-bold">Manual verification (email failed)</p>
+                    <p className="mt-1 text-xs">Share this code and link with the user:</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <code className="rounded-lg bg-white/70 px-2.5 py-1 font-mono text-sm font-bold text-[#0B1F3A]">{result.manualOtp}</code>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => { navigator.clipboard?.writeText(result.manualOtp || ""); }}>Copy code</button>
+                    </div>
+                    {result.activateLink && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <code className="break-all rounded-lg bg-white/70 px-2.5 py-1 font-mono text-[10.5px] text-[#0B1F3A]">{result.activateLink}</code>
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => { navigator.clipboard?.writeText(result.activateLink || ""); }}>Copy link</button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
             <div className="mt-5 flex justify-end">
@@ -546,7 +562,7 @@ function UserDrawer({
       if (!res.ok) throw new Error(json.error || "Action failed");
       if (action === "resend_verification" || action === "send_password_reset") {
         if (json.data?.sent) toast.success(action === "resend_verification" ? "New verification code sent." : "Password reset link sent.");
-        else throw new Error(json.data?.error || "Email provider could not deliver the message.");
+        else throw new Error(`${json.data?.error || "Email provider could not deliver the message."}${json.data?.manualOtp ? ` Manual code: ${json.data.manualOtp} · Link: ${json.data.activateLink}` : ""}`);
       } else toast.success(`${json.data?.revoked ?? 0} session(s) revoked.`);
       const r = await fetch(`/api/users/${userId}`, { credentials: "include" }); const j = await r.json(); if (r.ok) setData(j.data);
       onChanged();

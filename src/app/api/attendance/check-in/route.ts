@@ -3,10 +3,11 @@ import { connectDB } from "@/lib/db";
 import { Attendance } from "@/lib/models/Attendance";
 import { AttendanceEvent } from "@/lib/models/AttendanceEvents";
 import { Enrollment } from "@/lib/models/Academic";
+import { User } from "@/lib/models/User";
 import { getSession } from "@/lib/auth/session";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { audit } from "@/lib/audit";
-import { dayStartInTz, shiftInfo } from "@/lib/attendance";
+import { dayStartInTz, shiftInfo, tzDateKey } from "@/lib/attendance";
 import { checkLocation, getPolicy } from "@/lib/attendance-server";
 import { attendanceSnapshot } from "@/lib/attendance-service";
 import { canCheckIn, evaluateCheckInStatus } from "@/lib/attendance-rules";
@@ -21,6 +22,7 @@ export async function POST(req: NextRequest) {
 
     // Legacy QR token issued by HR/staff/mentor (kept for the old student scan page).
     let qrIssuer: string | null = null;
+    let qrDate: string | null = null;
     let viaQr = false;
     if (body?.token) {
       try {
@@ -29,6 +31,7 @@ export async function POST(req: NextRequest) {
         const { payload } = await jwtVerify(body.token, SECRET);
         if (payload.type !== "attendance-qr") throw new Error("bad type");
         qrIssuer = String(payload.hrId || "");
+        qrDate = String(payload.date || "");
         viaQr = true;
       } catch {
         return fail("Invalid or expired QR code. Ask HR to refresh it.", 400);
@@ -37,6 +40,11 @@ export async function POST(req: NextRequest) {
 
     const { policy } = await getPolicy();
     const now = new Date();
+    if (viaQr) {
+      if (!qrDate || qrDate !== tzDateKey(now, policy.timezone)) return fail("This QR code is for a different day. Ask HR to show today's QR code.", 400);
+      const issuer = await User.findById(qrIssuer).select("role status deletedAt").lean();
+      if (!issuer || issuer.status !== "active" || issuer.deletedAt || !["hr", "staff", "mentor"].includes(issuer.role)) return fail("This QR code is no longer valid. Ask HR to show a new QR code.", 400);
+    }
     const date = dayStartInTz(now, policy.timezone);
     const shift = shiftInfo(now, policy);
 

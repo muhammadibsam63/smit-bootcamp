@@ -5,20 +5,22 @@ import { CalendarCheck, LayoutDashboard, ClipboardCheck, QrCode, Wrench, Setting
 import { HrAttendanceOverview } from "@/components/HrAttendanceOverview";
 import { ManualAttendance } from "@/components/ManualAttendance";
 import { QrScannerPanel } from "@/components/QrScannerPanel";
+import { HrQrPanel } from "@/components/HrQrPanel";
 import { AttendancePolicyPanel } from "@/components/AttendancePolicyPanel";
 import { CorrectionRequests } from "@/components/CorrectionRequests";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
+  { key: "qr", label: "Attendance QR", icon: QrCode },
   { key: "manual", label: "Manual Attendance", icon: ClipboardCheck },
-  { key: "scanner", label: "QR Scanner", icon: QrCode },
+  { key: "scanner", label: "Scan Student QR", icon: QrCode },
   { key: "corrections", label: "Corrections", icon: Wrench },
   { key: "policy", label: "Policy & GPS", icon: Settings2 },
 ];
 
 function Inner() {
   const sp = useSearchParams();
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState("qr");
   const [refreshKey, setRefreshKey] = useState(0);
   const reload = useCallback(() => setRefreshKey((k) => k + 1), []);
 
@@ -51,6 +53,7 @@ function Inner() {
       </div>
 
       {tab === "overview" && <HrAttendanceOverview onOpenManual={() => setTab("manual")} />}
+      {tab === "qr" && <HrQrPanel />}
       {tab === "manual" && <ManualAttendance />}
       {tab === "scanner" && <QrScannerPanel />}
       {tab === "corrections" && (

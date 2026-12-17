@@ -75,7 +75,7 @@ export function MyQrCard({ onChanged }: { onChanged?: () => void }) {
           <span className="icon-tile h-10 w-10 rounded-xl bg-gradient-to-br from-[#0B1F3A] to-[#1769E0] text-white"><QrCode className="h-5 w-5" /></span>
           <div>
             <h3 className="font-display text-[16px] font-bold text-primary">My QR attendance</h3>
-            <p className="text-xs text-muted">Show this QR to HR to record your check-in or check-out.</p>
+            <p className="text-xs text-muted">Backup method: show this QR to HR to record your check-in or check-out.</p>
           </div>
         </div>
       </div>
@@ -134,7 +134,7 @@ export function MyQrCard({ onChanged }: { onChanged?: () => void }) {
         <ul className="mt-4 w-full space-y-1.5 rounded-2xl bg-light-blue/50 p-3.5 text-[11.5px] leading-relaxed text-muted">
           <li className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A36A]" /> The code works once and expires in 45 seconds. Server time decides check-in and checkout.</li>
           <li className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A36A]" /> The QR contains no personal data. A screenshot shared after expiry will not work.</li>
-          <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal" /> HR scans it with the HR QR scanner. You can also use Check In / Check Out directly.</li>
+          <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal" /> Use this only if you cannot scan the HR QR code. You can also use Check In / Check Out directly.</li>
         </ul>
       </div>
     </div>

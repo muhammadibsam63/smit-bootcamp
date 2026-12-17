@@ -24,17 +24,22 @@ function ScanAttendancePageInner() {
     (async () => {
       setStatus("loading");
       try {
-        const res = await fetch("/api/attendance/check-in", {
+        const todayRes = await fetch("/api/attendance/today", { credentials: "include" });
+        const todayJson = await todayRes.json();
+        const next = todayJson?.data?.nextAction;
+        if (next === "complete") { setStatus("ok"); setMessage("Attendance is already complete for today."); return; }
+        const endpoint = next === "check_out" ? "/api/attendance/check-out" : "/api/attendance/check-in";
+        const res = await fetch(endpoint, {
           method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
           body: JSON.stringify({ token }),
         });
         const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Check-in failed");
+        if (!res.ok) throw new Error(json.error || "Attendance failed");
         setStatus("ok");
-        setMessage("Checked in successfully via QR code.");
+        setMessage(next === "check_out" ? "Checked out successfully via HR QR code." : "Checked in successfully via HR QR code.");
       } catch (e: any) {
         setStatus("err");
-        setMessage(e.message || "Could not check in.");
+        setMessage(e.message || "Could not record attendance.");
       }
     })();
   }, [authLoading, user, token, router]);
