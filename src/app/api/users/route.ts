@@ -1,48 +1,181 @@
 import { NextRequest } from "next/server";
+import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models/User";
+import { EmailVerification } from "@/lib/models/Identity";
 import { getSession } from "@/lib/auth/session";
-import { hasPermission } from "@/lib/auth/permissions";
-import { createUserSchema } from "@/lib/validation";
-import { hashPassword, passwordPolicy } from "@/lib/auth/password";
+import { hasPermission, sanitizePermissions, ALL_PERMISSIONS } from "@/lib/auth/permissions";
 import { fail, ok, handleApiError } from "@/lib/api";
-import { audit } from "@/lib/audit";
+import { audit, newCorrelationId } from "@/lib/audit";
+import { SecurityEvent } from "@/lib/models/AuditLog";
+import { generateOtp, hashOtp } from "@/lib/auth/tokens";
+import { sendEmail, otpEmail, appBaseUrl } from "@/lib/email";
+import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
+
+function escapeRegex(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function GET(req: NextRequest) {
   try {
     const s = await getSession();
     if (!s) return fail("Unauthenticated", 401);
-    if (s.role !== "hr" && !hasPermission(s, "users.manage")) return fail("Forbidden", 403);
+    if (!hasPermission(s, "users.read")) return fail("Forbidden", 403);
     await connectDB();
     const { searchParams } = new URL(req.url);
     const role = searchParams.get("role");
-    const q = searchParams.get("q");
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = Math.min(parseInt(searchParams.get("limit") || "20"), 100);
-    const filter: any = {};
-    if (role) filter.role = role;
-    if (q) filter.$or = [{ name: new RegExp(q, "i") }, { email: new RegExp(q, "i") }];
-    const [items, total] = await Promise.all([User.find(filter).select("-passwordHash -mfaSecret").skip((page - 1) * limit).limit(limit).sort({ createdAt: -1 }), User.countDocuments(filter)]);
-    return ok({ items, total, page, limit });
-  } catch (e) { return handleApiError(e); }
+    const status = searchParams.get("status");
+    const q = (searchParams.get("q") || "").trim();
+    const sort = searchParams.get("sort") || "createdAt";
+    const order = searchParams.get("order") === "asc" ? 1 : -1;
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") || "10", 10) || 10));
+
+    const filter: Record<string, unknown> = {};
+    if (role && ["hr", "staff", "mentor", "student"].includes(role)) filter.role = role;
+    if (status) {
+      if (status === "pending") filter.status = { $in: ["pending_verification", "verified", "invited"] };
+      else if (["active", "suspended", "deactivated"].includes(status)) filter.status = status;
+    }
+    if (q) {
+      const rx = new RegExp(escapeRegex(q), "i");
+      filter.$or = [{ name: rx }, { email: rx }, { "profile.phone": rx }];
+    }
+    const allowedSort: Record<string, number> = { createdAt: 1, name: 1, role: 1, status: 1, lastLoginAt: 1, email: 1 };
+    const sortField = allowedSort[sort] ? sort : "createdAt";
+
+    const [items, total, roleCounts, statusCounts] = await Promise.all([
+      User.find(filter)
+        .select("-passwordHash -mfaSecret")
+        .populate("bootcampId", "name")
+        .populate("batchId", "name code")
+        .populate("campusId", "name city")
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .sort({ [sortField]: order }),
+      User.countDocuments(filter),
+      User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
+      User.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+    ]);
+
+    return ok({
+      items,
+      total,
+      page,
+      limit,
+      pages: Math.max(1, Math.ceil(total / limit)),
+      counts: {
+        roles: Object.fromEntries(roleCounts.map((r: any) => [r._id, r.count])),
+        statuses: Object.fromEntries(statusCounts.map((r: any) => [r._id, r.count])),
+        all: roleCounts.reduce((a: number, r: any) => a + r.count, 0),
+      },
+      permissions: ALL_PERMISSIONS,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
 }
+
+const createSchema = z.object({
+  name: z.string().trim().min(2, "Full name is required").max(120),
+  email: z.string().trim().email("Enter a valid email address"),
+  phone: z.string().trim().max(30).optional().or(z.literal("")),
+  role: z.enum(["hr", "staff", "mentor", "student"]),
+  bootcampId: z.string().optional().or(z.literal("")),
+  batchId: z.string().optional().or(z.literal("")),
+  campusId: z.string().optional().or(z.literal("")),
+  permissions: z.array(z.string()).default([]),
+});
+
 export async function POST(req: NextRequest) {
+  const ip = clientIp(req);
+  const correlationId = newCorrelationId();
   try {
     const s = await getSession();
     if (!s) return fail("Unauthenticated", 401);
-    if (s.role !== "hr") return fail("Forbidden", 403);
-    const body = await req.json();
-    const parsed = createUserSchema.safeParse(body);
+    // Only HR can create accounts.
+    if (s.role !== "hr") return fail("Only HR can create user accounts.", 403);
+    if (!hasPermission(s, "users.create")) return fail("You do not have permission to create users.", 403);
+    const rl = consumeRateLimit(`users:create:${ip}`, 20, 10 * 60_000);
+    if (!rl.allowed) return fail(`Too many account requests. Try again in ${rl.retryAfterSeconds} seconds.`, 429);
+
+    const parsed = createSchema.safeParse(await req.json());
     if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
+    const d = parsed.data;
+    const email = d.email.toLowerCase().trim();
+
     await connectDB();
-    const { name, email, role, permissions, password } = parsed.data;
-    const exists = await User.findOne({ email: email.toLowerCase(), role });
-    if (exists) return fail(`A ${role} account with this email already exists`, 409);
-    const pwd = password || ("Tmp" + Math.random().toString(36).slice(2, 10) + "A1!");
-    const pErr = passwordPolicy(pwd);
-    if (pErr) return fail(pErr, 400);
-    const passwordHash = await hashPassword(pwd);
-    const user = await User.create({ name, email: email.toLowerCase(), role, permissions: permissions || [], passwordHash, status: "active" });
-    await audit(s, "user.created", "User", user._id.toString(), { role });
-    return ok({ id: user._id.toString(), email: user.email, tempPassword: password ? undefined : pwd }, 201);
-  } catch (e) { return handleApiError(e); }
+    const exists = await User.findOne({ email, role: d.role });
+    if (exists) return fail(`A ${d.role} account with this email already exists.`, 409);
+
+    const permissions = d.role === "hr" ? [] : sanitizePermissions(d.role, d.permissions);
+    let user;
+    try {
+      user = await User.create({
+        name: d.name,
+        email,
+        role: d.role,
+        permissions,
+        permissionsCustomized: d.role !== "hr",
+        passwordHash: "",
+        status: "pending_verification",
+        emailVerified: false,
+        profile: { phone: d.phone || undefined },
+        bootcampId: d.bootcampId || undefined,
+        batchId: d.batchId || undefined,
+        campusId: d.campusId || undefined,
+        createdBy: s.id,
+      });
+    } catch (err: any) {
+      if (err?.code === 11000) return fail(`A ${d.role} account with this email already exists.`, 409);
+      throw err;
+    }
+
+    const otp = generateOtp();
+    const verification = await EmailVerification.create({
+      userId: user._id,
+      email,
+      role: d.role,
+      otpHash: hashOtp(otp),
+      expiresAt: new Date(Date.now() + 5 * 60_000),
+      lastSentAt: new Date(),
+      deliveryStatus: "pending",
+      createdBy: s.id,
+      ip,
+    });
+
+    const link = `${appBaseUrl()}/activate?vid=${verification._id.toString()}`;
+    const tpl = otpEmail(d.name, otp, d.role, link);
+    const sent = await sendEmail({ to: email, subject: tpl.subject, html: tpl.html, text: tpl.text, kind: "email_verification" });
+    verification.deliveryStatus = sent.ok ? "sent" : "failed";
+    verification.deliveryId = sent.id;
+    verification.deliveryError = sent.error;
+    await verification.save();
+
+    await audit(
+      s,
+      "user.created",
+      "User",
+      user._id.toString(),
+      { role: d.role, email, verificationId: verification._id.toString(), emailDelivered: sent.ok },
+      ip,
+      { correlationId, sourceModule: "users" }
+    );
+    await SecurityEvent.create({ type: "account_created", userId: user._id, email, ip, metadata: { role: d.role, by: s.id } });
+
+    return ok(
+      {
+        id: user._id.toString(),
+        verificationId: verification._id.toString(),
+        email,
+        role: d.role,
+        status: user.status,
+        emailSent: sent.ok,
+        emailError: sent.ok ? undefined : sent.error || "The email provider could not deliver the verification code.",
+      },
+      201
+    );
+  } catch (e) {
+    return handleApiError(e);
+  }
 }

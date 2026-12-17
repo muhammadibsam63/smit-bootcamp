@@ -1,12 +1,15 @@
 import { NextRequest } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Attendance } from "@/lib/models/Attendance";
+import { AttendanceEvent } from "@/lib/models/AttendanceEvents";
 import { Enrollment } from "@/lib/models/Academic";
 import { getSession } from "@/lib/auth/session";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { audit } from "@/lib/audit";
-import { dayStartInTz, minutesOfDayInTz, parseHHMM, shiftInfo } from "@/lib/attendance";
+import { dayStartInTz, shiftInfo } from "@/lib/attendance";
 import { checkLocation, getPolicy } from "@/lib/attendance-server";
+import { attendanceSnapshot } from "@/lib/attendance-service";
+import { canCheckIn, evaluateCheckInStatus } from "@/lib/attendance-rules";
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,7 +19,7 @@ export async function POST(req: NextRequest) {
     let body: any = {};
     try { body = await req.json(); } catch { /* empty body is fine */ }
 
-    // Optional QR token issued by HR/staff/mentor: lets a student check in by scanning a QR code.
+    // Legacy QR token issued by HR/staff/mentor (kept for the old student scan page).
     let qrIssuer: string | null = null;
     let viaQr = false;
     if (body?.token) {
@@ -45,7 +48,8 @@ export async function POST(req: NextRequest) {
     }
 
     const existing = await Attendance.findOne({ studentId: s.id, date });
-    if (existing?.checkInAt) return fail("You have already checked in today.", 409);
+    const check = canCheckIn(existing);
+    if (!check.ok) return fail(check.reason || "You have already checked in today.", 409);
 
     let geo: any;
     if (viaQr) {
@@ -56,14 +60,52 @@ export async function POST(req: NextRequest) {
       geo = r;
     }
 
-    const status: "present" | "late" = minutesOfDayInTz(now, policy.timezone) > parseHHMM(policy.shiftStart) + policy.graceMinutes ? "late" : "present";
-    const fields = { status, checkInAt: now, method: (viaQr ? "qr" : "self") as "self" | "manual" | "qr", checkInGeo: geo.geo, ...(batchId ? { batchId } : {}) };
-    const item = existing
-      ? await Attendance.findByIdAndUpdate(existing._id, { $set: fields }, { new: true })
-      : await Attendance.create({ studentId: s.id, date, ...fields });
-    if (!item) return fail("Could not save attendance. Please try again.", 500);
+    const status = evaluateCheckInStatus(now, policy);
+    const fields = {
+      status,
+      checkInAt: now,
+      method: (viaQr ? "qr" : "self") as "self" | "manual" | "qr",
+      checkInGeo: geo.geo,
+      ...(batchId ? { batchId } : {}),
+    };
 
-    await audit(s, "attendance.check_in", "Attendance", item._id.toString(), { date: date.toISOString().slice(0, 10), status, gpsVerified: geo.geo.verified, distanceMeters: geo.geo.distanceMeters });
+    let item;
+    try {
+      if (existing) {
+        item = await Attendance.findOneAndUpdate(
+          { _id: existing._id, $or: [{ checkInAt: { $exists: false } }, { checkInAt: null }] },
+          { $set: fields },
+          { new: true }
+        );
+      } else {
+        item = await Attendance.create({ studentId: s.id, date, ...fields });
+      }
+    } catch (e: any) {
+      if (e?.code === 11000) return fail("You have already checked in today.", 409);
+      throw e;
+    }
+    if (!item) return fail("You have already checked in today.", 409);
+
+    await AttendanceEvent.create({
+      userId: s.id,
+      attendanceId: item._id,
+      batchId: item.batchId,
+      date,
+      type: "check_in",
+      source: viaQr ? "qr" : "self",
+      previous: attendanceSnapshot(existing),
+      next: attendanceSnapshot(item),
+      correlationId: s.id,
+    });
+    await audit(s, "attendance.check_in", "Attendance", item._id.toString(), {
+      date: date.toISOString().slice(0, 10),
+      status,
+      gpsVerified: geo.geo.verified,
+      distanceMeters: geo.geo.distanceMeters,
+      method: viaQr ? "qr" : "self",
+    });
     return ok({ item, gps: geo.geo, shift }, 201);
-  } catch (e) { return handleApiError(e); }
+  } catch (e) {
+    return handleApiError(e);
+  }
 }

@@ -22,8 +22,8 @@ export default function MentorOverview() {
 
   if (loading) return <div className="space-y-6"><div className="skeleton h-20 w-72" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-32" />)}</div><div className="skeleton h-72" /></div>;
   const cards = [
-    { label: "My batches", value: batches.length, icon: Layers, tone: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]", href: "/mentor/batches" },
-    { label: "Enrollments", value: enrollments.length, icon: Users, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/mentor/students" },
+    { label: "My batches", value: batches.length, icon: Layers, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/mentor/batches" },
+    { label: "Enrollments", value: enrollments.length, icon: Users, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/mentor/students" },
     { label: "Assignments", value: assignments.length, icon: ClipboardList, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/mentor/assignments" },
     { label: "Active batches", value: batches.filter((b) => b.status === "active").length, icon: CalendarCheck, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/mentor/batches" },
   ];
@@ -41,7 +41,7 @@ export default function MentorOverview() {
     <div className="space-y-6 sm:space-y-7">
       <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#d3953a] via-[#e3a94f] to-[#edbd6c] p-6 text-white shadow-[0_30px_70px_-30px_rgba(227,169,79,0.7)] sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/25 blur-3xl animate-blob" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-[#2868a8]/20 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-[#1256B8]/20 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>

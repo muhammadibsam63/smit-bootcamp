@@ -7,18 +7,13 @@ import { Badge } from "@/components/ui/Badge";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
 
-const PIE_COLORS = ["#2868a8", "#397fc1", "#e3a94f", "#26896a", "#7c6bb8", "#c94747", "#5aa0dc"];
+const PIE_COLORS = ["#1256B8", "#1769E0", "#e3a94f", "#16A36A", "#7c6bb8", "#c94747", "#5aa0dc"];
 
 export default function HrOverview() {
   const [stats, setStats] = useState<any>(null);
   const [apps, setApps] = useState<any[]>([]);
   const [roster, setRoster] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [qrUrl, setQrUrl] = useState<string | null>(null);
-  const [qrToken, setQrToken] = useState<string | null>(null);
-  const [qrExpires, setQrExpires] = useState<string | null>(null);
-  const [qrLoading, setQrLoading] = useState(false);
-  const [qrError, setQrError] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -31,35 +26,20 @@ export default function HrOverview() {
   if (loading) return <div className="space-y-6"><div className="skeleton h-20 w-72" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <div key={i} className="skeleton h-32" />)}</div><div className="skeleton h-72" /></div>;
   const t = stats?.totals || {};
   const cards = [
-    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]", href: "/hr/users" },
-    { label: "Present Today", value: stats?.todayAttendance?.present ?? 0, icon: UserCheck, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/attendance" },
+    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/hr/users" },
+    { label: "Present Today", value: stats?.todayAttendance?.present ?? 0, icon: UserCheck, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/attendance" },
     { label: "Late Today", value: stats?.todayAttendance?.late ?? 0, icon: Clock3, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/attendance" },
     { label: "Absent Today", value: stats?.todayAttendance?.absent ?? 0, icon: UserX, tone: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", href: "/hr/attendance" },
     { label: "Mentors", value: t.mentors ?? 0, icon: GraduationCap, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/users" },
-    { label: "Staff", value: t.staff ?? 0, icon: UserPlus, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/users" },
-    { label: "Bootcamps", value: t.bootcamps ?? 0, icon: BookOpen, tone: "bg-[#397fc1]/12 text-[#2868a8] dark:text-[#7bb3e6]", href: "/hr/bootcamps" },
+    { label: "Staff", value: t.staff ?? 0, icon: UserPlus, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/users" },
+    { label: "Bootcamps", value: t.bootcamps ?? 0, icon: BookOpen, tone: "bg-[#1769E0]/12 text-[#1256B8] dark:text-[#7bb3e6]", href: "/hr/bootcamps" },
     { label: "Batches", value: t.batches ?? 0, icon: Layers, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/hr/batches" },
     { label: "Applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/applications" },
-    { label: "Enrollments", value: t.enrollments ?? 0, icon: FileText, tone: "bg-[#5aa0dc]/18 text-[#2868a8] dark:text-[#8fc0ee]", href: "/hr/batches" },
-    { label: "Certificates", value: t.certificates ?? 0, icon: Award, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/certificates" },
+    { label: "Enrollments", value: t.enrollments ?? 0, icon: FileText, tone: "bg-[#5aa0dc]/18 text-[#1256B8] dark:text-[#8fc0ee]", href: "/hr/batches" },
+    { label: "Certificates", value: t.certificates ?? 0, icon: Award, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/certificates" },
   ];
   const pieData = Object.entries(stats?.statusDist || {}).map(([name, value]) => ({ name: name.replace(/_/g, " "), value: Number(value) }));
   const barData = Object.entries(stats?.monthlyEnrollments || {}).map(([name, value]) => ({ name, value: Number(value) }));
-  const generateQr = async () => {
-    setQrLoading(true); setQrError("");
-    try {
-      const res = await fetch("/api/attendance/qr-token", { method: "POST", credentials: "include" });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Could not generate QR");
-      setQrToken(json.data.token);
-      setQrExpires(json.data.expiresAt);
-      const QRCode = (await import("qrcode")).default;
-      const url = await QRCode.toDataURL(json.data.url, { width: 260, margin: 2, color: { dark: "#203d59", light: "#ffffff" } });
-      setQrUrl(url);
-    } catch (e: any) { setQrError(e.message || "Could not generate QR"); }
-    setQrLoading(false);
-  };
-
   const quickActions = [
     { href: "/hr/users", label: "Manage users", desc: "Create accounts & roles", icon: Users },
     { href: "/hr/applications", label: "Review applications", desc: "Move applicants forward", icon: ClipboardList },
@@ -71,7 +51,7 @@ export default function HrOverview() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] p-6 text-white shadow-[0_30px_70px_-30px_rgba(40,104,168,0.7)] sm:p-8">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(40,104,168,0.7)] sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
@@ -116,7 +96,7 @@ export default function HrOverview() {
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
                     <Tooltip cursor={{ fill: "color-mix(in srgb, var(--color-royal) 8%, transparent)" }} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12, fontSize: 12, color: "var(--color-primary)" }} />
-                    <Bar dataKey="value" fill="#397fc1" radius={[8, 8, 0, 0]} maxBarSize={46} animationDuration={900} />
+                    <Bar dataKey="value" fill="#1769E0" radius={[8, 8, 0, 0]} maxBarSize={46} animationDuration={900} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -131,7 +111,7 @@ export default function HrOverview() {
               <p className="text-xs text-muted">Last 7 days · present share</p>
             </div>
             <div className="flex flex-1 flex-col items-center justify-center py-4">
-              <div className="relative flex h-40 w-40 items-center justify-center rounded-full" style={{ background: `conic-gradient(#397fc1 ${stats?.attendanceRate ?? 0}%, var(--color-light-blue) 0)` }}>
+              <div className="relative flex h-40 w-40 items-center justify-center rounded-full" style={{ background: `conic-gradient(#1769E0 ${stats?.attendanceRate ?? 0}%, var(--color-light-blue) 0)` }}>
                 <div className="flex h-[7.7rem] w-[7.7rem] flex-col items-center justify-center rounded-full bg-card shadow-inner">
                   <span className="font-display text-3xl font-extrabold text-primary"><CountUp value={stats?.attendanceRate ?? 0} suffix="%" /></span>
                   <span className="text-xs text-muted">present</span>
@@ -214,24 +194,14 @@ export default function HrOverview() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Reveal>
           <div className="card h-full p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="icon-tile h-10 w-10 rounded-xl"><QrCode className="h-5 w-5" /></span>
-                <div><h3 className="font-display text-[16px] font-bold text-primary">QR check-in</h3><p className="text-xs text-muted">Open a QR code. Students scan it to check in.</p></div>
-              </div>
-              <button onClick={generateQr} disabled={qrLoading} className="btn btn-primary btn-sm">{qrLoading ? "Generating…" : (qrUrl ? "Refresh QR" : "Open QR")}</button>
+            <div className="flex items-center gap-2.5">
+              <span className="icon-tile h-10 w-10 rounded-xl"><QrCode className="h-5 w-5" /></span>
+              <div><h3 className="font-display text-[16px] font-bold text-primary">Dynamic QR attendance</h3><p className="text-xs text-muted">Users show a 45-second one-time QR. HR scans it with the laptop camera.</p></div>
             </div>
-            <div className="mt-5 flex flex-col items-center gap-3">
-              {qrUrl ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qrUrl} alt="Attendance QR code" className="h-56 w-56 rounded-2xl border border-border bg-white p-2 shadow-lg" />
-                  <p className="text-center text-xs text-muted">Valid until {qrExpires ? new Date(qrExpires).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}. Students must be signed in.</p>
-                </>
-              ) : (
-                <div className="flex h-56 w-56 items-center justify-center rounded-2xl border border-dashed border-border bg-bg/40 text-center text-xs text-muted">{qrError || "Click Open QR to generate a code."}</div>
-              )}
-              {qrError && <p className="text-xs text-[#a83a3a]">{qrError}</p>}
+            <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-bg/40 px-6 py-8 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-light-blue text-royal"><QrCode className="h-7 w-7" /></span>
+              <p className="max-w-xs text-xs leading-relaxed text-muted">Open the HR QR Scanner, press <strong className="text-primary">Start Scanner</strong> and hold the user&apos;s QR in front of the camera. Each code is one-time and verified on the server.</p>
+              <Link href="/hr/attendance?tab=scanner" className="btn btn-primary btn-sm"><QrCode className="h-4 w-4" /> Open QR Scanner</Link>
             </div>
           </div>
         </Reveal>

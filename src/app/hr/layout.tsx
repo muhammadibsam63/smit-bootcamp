@@ -1,5 +1,5 @@
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { Home, Users, BookOpen, ClipboardList, CalendarCheck, FileText, Award, Briefcase, Package, DollarSign, Bell, Shield, BarChart3, Settings, Layers, CalendarDays, LifeBuoy, Mail } from "lucide-react";
+import { Home, Users, BookOpen, ClipboardList, CalendarCheck, FileText, Award, Briefcase, Package, DollarSign, Bell, Shield, BarChart3, Settings, Layers, CalendarDays, LifeBuoy, Mail, Lock } from "lucide-react";
 
 const nav = [
   { label: "Overview", href: "/hr", icon: <Home className="h-4 w-4" />, group: "Workspace" },
@@ -18,6 +18,7 @@ const nav = [
   { label: "Support", href: "/hr/support", icon: <LifeBuoy className="h-4 w-4" />, group: "Communication" },
   { label: "CMS", href: "/hr/cms", icon: <Mail className="h-4 w-4" />, group: "Communication" },
   { label: "Audit Logs", href: "/hr/audit", icon: <Shield className="h-4 w-4" />, group: "System" },
+  { label: "Security Center", href: "/hr/security", icon: <Lock className="h-4 w-4" />, group: "System" },
   { label: "Reports", href: "/hr/reports", icon: <BarChart3 className="h-4 w-4" />, group: "System" },
   { label: "Settings", href: "/hr/settings", icon: <Settings className="h-4 w-4" />, group: "System" },
 ];

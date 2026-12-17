@@ -5,8 +5,8 @@ import { Save, Users, CheckCircle2, AlertCircle, CalendarDays, Clock, ClipboardC
 import { formatTime } from "@/lib/attendance";
 
 const STATUSES = [
-  { key: "present", label: "Present", chip: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", dot: "bg-[#26896a]", active: "bg-[#26896a] text-white border-[#26896a] shadow-sm" },
-  { key: "late", label: "Late", chip: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]", dot: "bg-[#e3a94f]", active: "bg-[#e3a94f] text-[#203d59] border-[#e3a94f] shadow-sm" },
+  { key: "present", label: "Present", chip: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", dot: "bg-[#16A36A]", active: "bg-[#16A36A] text-white border-[#16A36A] shadow-sm" },
+  { key: "late", label: "Late", chip: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]", dot: "bg-[#e3a94f]", active: "bg-[#e3a94f] text-[#0B1F3A] border-[#e3a94f] shadow-sm" },
   { key: "absent", label: "Absent", chip: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", dot: "bg-[#c94747]", active: "bg-[#c94747] text-white border-[#c94747] shadow-sm" },
   { key: "excused", label: "Excused", chip: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]", dot: "bg-[#7c6bb8]", active: "bg-[#7c6bb8] text-white border-[#7c6bb8] shadow-sm" },
 ] as const;
@@ -125,7 +125,7 @@ export function AttendanceManager() {
           <AnimatePresence>
             {message && (
               <motion.div role={message.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -6, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-                <div className={`mt-4 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#26896a]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+                <div className={`mt-4 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
                   {message.type === "ok" ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />} {message.text}
                 </div>
               </motion.div>

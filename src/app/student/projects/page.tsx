@@ -9,7 +9,7 @@ const CHIP: Record<string, string> = {
   proposed: "bg-light-blue text-royal-dark dark:text-royal",
   in_progress: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]",
   review: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]",
-  completed: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]",
+  completed: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]",
 };
 
 export default function StudentProjects() {
@@ -69,7 +69,7 @@ export default function StudentProjects() {
 
       <AnimatePresence>
         {message && (
-          <motion.div role={message.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm ${message.type === "ok" ? "bg-[#26896a]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+          <motion.div role={message.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
             {message.type === "ok" ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <X className="h-4 w-4 shrink-0" />} {message.text}
           </motion.div>
         )}
@@ -121,7 +121,7 @@ export default function StudentProjects() {
                       {p.description && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{p.description}</p>}
                     </div>
                     <div className="flex items-center gap-2">
-                      {typeof p.score === "number" && <span className="inline-flex items-center gap-1.5 rounded-full bg-[#26896a]/12 px-3 py-1.5 text-xs font-bold text-[#1f755b] dark:text-[#72cfb1]"><Award className="h-3.5 w-3.5" /> Score {p.score}</span>}
+                      {typeof p.score === "number" && <span className="inline-flex items-center gap-1.5 rounded-full bg-[#16A36A]/12 px-3 py-1.5 text-xs font-bold text-[#1f755b] dark:text-[#72cfb1]"><Award className="h-3.5 w-3.5" /> Score {p.score}</span>}
                       <span className={`badge ${CHIP[p.status] || "bg-light-blue text-royal"}`}>{LABEL[p.status] || p.status}</span>
                     </div>
                   </div>
@@ -130,7 +130,7 @@ export default function StudentProjects() {
                   <div className="mt-6">
                     <div className="relative flex items-center justify-between">
                       <div className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-light-blue" aria-hidden="true" />
-                      <motion.div className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#2868a8] to-[#397fc1]" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} aria-hidden="true" />
+                      <motion.div className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#1256B8] to-[#1769E0]" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} aria-hidden="true" />
                       {ORDER.map((st, i) => {
                         const done = i <= idx;
                         return (
@@ -154,12 +154,12 @@ export default function StudentProjects() {
                     <ol className="mt-3 space-y-2.5">
                       {ms.map((m, i) => (
                         <li key={i} className="flex items-start gap-3 rounded-xl border border-border bg-card px-3.5 py-3">
-                          <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${m.done ? "bg-[#26896a] text-white" : "border border-border bg-bg text-muted"}`}>{m.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3 w-3" />}</span>
+                          <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${m.done ? "bg-[#16A36A] text-white" : "border border-border bg-bg text-muted"}`}>{m.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3 w-3" />}</span>
                           <div className="min-w-0 flex-1">
                             <p className={`text-sm font-semibold ${m.done ? "text-primary" : "text-primary/85"}`}>{m.title}</p>
                             {m.dueDate && <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted"><CalendarDays className="h-3 w-3" /> {new Date(m.dueDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>}
                           </div>
-                          <span className={`badge ${m.done ? "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{m.done ? "Done" : "Open"}</span>
+                          <span className={`badge ${m.done ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{m.done ? "Done" : "Open"}</span>
                         </li>
                       ))}
                     </ol>

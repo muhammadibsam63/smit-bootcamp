@@ -1,56 +1,229 @@
 import { NextRequest } from "next/server";
+import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models/User";
-import { getSession } from "@/lib/auth/session";
+import { Session } from "@/lib/models/Session";
+import { Attendance } from "@/lib/models/Attendance";
+import { AuditLog, SecurityEvent } from "@/lib/models/AuditLog";
+import { getSession, revokeUserSessions } from "@/lib/auth/session";
+import { hasPermission, sanitizePermissions } from "@/lib/auth/permissions";
 import { fail, ok, handleApiError } from "@/lib/api";
-import { audit } from "@/lib/audit";
-import { z } from "zod";
+import { audit, newCorrelationId } from "@/lib/audit";
+import { clientIp } from "@/lib/rate-limit";
+
+async function activeHrCount() {
+  return User.countDocuments({ role: "hr", status: "active", deletedAt: { $exists: false } });
+}
+
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const s = await getSession();
     if (!s) return fail("Unauthenticated", 401);
     const { id } = await params;
-    await connectDB();
     if (s.role !== "hr" && s.id !== id) return fail("Forbidden", 403);
-    const user = await User.findById(id).select("-passwordHash -mfaSecret");
-    if (!user) return fail("Not found", 404);
-    return ok(user);
-  } catch (e) { return handleApiError(e); }
+    await connectDB();
+    const user = await User.findById(id)
+      .select("-passwordHash -mfaSecret")
+      .populate("bootcampId", "name")
+      .populate("batchId", "name code")
+      .populate("campusId", "name city");
+    if (!user) return fail("User not found", 404);
+    if (s.role !== "hr" && s.id !== id) return fail("Forbidden", 403);
+
+    const [sessions, attendanceSummary, auditHistory, recentAttendance] = await Promise.all([
+      Session.find({ userId: id, revoked: false, expiresAt: { $gt: new Date() } })
+        .select("ip userAgent createdAt expiresAt")
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .lean(),
+      Attendance.aggregate([
+        { $match: { studentId: user._id } },
+        { $group: { _id: "$status", count: { $sum: 1 } } },
+      ]),
+      AuditLog.find({ $or: [{ targetId: id }, { actorId: user._id }] })
+        .sort({ createdAt: -1 })
+        .limit(12)
+        .select("action targetType createdAt metadata")
+        .lean(),
+      Attendance.find({ studentId: user._id }).sort({ date: -1 }).limit(8).select("date status checkInAt checkOutAt workedMinutes method").lean(),
+    ]);
+
+    const summary: Record<string, number> = {};
+    attendanceSummary.forEach((a: any) => { summary[a._id] = a.count; });
+    const presentDays = (summary.present || 0) + (summary.late || 0);
+    const totalDays = Object.values(summary).reduce((a, b) => a + b, 0);
+
+    return ok({
+      user,
+      sessions: sessions.map((x: any) => ({
+        id: String(x._id),
+        ip: x.ip || "Unknown",
+        userAgent: x.userAgent || "Unknown device",
+        createdAt: x.createdAt,
+        expiresAt: x.expiresAt,
+      })),
+      attendanceSummary: { ...summary, total: totalDays, rate: totalDays ? Math.round((presentDays / totalDays) * 100) : 0 },
+      recentAttendance,
+      auditHistory,
+      mfaEnabled: (user as any).mfaEnabled,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
 }
+
+const patchSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  role: z.enum(["hr", "staff", "mentor", "student"]).optional(),
+  status: z.enum(["active", "suspended", "deactivated"]).optional(),
+  permissions: z.array(z.string()).optional(),
+  bootcampId: z.string().nullable().optional(),
+  batchId: z.string().nullable().optional(),
+  campusId: z.string().nullable().optional(),
+  profile: z
+    .object({
+      phone: z.string().max(30).optional(),
+      designation: z.string().max(80).optional(),
+      department: z.string().max(80).optional(),
+      bio: z.string().max(600).optional(),
+      avatarUrl: z.string().max(500).optional(),
+    })
+    .optional(),
+});
+
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const ip = clientIp(req);
+  const correlationId = newCorrelationId();
   try {
     const s = await getSession();
     if (!s) return fail("Unauthenticated", 401);
     const { id } = await params;
     await connectDB();
     const user = await User.findById(id);
-    if (!user) return fail("Not found", 404);
+    if (!user) return fail("User not found", 404);
+
     const body = await req.json();
-    if (s.role === "hr") {
-      const allowed = z.object({ name: z.string().optional(), status: z.enum(["active","suspended","invited"]).optional(), permissions: z.array(z.string()).optional(), profile: z.any().optional(), role: z.enum(["hr","staff","mentor","student"]).optional() }).parse(body);
-      Object.assign(user, allowed);
+
+    // Users can edit only their own basic profile; HR manages everything else.
+    if (s.role !== "hr") {
+      if (s.id !== id) return fail("Forbidden", 403);
+      const selfSchema = z.object({
+        name: z.string().trim().min(2).max(120).optional(),
+        profile: patchSchema.shape.profile,
+      });
+      const parsed = selfSchema.safeParse(body);
+      if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
+      if (parsed.data.name) user.name = parsed.data.name;
+      if (parsed.data.profile) user.profile = { ...(user.profile || {}), ...parsed.data.profile } as any;
       await user.save();
-      await audit(s, "user.updated", "User", id, allowed);
       return ok({ updated: true });
     }
-    if (s.id !== id) return fail("Forbidden", 403);
-    const allowed = z.object({ name: z.string().optional(), profile: z.any().optional(), preferences: z.any().optional() }).parse(body);
-    if (allowed.name) user.name = allowed.name;
-    if (allowed.profile) user.profile = { ...(user.profile || {}), ...allowed.profile };
-    if (allowed.preferences) user.preferences = { ...(user.preferences || {}), ...allowed.preferences } as any;
+
+    if (!hasPermission(s, "users.update")) return fail("You do not have permission to edit users.", 403);
+    const parsed = patchSchema.safeParse(body);
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
+    const d = parsed.data;
+
+    const before = {
+      name: user.name,
+      role: user.role,
+      status: user.status,
+      permissions: user.permissions,
+      bootcampId: user.bootcampId?.toString(),
+      batchId: user.batchId?.toString(),
+      campusId: user.campusId?.toString(),
+    };
+
+    // Protect the last active HR administrator.
+    const isTargetActiveHr = user.role === "hr" && user.status === "active";
+    const losingHr = (d.role && d.role !== "hr") || (d.status && d.status !== "active");
+    if (isTargetActiveHr && losingHr) {
+      const count = await activeHrCount();
+      if (count <= 1) return fail("You cannot remove, suspend or demote the last active HR administrator.", 409);
+    }
+    if (d.status === "suspended" && s.id === id) return fail("You cannot suspend your own account.", 400);
+
+    if (d.name !== undefined) user.name = d.name;
+    if (d.role !== undefined) user.role = d.role;
+    if (d.permissions !== undefined) {
+      user.permissions = user.role === "hr" ? [] : sanitizePermissions(user.role, d.permissions);
+      user.permissionsCustomized = true;
+    }
+    if (d.role === "hr") { user.permissions = []; user.permissionsCustomized = false; }
+    if (d.profile) user.profile = { ...(user.profile || {}), ...d.profile } as any;
+    if (d.bootcampId !== undefined) user.bootcampId = (d.bootcampId || null) as any;
+    if (d.batchId !== undefined) user.batchId = (d.batchId || null) as any;
+    if (d.campusId !== undefined) user.campusId = (d.campusId || null) as any;
+
+    let revokeSessions = false;
+    if (d.status !== undefined && d.status !== user.status) {
+      if (d.status === "suspended") {
+        user.status = "suspended";
+        user.suspendedAt = new Date();
+        revokeSessions = true;
+      } else if (d.status === "deactivated") {
+        user.status = "deactivated";
+        user.deactivatedAt = new Date();
+        revokeSessions = true;
+      } else {
+        user.status = "active";
+        user.suspendedAt = undefined;
+        user.deactivatedAt = undefined;
+        user.deletedAt = undefined;
+      }
+    }
+    if (d.role !== undefined && d.role !== before.role) revokeSessions = true;
+
     await user.save();
-    return ok({ updated: true });
-  } catch (e) { return handleApiError(e); }
+    if (revokeSessions) await revokeUserSessions(id);
+
+    await audit(
+      s,
+      "user.updated",
+      "User",
+      id,
+      { before, after: { name: user.name, role: user.role, status: user.status, permissions: user.permissions, bootcampId: user.bootcampId?.toString(), batchId: user.batchId?.toString(), campusId: user.campusId?.toString() }, sessionsRevoked: revokeSessions },
+      ip,
+      { correlationId, sourceModule: "users" }
+    );
+    if (d.role && d.role !== before.role) {
+      await SecurityEvent.create({ type: "role_changed", userId: user._id, email: user.email, ip, metadata: { from: before.role, to: d.role, by: s.id } });
+    }
+    if (d.status && d.status !== before.status) {
+      await SecurityEvent.create({ type: `account_${d.status}`, userId: user._id, email: user.email, ip, metadata: { by: s.id } });
+    }
+    return ok({ updated: true, sessionsRevoked: revokeSessions });
+  } catch (e) {
+    return handleApiError(e);
+  }
 }
+
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const ip = clientIp(req);
   try {
     const s = await getSession();
     if (!s) return fail("Unauthenticated", 401);
-    if (s.role !== "hr") return fail("Forbidden", 403);
+    if (s.role !== "hr") return fail("Only HR can remove user accounts.", 403);
+    if (!hasPermission(s, "users.delete")) return fail("You do not have permission to remove users.", 403);
     const { id } = await params;
+    if (s.id === id) return fail("You cannot delete your own account.", 400);
     await connectDB();
-    await User.findByIdAndDelete(id);
-    await audit(s, "user.deleted", "User", id);
-    return ok({ deleted: true });
-  } catch (e) { return handleApiError(e); }
+    const user = await User.findById(id);
+    if (!user) return fail("User not found", 404);
+    if (user.role === "hr" && user.status === "active") {
+      const count = await activeHrCount();
+      if (count <= 1) return fail("You cannot delete the last active HR administrator.", 409);
+    }
+    // Soft delete: disable the account and keep academic, attendance and audit history.
+    user.status = "deactivated";
+    user.deactivatedAt = new Date();
+    user.deletedAt = new Date();
+    await user.save();
+    await revokeUserSessions(id);
+    await audit(s, "user.deleted", "User", id, { softDelete: true, role: user.role, email: user.email }, ip, { correlationId: newCorrelationId(), sourceModule: "users" });
+    await SecurityEvent.create({ type: "account_deactivated", userId: user._id, email: user.email, ip, metadata: { by: s.id, softDelete: true } });
+    return ok({ deleted: true, softDelete: true });
+  } catch (e) {
+    return handleApiError(e);
+  }
 }

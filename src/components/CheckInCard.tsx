@@ -111,7 +111,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
   const statusText = checkedOut ? "Checked Out" : checkedIn ? (record?.status === "late" ? "Checked In · Late" : "Checked In") : "Not Checked In";
 
   return (
-    <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] p-5 text-white shadow-[0_28px_60px_-28px_rgba(40,104,168,0.85)] sm:p-6">
+    <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-5 text-white shadow-[0_28px_60px_-28px_rgba(40,104,168,0.85)] sm:p-6">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
       <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#e3a94f]/30 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-white/10 blur-3xl" aria-hidden="true" />
@@ -195,14 +195,14 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
         ) : checkedIn ? (
           <motion.button
             onClick={() => act("check-out")} disabled={busy} whileTap={reduce ? undefined : { scale: 0.985 }}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#e3a94f] to-[#eec27d] text-[15px] font-bold text-[#203d59] shadow-lg shadow-black/10 transition hover:brightness-[1.04] disabled:opacity-70"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#e3a94f] to-[#eec27d] text-[15px] font-bold text-[#0B1F3A] shadow-lg shadow-black/10 transition hover:brightness-[1.04] disabled:opacity-70"
           >
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {phase === "locating" ? "Getting location…" : "Saving check-out…"}</> : <><LogOut className="h-4.5 w-4.5" /> Check Out</>}
           </motion.button>
         ) : (
           <motion.button
             onClick={() => act("check-in")} disabled={busy} whileTap={reduce ? undefined : { scale: 0.985 }}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[15px] font-bold text-[#2868a8] shadow-lg shadow-black/10 transition hover:bg-[#f2f7fd] disabled:opacity-70"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[15px] font-bold text-[#1256B8] shadow-lg shadow-black/10 transition hover:bg-[#f2f7fd] disabled:opacity-70"
           >
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {phase === "locating" ? "Getting location…" : "Saving check-in…"}</> : <><LogIn className="h-4.5 w-4.5" /> Check In</>}
           </motion.button>
@@ -221,7 +221,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
             className="relative mt-4 flex items-center gap-2.5 rounded-2xl border border-emerald-200/40 bg-emerald-100/95 px-4 py-3 text-sm font-bold text-[#1c6b53] shadow-xl"
             role="status"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#26896a] text-white"><CheckCircle2 className="h-4 w-4" /></span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#16A36A] text-white"><CheckCircle2 className="h-4 w-4" /></span>
             {flash === "check-in" ? "Checked in successfully. Your attendance is saved." : "Checked out successfully. Working duration saved."}
           </motion.div>
         )}

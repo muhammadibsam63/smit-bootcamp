@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 
@@ -37,7 +37,7 @@ export function useToast(): ToastCtx {
 
 const icons: Record<ToastType, any> = { success: CheckCircle2, error: AlertCircle, info: Info };
 const tones: Record<ToastType, string> = {
-  success: "border-[#26896a]/30 bg-[#26896a]/10 text-[#1f755b]",
+  success: "border-[#16A36A]/30 bg-[#16A36A]/10 text-[#1f755b]",
   error: "border-[#c94747]/30 bg-[#c94747]/10 text-[#a83a3a]",
   info: "border-royal/30 bg-light-blue text-royal-dark",
 };

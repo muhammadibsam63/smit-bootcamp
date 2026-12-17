@@ -4,27 +4,27 @@
 
 :root {
   /* SMIT BOOTCAMP brand palette */
-  --color-royal: #397fc1;
-  --color-royal-dark: #2868a8;
-  --color-primary: #203d59;
+  --color-royal: #1769E0;
+  --color-royal-dark: #1256B8;
+  --color-primary: #0B1F3A;
   --color-accent: #e3a94f;
   --color-accent-dark: #c98f36;
-  --color-light-blue: #eaf3fc;
-  --color-success: #26896a;
-  --color-bg: #f5f8fc;
+  --color-light-blue: #EAF2FF;
+  --color-success: #16A36A;
+  --color-bg: #F4F6FA;
   --color-card: #ffffff;
-  --color-text: #203d59;
-  --color-muted: #60758a;
+  --color-text: #0B1F3A;
+  --color-muted: #5A6B82;
   --color-border: #dde8f3;
   --color-danger: #c94747;
   --color-warning: #b97a1e;
   --color-white: #ffffff;
-  --color-ink: #203d59;
-  --shadow-card: 0 1px 2px rgba(32, 61, 89, 0.04), 0 10px 28px -16px rgba(40, 104, 168, 0.22);
-  --shadow-hover: 0 4px 10px rgba(32, 61, 89, 0.06), 0 22px 46px -20px rgba(40, 104, 168, 0.38);
-  --shadow-pop: 0 24px 60px -22px rgba(32, 61, 89, 0.4);
-  --gradient-brand: linear-gradient(135deg, #2868a8 0%, #397fc1 55%, #4f95d6 100%);
-  --gradient-soft: linear-gradient(160deg, #f5f8fc 0%, #eaf3fc 60%, #ffffff 100%);
+  --color-ink: #0B1F3A;
+  --shadow-card: 0 1px 2px rgba(11, 31, 58, 0.04), 0 10px 28px -16px rgba(23, 105, 224, 0.22);
+  --shadow-hover: 0 4px 10px rgba(11, 31, 58, 0.06), 0 22px 46px -20px rgba(23, 105, 224, 0.38);
+  --shadow-pop: 0 24px 60px -22px rgba(11, 31, 58, 0.42);
+  --gradient-brand: linear-gradient(135deg, #0B1F3A 0%, #1256B8 45%, #1769E0 100%);
+  --gradient-soft: linear-gradient(160deg, #F4F6FA 0%, #EAF2FF 60%, #ffffff 100%);
 }
 
 
@@ -124,9 +124,9 @@ h1, h2, h3, h4, h5, .font-display {
   .btn-danger:hover:not(:disabled) { filter: brightness(1.05); }
   .btn-ghost { background: transparent; color: var(--color-primary); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-light-blue); }
-  .btn-accent { background: linear-gradient(135deg, var(--color-accent), #edbd6c); color: #203d59; box-shadow: 0 10px 22px -12px rgba(227, 169, 79, 0.8); }
+  .btn-accent { background: linear-gradient(135deg, var(--color-accent), #edbd6c); color: #0B1F3A; box-shadow: 0 10px 22px -12px rgba(227, 169, 79, 0.8); }
   .btn-accent:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); }
-  .btn-white { background: #fff; color: #2868a8; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35); }
+  .btn-white { background: #fff; color: #1256B8; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35); }
   .btn-white:hover:not(:disabled) { background: #f2f7fd; transform: translateY(-1px); }
   .btn-outline-light { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.32); }
   .btn-outline-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
@@ -172,7 +172,7 @@ h1, h2, h3, h4, h5, .font-display {
   .eyebrow { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-royal-dark); }
 
   .gradient-text {
-    background: linear-gradient(115deg, #2868a8 0%, #397fc1 45%, #5ba3de 100%);
+    background: linear-gradient(115deg, #0B1F3A 0%, #1256B8 40%, #1769E0 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 

@@ -1,41 +1,75 @@
 "use client";
-import { useCallback, useState } from "react";
-import { CheckInCard } from "@/components/CheckInCard";
-import { AttendanceManager } from "@/components/AttendanceManager";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { CalendarCheck, LayoutDashboard, ClipboardCheck, QrCode, Wrench, Settings2 } from "lucide-react";
+import { HrAttendanceOverview } from "@/components/HrAttendanceOverview";
+import { ManualAttendance } from "@/components/ManualAttendance";
+import { QrScannerPanel } from "@/components/QrScannerPanel";
 import { AttendancePolicyPanel } from "@/components/AttendancePolicyPanel";
 import { CorrectionRequests } from "@/components/CorrectionRequests";
-import { Wrench, CalendarCheck } from "lucide-react";
 
-export default function AttendancePage() {
+const TABS = [
+  { key: "overview", label: "Overview", icon: LayoutDashboard },
+  { key: "manual", label: "Manual Attendance", icon: ClipboardCheck },
+  { key: "scanner", label: "QR Scanner", icon: QrCode },
+  { key: "corrections", label: "Corrections", icon: Wrench },
+  { key: "policy", label: "Policy & GPS", icon: Settings2 },
+];
+
+function Inner() {
+  const sp = useSearchParams();
+  const [tab, setTab] = useState("overview");
   const [refreshKey, setRefreshKey] = useState(0);
-  const [managerKey, setManagerKey] = useState(0);
-  const reload = useCallback(() => { setRefreshKey((k) => k + 1); setManagerKey((k) => k + 1); }, []);
+  const reload = useCallback(() => setRefreshKey((k) => k + 1), []);
+
+  useEffect(() => {
+    const t = sp.get("tab");
+    if (t && TABS.some((x) => x.key === t)) setTab(t);
+  }, [sp]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="eyebrow"><CalendarCheck className="h-3.5 w-3.5" /> Attendance</p>
-        <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold tracking-[-0.03em] text-primary">Attendance Command</h2>
-        <p className="mt-1.5 text-sm text-muted">Track your own attendance, set the daily shift and campus geofence, mark attendance for any batch and review correction requests.</p>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <CheckInCard key={refreshKey} title="My Attendance" onUpdate={reload} />
-        <AttendancePolicyPanel onSaved={reload} />
-      </div>
-
-      <AttendanceManager key={managerKey} />
-
-      <div className="card p-5 sm:p-6">
-        <div className="flex items-center gap-2.5">
-          <span className="icon-tile h-10 w-10 rounded-xl"><Wrench className="h-5 w-5" /></span>
-          <div>
-            <h3 className="font-display text-[16px] font-bold text-primary">Correction requests</h3>
-            <p className="text-xs text-muted">Approve or reject student and staff requests to fix attendance times.</p>
-          </div>
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#0B1F3A] via-[#123A78] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(11,31,58,0.7)] sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#1769E0]/40 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
+        <div className="relative">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur"><CalendarCheck className="h-3.5 w-3.5" /> Attendance Command Center</span>
+          <h2 className="mt-3 font-display text-[1.9rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">Attendance</h2>
+          <p className="mt-2 max-w-2xl text-sm text-white/80">Live KPIs, audited manual marking, one-time QR scanning, corrections and campus GPS — all from real database records.</p>
         </div>
-        <div className="mt-4"><CorrectionRequests mode="hr" onReviewed={reload} /></div>
       </div>
+
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm">
+        {TABS.map((t) => {
+          const Icon = t.icon;
+          return (
+            <button key={t.key} onClick={() => setTab(t.key)} className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${tab === t.key ? "bg-[#0B1F3A] text-white shadow" : "text-muted hover:bg-light-blue hover:text-primary"}`}>
+              <Icon className="h-4 w-4" /> {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === "overview" && <HrAttendanceOverview onOpenManual={() => setTab("manual")} />}
+      {tab === "manual" && <ManualAttendance />}
+      {tab === "scanner" && <QrScannerPanel />}
+      {tab === "corrections" && (
+        <div className="card p-5 sm:p-6">
+          <div className="flex items-center gap-2.5">
+            <span className="icon-tile h-10 w-10 rounded-xl"><Wrench className="h-5 w-5" /></span>
+            <div>
+              <h3 className="font-display text-[16px] font-bold text-primary">Correction requests</h3>
+              <p className="text-xs text-muted">Approve or reject user requests. Original records are preserved in the attendance history.</p>
+            </div>
+          </div>
+          <div className="mt-4"><CorrectionRequests mode="hr" onReviewed={reload} /></div>
+        </div>
+      )}
+      {tab === "policy" && <div className="max-w-3xl"><AttendancePolicyPanel key={refreshKey} onSaved={reload} /></div>}
     </div>
   );
+}
+
+export default function AttendancePage() {
+  return <Suspense fallback={<div className="skeleton h-96" />}><Inner /></Suspense>;
 }

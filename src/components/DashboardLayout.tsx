@@ -13,10 +13,10 @@ export interface NavItem { label: string; href: string; icon?: React.ReactNode; 
 export type DashRole = "hr" | "staff" | "mentor" | "student";
 
 const ROLE_META: Record<DashRole, { label: string; sub: string; avatar: string; ring: string }> = {
-  hr: { label: "HR Command Center", sub: "People, academics & operations", avatar: "from-[#2868a8] to-[#397fc1]", ring: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]" },
-  staff: { label: "Staff Workspace", sub: "Admissions, students & support", avatar: "from-[#26896a] to-[#3aab88]", ring: "bg-[#26896a]/10 text-[#26896a] dark:text-[#6fd0b1]" },
+  hr: { label: "HR Command Center", sub: "People, academics & operations", avatar: "from-[#1256B8] to-[#1769E0]", ring: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
+  staff: { label: "Staff Workspace", sub: "Admissions, students & support", avatar: "from-[#16A36A] to-[#3aab88]", ring: "bg-[#16A36A]/10 text-[#16A36A] dark:text-[#6fd0b1]" },
   mentor: { label: "Mentor Studio", sub: "Batches, teaching & grading", avatar: "from-[#d3953a] to-[#e3a94f]", ring: "bg-[#e3a94f]/15 text-[#a8701f] dark:text-[#ecc27f]" },
-  student: { label: "Student Portal", sub: "Your learning journey", avatar: "from-[#2868a8] to-[#397fc1]", ring: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]" },
+  student: { label: "Student Portal", sub: "Your learning journey", avatar: "from-[#1256B8] to-[#1769E0]", ring: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
 };
 
 export function DashboardLayout({ title, nav, role = "student", children }: { title: string; nav: NavItem[]; role?: DashRole; children: React.ReactNode }) {
@@ -126,7 +126,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
       <AnimatePresence>
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div className="absolute inset-0 bg-[#203d59]/45 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
+            <motion.div className="absolute inset-0 bg-[#0B1F3A]/45 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
             <motion.aside className="absolute bottom-0 left-0 top-0 flex w-[17.5rem] max-w-[86vw] flex-col border-r border-border bg-card shadow-2xl" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
               <button onClick={() => setOpen(false)} className="absolute right-3 top-4 z-10 rounded-xl p-1.5 text-muted hover:bg-light-blue hover:text-primary" aria-label="Close menu"><X className="h-5 w-5" /></button>
               {renderSidebar(false)}
@@ -163,7 +163,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
         </header>
 
         <main className="relative flex-1 overflow-hidden p-4 md:p-6 lg:p-8">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#397fc1]/8 blur-3xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#1769E0]/8 blur-3xl" aria-hidden="true" />
           <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[#e3a94f]/8 blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto w-full max-w-7xl">
             <PageTransition>{children}</PageTransition>

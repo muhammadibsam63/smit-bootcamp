@@ -42,7 +42,7 @@ function ScanAttendancePageInner() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4 py-10">
       <div className="card w-full max-w-md p-8 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2868a8] to-[#397fc1] text-white shadow-lg"><QrCode className="h-6 w-6" /></span>
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg"><QrCode className="h-6 w-6" /></span>
         <h2 className="mt-4 font-display text-xl font-extrabold text-primary">QR check-in</h2>
         {status === "loading" || status === "idle" ? (
           <div className="mt-6 flex flex-col items-center gap-3 text-muted">
@@ -51,7 +51,7 @@ function ScanAttendancePageInner() {
           </div>
         ) : status === "ok" ? (
           <div className="mt-6 space-y-3">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#26896a]/12 text-[#26896a]"><CheckCircle2 className="h-6 w-6" /></div>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#16A36A]/12 text-[#16A36A]"><CheckCircle2 className="h-6 w-6" /></div>
             <p className="text-sm font-semibold text-[#1f755b]">{message}</p>
             <Link href="/student/attendance" className="btn btn-primary mt-2">View attendance</Link>
           </div>

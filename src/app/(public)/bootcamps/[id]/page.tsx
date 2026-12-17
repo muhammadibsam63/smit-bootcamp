@@ -50,7 +50,7 @@ export default function BootcampDetail() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] text-white">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="container-page relative py-10 md:py-16">

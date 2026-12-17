@@ -73,8 +73,8 @@ export default function About() {
 
           {/* Editorial visual */}
           <motion.div className="relative" initial={reduce ? false : { opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.18, ease: EASE }}>
-            <div className="absolute -inset-4 rounded-[2.25rem] bg-gradient-to-br from-[#397fc1]/20 via-[#e3a94f]/10 to-transparent blur-2xl" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] p-7 text-white shadow-[0_36px_80px_-36px_rgba(40,104,168,0.8)] sm:p-9">
+            <div className="absolute -inset-4 rounded-[2.25rem] bg-gradient-to-br from-[#1769E0]/20 via-[#e3a94f]/10 to-transparent blur-2xl" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-7 text-white shadow-[0_36px_80px_-36px_rgba(40,104,168,0.8)] sm:p-9">
               <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
               <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#e3a94f]/30 blur-2xl animate-blob" aria-hidden="true" />
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/70">The SMIT way</p>
@@ -113,7 +113,7 @@ export default function About() {
             </div>
           </StaggerItem>
           <StaggerItem>
-            <div className="card card-hover relative h-full overflow-hidden bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] p-7 text-white sm:p-9">
+            <div className="card card-hover relative h-full overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-7 text-white sm:p-9">
               <div className="pointer-events-none absolute -bottom-14 -right-10 h-44 w-44 rounded-full bg-[#e3a94f]/25 blur-2xl" aria-hidden="true" />
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15"><Eye className="h-5 w-5" /></span>
               <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70">Vision</p>
@@ -133,7 +133,7 @@ export default function About() {
             <p className="mt-3.5 text-[15px] text-muted">Each stage of the learner journey is supported by the platform, from the first form to the final certificate.</p>
           </Reveal>
           <div className="relative mx-auto mt-12 max-w-3xl">
-            <motion.div className="absolute bottom-2 left-[1.15rem] top-2 w-0.5 origin-top rounded-full bg-gradient-to-b from-[#2868a8] via-[#397fc1] to-[#e3a94f] sm:left-1/2 sm:-translate-x-1/2" initial={reduce ? { scaleY: 1 } : { scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1.3, ease: EASE }} aria-hidden="true" />
+            <motion.div className="absolute bottom-2 left-[1.15rem] top-2 w-0.5 origin-top rounded-full bg-gradient-to-b from-[#1256B8] via-[#1769E0] to-[#e3a94f] sm:left-1/2 sm:-translate-x-1/2" initial={reduce ? { scaleY: 1 } : { scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1.3, ease: EASE }} aria-hidden="true" />
             <div className="space-y-8">
               {timeline.map((t, i) => (
                 <Reveal key={t.phase} delay={i * 0.05}>
@@ -199,7 +199,7 @@ export default function About() {
               {mentors.slice(0, 3).map((m) => (
                 <StaggerItem key={m._id}>
                   <Link href={`/mentors/${m._id}`} className="card card-hover group flex h-full items-center gap-4 p-5">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2868a8] to-[#397fc1] font-display text-lg font-extrabold text-white shadow-lg shadow-[#2868a8]/25">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] font-display text-lg font-extrabold text-white shadow-lg shadow-[#1256B8]/25">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
                     <div className="min-w-0">
                       <p className="truncate font-display font-bold text-primary transition-colors group-hover:text-royal-dark dark:group-hover:text-royal">{m.name}</p>
                       <p className="truncate text-sm text-muted">{m.profile?.designation || "Mentor"}</p>
@@ -237,7 +237,7 @@ export default function About() {
       {/* CTA */}
       <section className="container-page pb-4">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] px-6 py-12 text-center text-white md:px-12 md:py-14">
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] px-6 py-12 text-center text-white md:px-12 md:py-14">
             <div className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-[#e3a94f]/30 blur-3xl" aria-hidden="true" />
             <h2 className="relative font-display text-3xl font-extrabold tracking-tight">Be part of the next cohort</h2>
             <p className="relative mx-auto mt-3 max-w-xl text-[15px] text-white/80">Explore the bootcamps and submit your application today.</p>

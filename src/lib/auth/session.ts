@@ -8,7 +8,7 @@ import { User } from "@/lib/models/User";
 const COOKIE_NAME = "smit_session";
 const SECRET = new TextEncoder().encode(process.env.SESSION_SECRET || "dev-secret-change-me-in-production-please-32chars");
 
-export interface SessionUser { id: string; email: string; name: string; role: "hr" | "staff" | "mentor" | "student"; permissions: string[]; }
+export interface SessionUser { id: string; email: string; name: string; role: "hr" | "staff" | "mentor" | "student"; permissions: string[]; permissionsCustomized?: boolean; }
 
 export async function createSession(user: SessionUser, meta?: { ip?: string; userAgent?: string }) {
   await connectDB();
@@ -35,8 +35,8 @@ export async function getSession(): Promise<SessionUser | null> {
     if (!sess) return null;
     if (sess.expiresAt < new Date()) return null;
     const user = await User.findById(uid);
-    if (!user || user.status !== "active") return null;
-    return { id: user._id.toString(), email: user.email, name: user.name, role: user.role, permissions: user.permissions || [] };
+    if (!user || user.status !== "active" || user.deletedAt) return null;
+    return { id: user._id.toString(), email: user.email, name: user.name, role: user.role, permissions: user.permissions || [], permissionsCustomized: !!user.permissionsCustomized };
   } catch { return null; }
 }
 
@@ -68,4 +68,13 @@ export async function requireSession() {
   const s = await getSession();
   if (!s) throw new Error("UNAUTHENTICATED");
   return s;
+}
+
+/** Revokes every active session for a user (except optionally the current one). */
+export async function revokeUserSessions(userId: string, exceptHash?: string | null) {
+  await connectDB();
+  const filter: Record<string, unknown> = { userId, revoked: false };
+  if (exceptHash) filter.tokenHash = { $ne: exceptHash };
+  const res = await Session.updateMany(filter, { $set: { revoked: true } });
+  return res.modifiedCount;
 }

@@ -91,12 +91,12 @@ export default function Home() {
       {/* ---------- HERO ---------- */}
       <section className="hero-glow relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-[#397fc1]/20 blur-3xl animate-blob" />
+          <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-[#1769E0]/20 blur-3xl animate-blob" />
           <div className="absolute right-0 top-0 h-[30rem] w-[30rem] rounded-full bg-[#e3a94f]/18 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
-          <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#2868a8]/15 blur-3xl animate-blob" style={{ animationDelay: "-11s" }} />
+          <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#1256B8]/15 blur-3xl animate-blob" style={{ animationDelay: "-11s" }} />
         </div>
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true" />
-        <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-[#397fc1]/15 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-[#1769E0]/15 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute right-0 top-0 h-80 w-80 rounded-full bg-[#e3a94f]/15 blur-3xl animate-blob" style={{ animationDelay: "-7s" }} aria-hidden="true" />
 
         <div className="container-page relative grid items-center gap-14 pb-20 pt-14 md:grid-cols-[1.05fr_0.95fr] md:pb-28 md:pt-20 lg:gap-10">
@@ -191,7 +191,7 @@ export default function Home() {
                 return (
                   <StaggerItem key={b._id} className="h-full">
                     <div className="card card-hover group flex h-full flex-col overflow-hidden">
-                      <div className="relative h-32 overflow-hidden bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#4a90cf]">
+                      <div className="relative h-32 overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#4a90cf]">
                         <div className="absolute inset-0 bg-grid opacity-25" />
                         <div className="absolute -right-6 -top-8 h-32 w-32 rounded-full bg-white/10" />
                         <div className="absolute bottom-4 left-5 flex items-center gap-3 text-white">
@@ -230,7 +230,7 @@ export default function Home() {
               <StaggerItem key={s.step}>
                 <div className="card card-hover relative h-full p-6 pt-8 text-center">
                   <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-royal/20 bg-card px-3.5 py-1 text-[11px] font-extrabold tracking-widest text-royal-dark shadow-sm dark:text-royal">{s.step}</span>
-                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2868a8] to-[#397fc1] text-white shadow-lg shadow-[#2868a8]/25"><s.icon className="h-5.5 w-5.5" /></span>
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg shadow-[#1256B8]/25"><s.icon className="h-5.5 w-5.5" /></span>
                   <h3 className="mt-4 font-display text-[16.5px] font-bold text-primary">{s.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{s.desc}</p>
                 </div>
@@ -257,7 +257,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-light-blue">
-                <motion.div className="h-full rounded-full bg-gradient-to-r from-[#2868a8] via-[#397fc1] to-[#e3a94f]" initial={reduce ? { width: "100%" } : { width: 0 }} whileInView={{ width: "100%" }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} />
+                <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#e3a94f]" initial={reduce ? { width: "100%" } : { width: 0 }} whileInView={{ width: "100%" }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} />
               </div>
             </div>
             <Link href="/about" className="btn btn-secondary mt-7">Our approach <ArrowRight className="h-4 w-4" /></Link>
@@ -296,7 +296,7 @@ export default function Home() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={m.profile.avatarUrl} alt="" className="h-14 w-14 rounded-2xl object-cover ring-2 ring-light-blue" />
                     ) : (
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2868a8] to-[#397fc1] font-display text-lg font-extrabold text-white shadow-lg shadow-[#2868a8]/25">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] font-display text-lg font-extrabold text-white shadow-lg shadow-[#1256B8]/25">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
                     )}
                     <div className="min-w-0">
                       <h3 className="truncate font-display text-[16px] font-bold text-primary transition-colors group-hover:text-royal-dark dark:group-hover:text-royal">{m.name}</h3>
@@ -334,7 +334,7 @@ export default function Home() {
                   <div className="card card-hover flex h-full flex-col p-6">
                     <div className="flex items-start justify-between gap-3">
                       <span className="icon-tile"><Rocket className="h-5 w-5" /></span>
-                      {typeof p.score === "number" && <span className="rounded-full bg-[#26896a]/12 px-3 py-1 text-xs font-bold text-success">Score {p.score}</span>}
+                      {typeof p.score === "number" && <span className="rounded-full bg-[#16A36A]/12 px-3 py-1 text-xs font-bold text-success">Score {p.score}</span>}
                     </div>
                     <h3 className="mt-4 font-display text-[16px] font-bold text-primary">{p.title}</h3>
                     <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">{p.description || "Project details are shared by the student."}</p>
@@ -384,7 +384,7 @@ export default function Home() {
               {sponsors.slice(0, 6).map((sp) => (
                 <StaggerItem key={sp._id}>
                   <div className="card card-hover flex h-full items-center gap-4 p-5">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2868a8] to-[#397fc1] font-display text-base font-extrabold text-white">{sp.name?.slice(0, 2).toUpperCase()}</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] font-display text-base font-extrabold text-white">{sp.name?.slice(0, 2).toUpperCase()}</span>
                     <div className="min-w-0">
                       <p className="truncate font-bold text-primary">{sp.name}</p>
                       {sp.tier && <p className="text-xs text-muted">{sp.tier} partner</p>}
@@ -415,7 +415,7 @@ export default function Home() {
               return (
                 <StaggerItem key={ev._id}>
                   <div className="card card-hover flex h-full items-start gap-5 p-6">
-                    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#2868a8] to-[#397fc1] text-white shadow-lg shadow-[#2868a8]/20">
+                    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg shadow-[#1256B8]/20">
                       <span className="font-display text-xl font-extrabold leading-none">{date.getDate()}</span>
                       <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">{date.toLocaleString("en", { month: "short" })}</span>
                     </div>
@@ -474,7 +474,7 @@ export default function Home() {
       {/* ---------- CONTACT CTA ---------- */}
       <section className="container-page pb-4 pt-16 md:pt-20">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] px-6 py-14 text-center text-white shadow-[0_36px_80px_-36px_rgba(40,104,168,0.8)] md:px-14 md:py-16">
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] px-6 py-14 text-center text-white shadow-[0_36px_80px_-36px_rgba(40,104,168,0.8)] md:px-14 md:py-16">
             <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />

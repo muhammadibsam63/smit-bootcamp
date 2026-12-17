@@ -164,7 +164,7 @@ export default function StudentAssignments() {
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-display text-[17px] font-extrabold text-primary">{a.title}</h3>
                         {sub?.status === "graded" ? (
-                          <span className="badge bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]"><CheckCircle2 className="h-3 w-3" /> Graded{sub.score != null ? ` · ${sub.score}/${sub.maxScore || a.maxScore || 100}` : ""}</span>
+                          <span className="badge bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]"><CheckCircle2 className="h-3 w-3" /> Graded{sub.score != null ? ` · ${sub.score}/${sub.maxScore || a.maxScore || 100}` : ""}</span>
                         ) : sub ? (
                           <span className="badge bg-light-blue text-royal-dark dark:text-royal"><CheckCircle2 className="h-3 w-3" /> Submitted</span>
                         ) : (
@@ -197,7 +197,7 @@ export default function StudentAssignments() {
                         </div>
                       )}
                       {sub?.feedback && (
-                        <div className="rounded-2xl border border-[#26896a]/25 bg-[#26896a]/6 p-4">
+                        <div className="rounded-2xl border border-[#16A36A]/25 bg-[#16A36A]/6 p-4">
                           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1f755b] dark:text-[#72cfb1]"><MessageSquare className="h-3.5 w-3.5" /> Mentor feedback</p>
                           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-primary">{sub.feedback}</p>
                         </div>
@@ -244,7 +244,7 @@ export default function StudentAssignments() {
 
                         <AnimatePresence>
                           {msg && (
-                            <motion.div role={msg.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${msg.type === "ok" ? "bg-[#26896a]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+                            <motion.div role={msg.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${msg.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
                               {msg.type === "ok" ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />} {msg.text}
                             </motion.div>
                           )}

@@ -77,7 +77,7 @@ export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" }) {
 
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-[150] flex items-end justify-center bg-[#203d59]/45 p-4 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
+          <motion.div className="fixed inset-0 z-[150] flex items-end justify-center bg-[#0B1F3A]/45 p-4 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
             <motion.div role="dialog" aria-modal="true" aria-label="Install the SMIT BOOTCAMP app" className="card w-full max-w-md p-6" initial={{ y: 24, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">

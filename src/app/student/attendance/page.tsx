@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarCheck, CheckCircle2, XCircle, Clock, Percent, History, Wrench } from "lucide-react";
 import { CheckInCard } from "@/components/CheckInCard";
+import { MyQrCard } from "@/components/MyQrCard";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CorrectionRequests } from "@/components/CorrectionRequests";
 import { formatTime, durationBetween, formatMinutes } from "@/lib/attendance";
@@ -37,8 +38,8 @@ export default function StudentAttendance() {
   }, [items]);
 
   const cards = [
-    { label: "Attendance rate", value: `${summary.rate}%`, icon: Percent, tone: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]" },
-    { label: "Present", value: summary.present, icon: CheckCircle2, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]" },
+    { label: "Attendance rate", value: `${summary.rate}%`, icon: Percent, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
+    { label: "Present", value: summary.present, icon: CheckCircle2, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" },
     { label: "Late", value: summary.late, icon: Clock, tone: "bg-[#e3a94f]/18 text-[#96641c] dark:text-[#edc283]" },
     { label: "Absent", value: summary.absent, icon: XCircle, tone: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" },
   ];
@@ -51,19 +52,21 @@ export default function StudentAttendance() {
         <p className="mt-1.5 text-sm text-muted">Check in when your shift starts and check out when it ends. See your calendar, history and correction requests in one place.</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid gap-6 lg:grid-cols-2">
         <CheckInCard key={refreshKey} onUpdate={onUpdate} />
-        <div className="grid grid-cols-2 gap-4">
-          {cards.map((c) => (
-            <div key={c.label} className="card flex flex-col justify-between p-5">
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.tone}`}><c.icon className="h-5 w-5" /></span>
-              <div className="mt-4">
-                <p className="font-display text-2xl font-extrabold text-primary">{c.value}</p>
-                <p className="text-sm text-muted">{c.label}</p>
-              </div>
+        <MyQrCard onChanged={onUpdate} />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {cards.map((c) => (
+          <div key={c.label} className="card flex flex-col justify-between p-5">
+            <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.tone}`}><c.icon className="h-5 w-5" /></span>
+            <div className="mt-4">
+              <p className="font-display text-2xl font-extrabold text-primary">{c.value}</p>
+              <p className="text-sm text-muted">{c.label}</p>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
@@ -91,7 +94,7 @@ export default function StudentAttendance() {
                     <p className="text-sm font-semibold text-primary">{new Date(a.date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</p>
                     <p className="mt-0.5 text-xs text-muted">In {formatTime(a.checkInAt, timezone)} · Out {formatTime(a.checkOutAt, timezone)} · {a.workedMinutes ? formatMinutes(a.workedMinutes) : durationBetween(a.checkInAt, a.checkOutAt)}</p>
                   </div>
-                  <span className={`badge ${a.status === "present" ? "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]" : a.status === "late" ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : a.status === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>{a.status}</span>
+                  <span className={`badge ${a.status === "present" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : a.status === "late" ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : a.status === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>{a.status}</span>
                 </div>
               ))}
             </div>

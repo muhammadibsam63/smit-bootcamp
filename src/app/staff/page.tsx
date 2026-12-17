@@ -23,8 +23,8 @@ export default function StaffOverview() {
   const pending = apps.filter((a) => !["enrolled", "rejected", "accepted"].includes(a.status));
   const cards = [
     { label: "Pending applications", value: pending.length, icon: Clock, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/staff/applications" },
-    { label: "Total applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#2868a8]/10 text-[#2868a8] dark:text-[#7bb3e6]", href: "/staff/applications" },
-    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/staff/students" },
+    { label: "Total applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/staff/applications" },
+    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/staff/students" },
     { label: "Attendance rate", value: stats?.attendanceRate ?? 0, suffix: "%", icon: CalendarCheck, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/staff/attendance" },
   ];
   const tasks = [
@@ -36,7 +36,7 @@ export default function StaffOverview() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#26896a] via-[#2fa57f] to-[#3aab88] p-6 text-white shadow-[0_30px_70px_-30px_rgba(38,137,106,0.7)] sm:p-8">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#16A36A] via-[#2fa57f] to-[#3aab88] p-6 text-white shadow-[0_30px_70px_-30px_rgba(38,137,106,0.7)] sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />

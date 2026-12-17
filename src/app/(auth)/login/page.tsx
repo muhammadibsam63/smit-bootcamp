@@ -58,7 +58,7 @@ function LoginInner() {
   return (
     <div className="relative grid min-h-screen lg:grid-cols-[1.04fr_0.96fr]">
       {/* ---------- Brand panel (desktop) ---------- */}
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-28 -left-16 h-96 w-96 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
@@ -68,7 +68,7 @@ function LoginInner() {
         </svg>
 
         <Link href="/" className="relative flex w-fit items-center gap-3" aria-label="SMIT BOOTCAMP home">
-          <LogoMark className="h-11 w-11 shadow-xl shadow-[#203d59]/30" />
+          <LogoMark className="h-11 w-11 shadow-xl shadow-[#0B1F3A]/30" />
           <span className="leading-tight">
             <span className="block font-display text-[17px] font-extrabold tracking-tight">SMIT BOOTCAMP</span>
             <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-white/70">Learn · Build · Innovate</span>
@@ -101,16 +101,16 @@ function LoginInner() {
                 ))}
               </div>
             </div>
-            <motion.div className="absolute -right-5 -top-6 hidden rounded-2xl border border-white/25 bg-white px-3.5 py-2.5 text-[#203d59] shadow-2xl xl:block" animate={reduce ? undefined : { y: [0, -9, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
+            <motion.div className="absolute -right-5 -top-6 hidden rounded-2xl border border-white/25 bg-white px-3.5 py-2.5 text-[#0B1F3A] shadow-2xl xl:block" animate={reduce ? undefined : { y: [0, -9, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#26896a]/12 text-[#26896a]"><CheckCircle2 className="h-4 w-4" /></span>
-                <div><p className="text-[12px] font-bold">Attendance saved</p><p className="text-[10px] text-[#60758a]">GPS evidence recorded</p></div>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#16A36A]/12 text-[#16A36A]"><CheckCircle2 className="h-4 w-4" /></span>
+                <div><p className="text-[12px] font-bold">Attendance saved</p><p className="text-[10px] text-[#5A6B82]">GPS evidence recorded</p></div>
               </div>
             </motion.div>
-            <motion.div className="absolute -bottom-7 -left-4 hidden rounded-2xl border border-white/25 bg-white px-3.5 py-2.5 text-[#203d59] shadow-2xl xl:block" animate={reduce ? undefined : { y: [0, 8, 0] }} transition={{ duration: 5.6, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}>
+            <motion.div className="absolute -bottom-7 -left-4 hidden rounded-2xl border border-white/25 bg-white px-3.5 py-2.5 text-[#0B1F3A] shadow-2xl xl:block" animate={reduce ? undefined : { y: [0, 8, 0] }} transition={{ duration: 5.6, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}>
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#397fc1]/12 text-[#2868a8]"><Award className="h-4 w-4" /></span>
-                <div><p className="text-[12px] font-bold">Certificate verified</p><p className="text-[10px] text-[#60758a]">Unique ID check passed</p></div>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1769E0]/12 text-[#1256B8]"><Award className="h-4 w-4" /></span>
+                <div><p className="text-[12px] font-bold">Certificate verified</p><p className="text-[10px] text-[#5A6B82]">Unique ID check passed</p></div>
               </div>
             </motion.div>
           </motion.div>
@@ -134,12 +134,12 @@ function LoginInner() {
       {/* ---------- Form panel ---------- */}
       <main className="relative flex min-h-screen flex-col bg-bg overflow-hidden">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#397fc1]/12 blur-3xl animate-blob" />
+          <div className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#1769E0]/12 blur-3xl animate-blob" />
           <div className="absolute right-0 bottom-1/4 h-80 w-80 rounded-full bg-[#e3a94f]/10 blur-3xl animate-blob" style={{ animationDelay: "-5s" }} />
           <div className="absolute inset-0 bg-grid opacity-40" />
         </div>
         {/* Mobile / tablet header: compact brand + welcome band */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1] px-5 pb-14 pt-5 text-white lg:hidden">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] px-5 pb-14 pt-5 text-white lg:hidden">
           <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-[#e3a94f]/30 blur-2xl" aria-hidden="true" />
           <div className="relative flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5" aria-label="SMIT BOOTCAMP home">

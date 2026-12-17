@@ -70,7 +70,7 @@ export default function Bootcamps() {
               return (
                 <StaggerItem key={b._id} className="h-full">
                   <div className="card card-hover group flex h-full flex-col overflow-hidden">
-                    <div className="relative h-32 overflow-hidden bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#4a90cf]">
+                    <div className="relative h-32 overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#4a90cf]">
                       <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
                       <div className="absolute -right-6 -top-8 h-32 w-32 rounded-full bg-white/10" aria-hidden="true" />
                       <div className="absolute bottom-4 left-5 flex items-center gap-3 text-white">

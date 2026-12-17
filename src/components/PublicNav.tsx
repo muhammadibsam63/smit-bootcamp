@@ -75,7 +75,7 @@ export function PublicNav() {
       <AnimatePresence>
         {open && (
           <>
-            <motion.div className="fixed inset-0 top-[4.75rem] z-30 bg-[#203d59]/30 backdrop-blur-[2px] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
+            <motion.div className="fixed inset-0 top-[4.75rem] z-30 bg-[#0B1F3A]/30 backdrop-blur-[2px] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
             <motion.div id="mobile-menu" className="glass absolute left-3 right-3 top-[4.9rem] z-40 overflow-hidden rounded-2xl border border-border p-3 shadow-2xl sm:left-5 sm:right-5 lg:hidden" initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.98 }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
               <nav className="flex flex-col" aria-label="Mobile">
                 {links.map((l, i) => (

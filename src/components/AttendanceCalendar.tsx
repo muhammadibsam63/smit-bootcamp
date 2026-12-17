@@ -9,8 +9,8 @@ type View = { y: number; m: number };
 
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const STATUS_STYLE: Record<string, string> = {
-  present: "bg-[#26896a] text-white hover:brightness-110",
-  late: "bg-[#e3a94f] text-[#203d59] hover:brightness-105",
+  present: "bg-[#16A36A] text-white hover:brightness-110",
+  late: "bg-[#e3a94f] text-[#0B1F3A] hover:brightness-105",
   absent: "bg-[#c94747] text-white hover:brightness-110",
   excused: "bg-[#7c6bb8] text-white hover:brightness-110",
 };
@@ -93,8 +93,8 @@ export function AttendanceCalendar({ items, timezone = "Asia/Karachi", title = "
             <p className="font-display text-base font-bold text-primary">{monthLabel(view.y, view.m)}</p>
             <div className="flex flex-wrap gap-1.5 text-[10.5px] font-semibold">
               {Object.entries({ Present: "present", Late: "late", Absent: "absent", Excused: "excused" }).map(([label, key]) => (
-                <span key={key} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${key === "present" ? "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]" : key === "late" ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : key === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>
-                  <span className={`h-1.5 w-1.5 rounded-full ${key === "present" ? "bg-[#26896a]" : key === "late" ? "bg-[#e3a94f]" : key === "absent" ? "bg-[#c94747]" : "bg-[#7c6bb8]"}`} />{label}
+                <span key={key} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${key === "present" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : key === "late" ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : key === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${key === "present" ? "bg-[#16A36A]" : key === "late" ? "bg-[#e3a94f]" : key === "absent" ? "bg-[#c94747]" : "bg-[#7c6bb8]"}`} />{label}
                 </span>
               ))}
             </div>
@@ -135,7 +135,7 @@ export function AttendanceCalendar({ items, timezone = "Asia/Karachi", title = "
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-bold text-primary">{new Date(`${selected}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-                    <span className={`badge ${selectedItem.status === "present" ? "bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]" : selectedItem.status === "late" ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : selectedItem.status === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>{selectedItem.status}</span>
+                    <span className={`badge ${selectedItem.status === "present" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : selectedItem.status === "late" ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : selectedItem.status === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>{selectedItem.status}</span>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
                     <div className="rounded-xl bg-card px-3 py-2.5"><p className="flex items-center gap-1 text-[10.5px] text-muted"><LogIn className="h-3 w-3" /> Check-in</p><p className="mt-0.5 font-bold tabular-nums text-primary">{formatTime(selectedItem.checkInAt, timezone)}</p></div>

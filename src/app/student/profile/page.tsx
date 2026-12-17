@@ -15,7 +15,7 @@ function Notice({ msg }: { msg: Msg }) {
     <AnimatePresence>
       {msg && (
         <motion.div role={msg.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -6, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-          <div className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${msg.type === "ok" ? "bg-[#26896a]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+          <div className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${msg.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
             {msg.type === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} <span>{msg.text}</span>
           </div>
         </motion.div>
@@ -214,7 +214,7 @@ export default function StudentProfile() {
 
       {/* Identity card */}
       <div className="card overflow-hidden">
-        <div className="relative h-24 bg-gradient-to-br from-[#2868a8] via-[#2f74b7] to-[#397fc1]">
+        <div className="relative h-24 bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0]">
           <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
           <div className="absolute -right-6 -top-10 h-32 w-32 rounded-full bg-[#e3a94f]/30 blur-2xl" aria-hidden="true" />
         </div>
@@ -225,7 +225,7 @@ export default function StudentProfile() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="Profile photo" className="h-24 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-card" />
               ) : (
-                <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e3a94f] to-[#edbd6c] font-display text-2xl font-extrabold text-[#203d59] shadow-xl ring-4 ring-card">{initials}</span>
+                <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e3a94f] to-[#edbd6c] font-display text-2xl font-extrabold text-[#0B1F3A] shadow-xl ring-4 ring-card">{initials}</span>
               )}
               <button type="button" onClick={() => fileRef.current?.click()} disabled={uploadPct != null} aria-label="Upload profile photo" className="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-royal-dark shadow-lg transition hover:bg-light-blue dark:text-royal">
                 {uploadPct != null ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
@@ -237,7 +237,7 @@ export default function StudentProfile() {
               <p className="truncate text-sm text-muted">{record?.email || user?.email}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <span className="badge bg-light-blue text-royal-dark dark:text-royal">{record?.role || user?.role}</span>
-                <span className="badge bg-[#26896a]/12 text-[#1f755b] dark:text-[#72cfb1]">{record?.status || "active"}</span>
+                <span className="badge bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]">{record?.status || "active"}</span>
               </div>
             </div>
           </div>
@@ -366,7 +366,7 @@ export default function StudentProfile() {
               {sessions.length === 0 ? <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted">No active sessions found.</p> : sessions.map((s) => (
                 <div key={s.id} className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-bg/40 px-3.5 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-primary">{deviceLabel(s.userAgent)}{s.current && <span className="ml-2 rounded-full bg-[#26896a]/12 px-2 py-0.5 text-[10px] font-bold text-[#1f755b] dark:text-[#72cfb1]">This device</span>}</p>
+                    <p className="truncate text-sm font-semibold text-primary">{deviceLabel(s.userAgent)}{s.current && <span className="ml-2 rounded-full bg-[#16A36A]/12 px-2 py-0.5 text-[10px] font-bold text-[#1f755b] dark:text-[#72cfb1]">This device</span>}</p>
                     <p className="mt-0.5 text-[11.5px] text-muted">IP {s.ip} · signed in {new Date(s.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
                   </div>
                   {!s.current && <button onClick={() => revokeOne(s.id)} className="btn btn-ghost btn-sm shrink-0 text-muted hover:text-danger"><LogOut className="h-3.5 w-3.5" /> Sign out</button>}

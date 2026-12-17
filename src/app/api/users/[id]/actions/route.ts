@@ -1,0 +1,133 @@
+import { NextRequest } from "next/server";
+import { z } from "zod";
+import { connectDB } from "@/lib/db";
+import { User } from "@/lib/models/User";
+import { EmailVerification, Invitation } from "@/lib/models/Identity";
+import { PasswordReset } from "@/lib/models/PasswordReset";
+import { getSession, revokeUserSessions } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
+import { fail, ok, handleApiError } from "@/lib/api";
+import { audit, newCorrelationId } from "@/lib/audit";
+import { SecurityEvent } from "@/lib/models/AuditLog";
+import { generateOtp, hashOtp, generateToken, hashToken } from "@/lib/auth/tokens";
+import { sendEmail, otpEmail, appBaseUrl, passwordResetEmail } from "@/lib/email";
+import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
+import { notifyUser } from "@/lib/notify";
+
+const schema = z.object({
+  action: z.enum(["suspend", "reactivate", "deactivate", "revoke_sessions", "resend_verification", "send_password_reset"]),
+});
+
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const ip = clientIp(req);
+  const correlationId = newCorrelationId();
+  try {
+    const s = await getSession();
+    if (!s) return fail("Unauthenticated", 401);
+    if (s.role !== "hr") return fail("Only HR can manage user accounts.", 403);
+    const { id } = await params;
+    const parsed = schema.safeParse(await req.json());
+    if (!parsed.success) return fail("Unknown action", 400);
+    const { action } = parsed.data;
+
+    await connectDB();
+    const user = await User.findById(id);
+    if (!user) return fail("User not found", 404);
+    const opts = { correlationId, sourceModule: "users" };
+
+    if (action === "resend_verification") {
+      if (user.status !== "pending_verification" && user.status !== "verified") {
+        return fail("This account is already verified. Send a password reset link instead.", 409);
+      }
+      const last = await EmailVerification.findOne({ userId: user._id }).sort({ createdAt: -1 });
+      if (last && Date.now() - new Date(last.lastSentAt).getTime() < 60_000) {
+        const wait = Math.ceil((60_000 - (Date.now() - new Date(last.lastSentAt).getTime())) / 1000);
+        return fail(`Please wait ${wait} seconds before sending a new code.`, 429);
+      }
+      const otp = generateOtp();
+      await EmailVerification.updateMany({ userId: user._id, consumedAt: { $exists: false } }, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+      const verification = await EmailVerification.create({
+        userId: user._id,
+        email: user.email,
+        role: user.role,
+        otpHash: hashOtp(otp),
+        expiresAt: new Date(Date.now() + 5 * 60_000),
+        lastSentAt: new Date(),
+        deliveryStatus: "pending",
+        createdBy: s.id,
+        ip,
+      });
+      const link = `${appBaseUrl()}/activate?vid=${verification._id.toString()}`;
+      const tpl = otpEmail(user.name, otp, user.role, link);
+      const sent = await sendEmail({ to: user.email, subject: tpl.subject, html: tpl.html, text: tpl.text, kind: "email_verification" });
+      verification.deliveryStatus = sent.ok ? "sent" : "failed";
+      verification.deliveryId = sent.id;
+      verification.deliveryError = sent.error;
+      await verification.save();
+      await audit(s, "email.verification_resent", "User", id, { delivered: sent.ok, verificationId: verification._id.toString() }, ip, opts);
+      return ok({ sent: sent.ok, error: sent.ok ? undefined : sent.error, verificationId: verification._id.toString() });
+    }
+
+    if (action === "send_password_reset") {
+      if (user.status !== "active") return fail("Activate the account first before sending a password reset.", 409);
+      const rl = consumeRateLimit(`pwreset:hr:${id}`, 5, 15 * 60_000);
+      if (!rl.allowed) return fail(`Please wait ${rl.retryAfterSeconds} seconds before sending another reset link.`, 429);
+      const token = generateToken(32);
+      await PasswordReset.updateMany({ userId: user._id, used: false }, { $set: { used: true } });
+      await PasswordReset.create({ userId: user._id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 30 * 60_000) });
+      const link = `${appBaseUrl()}/reset-password?token=${token}`;
+      const tpl = passwordResetEmail(user.name, link);
+      const sent = await sendEmail({ to: user.email, subject: tpl.subject, html: tpl.html, text: tpl.text, kind: "password_reset" });
+      await audit(s, "password.reset_link_sent", "User", id, { delivered: sent.ok }, ip, opts);
+      return ok({ sent: sent.ok, error: sent.ok ? undefined : sent.error });
+    }
+
+    if (action === "revoke_sessions") {
+      const revoked = await revokeUserSessions(id);
+      await audit(s, "user.sessions_revoked", "User", id, { revoked }, ip, opts);
+      await SecurityEvent.create({ type: "sessions_revoked", userId: user._id, email: user.email, ip, metadata: { by: s.id, revoked } });
+      return ok({ revoked });
+    }
+
+    const isLastHr = user.role === "hr" && user.status === "active";
+    if (isLastHr && (action === "suspend" || action === "deactivate")) {
+      const count = await User.countDocuments({ role: "hr", status: "active", deletedAt: { $exists: false } });
+      if (count <= 1) return fail("You cannot suspend or deactivate the last active HR administrator.", 409);
+    }
+    if (action === "suspend") {
+      if (s.id === id) return fail("You cannot suspend your own account.", 400);
+      user.status = "suspended";
+      user.suspendedAt = new Date();
+      await user.save();
+      const revoked = await revokeUserSessions(id);
+      await audit(s, "user.suspended", "User", id, { revoked }, ip, opts);
+      await SecurityEvent.create({ type: "account_suspended", userId: user._id, email: user.email, ip, metadata: { by: s.id } });
+      return ok({ status: user.status, sessionsRevoked: revoked });
+    }
+    if (action === "deactivate") {
+      if (s.id === id) return fail("You cannot deactivate your own account.", 400);
+      user.status = "deactivated";
+      user.deactivatedAt = new Date();
+      await user.save();
+      const revoked = await revokeUserSessions(id);
+      await audit(s, "user.deactivated", "User", id, { revoked }, ip, opts);
+      await SecurityEvent.create({ type: "account_deactivated", userId: user._id, email: user.email, ip, metadata: { by: s.id } });
+      return ok({ status: user.status, sessionsRevoked: revoked });
+    }
+    if (action === "reactivate") {
+      user.status = user.emailVerified ? "active" : "pending_verification";
+      user.suspendedAt = undefined;
+      user.deactivatedAt = undefined;
+      user.deletedAt = undefined;
+      await user.save();
+      await audit(s, "user.reactivated", "User", id, { status: user.status }, ip, opts);
+      if (user.status === "active") {
+        await notifyUser(user._id.toString(), { title: "Account reactivated", body: "Your SMIT BOOTCAMP account has been reactivated. You can sign in again.", type: "account", email: true });
+      }
+      return ok({ status: user.status });
+    }
+    return fail("Unknown action", 400);
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
