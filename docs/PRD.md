@@ -60,7 +60,7 @@ SMIT BOOTCAMP is a secure, production-ready platform for exactly one program: **
 - No secrets in frontend or commits. All secrets come from environment variables.
 
 ## 5. External configuration required
-- `RESEND_API_KEY` and a verified `EMAIL_FROM` domain for real email delivery.
+- `BREVO_API_KEY` (xkeysib- HTTP API key) and a Brevo-verified `EMAIL_FROM` sender for real email delivery.
 - `CLOUDINARY_URL` (or cloud name/key/secret) for uploads on serverless hosting.
 - MongoDB Atlas connection string.
 

@@ -79,12 +79,12 @@ export default function SecurityCenterPage() {
         </div>
         <div className="card p-5">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Email delivery (Resend)</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Email delivery (Brevo)</p>
             {data?.emailProvider?.configured ? <CheckCircle2 className="h-5 w-5 text-[#16A36A]" /> : <AlertTriangle className="h-5 w-5 text-[#e3a94f]" />}
           </div>
           <p className={`mt-2 font-display text-lg font-extrabold ${data?.emailProvider?.configured ? "text-[#16A36A]" : "text-[#a8701f]"}`}>{data?.emailProvider?.configured ? "Configured" : "Not configured"}</p>
           <p className="mt-1 text-xs text-muted">From: {data?.emailProvider?.from}</p>
-          {!data?.emailProvider?.configured && <p className="mt-2 rounded-lg bg-[#c94747]/8 px-2.5 py-1.5 text-[11px] text-[#a83a3a]">Set RESEND_API_KEY and EMAIL_FROM. Verification and reset emails cannot be sent without them.</p>}
+          {!data?.emailProvider?.configured && <p className="mt-2 rounded-lg bg-[#c94747]/8 px-2.5 py-1.5 text-[11px] text-[#a83a3a]">Set BREVO_API_KEY (Brevo HTTP API key, starts with xkeysib-) and EMAIL_FROM (Brevo-verified sender). Verification and reset emails cannot be sent without them.</p>}
         </div>
         <div className="card p-5">
           <div className="flex items-center justify-between">

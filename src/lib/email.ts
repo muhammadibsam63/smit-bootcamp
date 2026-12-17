@@ -19,51 +19,93 @@ function appUrl() {
   return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
 }
 
+export interface BrevoSender { name?: string; email: string }
+
+/** Parse EMAIL_FROM as either "Display Name <sender@domain>" or a plain address. */
+export function parseEmailFrom(from: string | undefined): BrevoSender | null {
+  if (!from) return null;
+  const trimmed = from.trim();
+  const match = trimmed.match(/^(.*?)\s*<([^<>\s]+@[^<>\s]+)>$/);
+  const email = (match ? match[2] : trimmed).trim().toLowerCase();
+  const name = match ? match[1].trim().replace(/^"|"$/g, "") : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  return name ? { name, email } : { email };
+}
+
+function brevoErrorMessage(status: number, body: unknown): string {
+  const detail = body && typeof body === "object"
+    ? String((body as { message?: unknown }).message || (body as { code?: unknown }).code || "")
+    : "";
+  if (status === 401 || /unauthorized|api.?key/i.test(detail)) {
+    return "Brevo rejected the API key. Set BREVO_API_KEY to a valid Brevo HTTP API key (starts with xkeysib-) in the server environment.";
+  }
+  if (/sender|from|domain|not.*verif/i.test(detail)) {
+    return "Brevo rejected the sender. Set EMAIL_FROM to a sender address verified in Brevo (Senders & IP / authenticated domain) and try again.";
+  }
+  const safe = detail.replace(/[\r\n]+/g, " ").slice(0, 200);
+  return safe ? `Brevo could not deliver the email: ${safe}` : "Brevo could not deliver the email. Please try again later.";
+}
+
 /**
- * Sends a transactional email through Resend. Never fakes success:
+ * Sends a transactional email through the Brevo HTTP API. Never fakes success:
  * every attempt is recorded in EmailDelivery and failures are returned to the caller.
+ * BREVO_API_KEY is server-only and is never included in errors, logs or responses.
  */
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  const sender = parseEmailFrom(process.env.EMAIL_FROM);
 
   if (!apiKey) {
-    const error = "Email service is not configured. Set RESEND_API_KEY on the server.";
+    const error = "Email service is not configured. Set BREVO_API_KEY (a Brevo HTTP API key starting with xkeysib-) on the server.";
     await logDelivery(input, "failed", undefined, error);
     return { ok: false, error };
   }
-  if (!from) {
-    const error = "EMAIL_FROM is not configured. Set it to a verified sender address, e.g. SMIT BOOTCAMP <no-reply@yourdomain.com>.";
+  if (apiKey.startsWith("xsmtpsib-")) {
+    const error = "BREVO_API_KEY contains a Brevo SMTP key (xsmtpsib-), which the Brevo HTTP API rejects. Generate an HTTP API key (starts with xkeysib-) in Brevo under SMTP & API > API Keys and set it as BREVO_API_KEY.";
     await logDelivery(input, "failed", undefined, error);
     return { ok: false, error };
   }
-  if (process.env.NODE_ENV === "production" && /resend\.dev/i.test(from)) {
-    const error = "EMAIL_FROM uses the Resend test sender. Verify a domain at resend.com/domains and set EMAIL_FROM to an address on that domain.";
+  if (!sender) {
+    const error = "EMAIL_FROM is not configured correctly. Set it to a Brevo-verified sender, e.g. SMIT BOOTCAMP <no-reply@yourdomain.com>.";
     await logDelivery(input, "failed", undefined, error);
     return { ok: false, error };
   }
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10_000);
   try {
-    const { Resend } = await import("resend");
-    const resend = new Resend(apiKey);
-    const result = await resend.emails.send({
-      from,
-      to: input.to,
-      subject: input.subject,
-      html: input.html,
-      text: input.text,
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": apiKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: input.to }],
+        subject: input.subject,
+        htmlContent: input.html,
+        ...(input.text ? { textContent: input.text } : {}),
+      }),
+      signal: controller.signal,
     });
-    if (result.error) {
-      const error = result.error.message || "Email provider rejected the message.";
+    const body = await response.json().catch(() => null) as { messageId?: string } | null;
+    if (!response.ok) {
+      const error = brevoErrorMessage(response.status, body);
       await logDelivery(input, "failed", undefined, error);
       return { ok: false, error };
     }
-    await logDelivery(input, "sent", result.data?.id);
-    return { ok: true, id: result.data?.id };
+    await logDelivery(input, "sent", body?.messageId);
+    return { ok: true, id: body?.messageId };
   } catch (e) {
-    const error = e instanceof Error ? e.message : "Email delivery failed.";
+    const error = e instanceof Error && e.name === "AbortError"
+      ? "Brevo did not respond in time. The account stays pending; please resend the email."
+      : "Could not reach Brevo to deliver the email. Please try again later.";
     await logDelivery(input, "failed", undefined, error);
     return { ok: false, error };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -74,7 +116,7 @@ async function logDelivery(input: SendEmailInput, status: "sent" | "failed", pro
       to: input.to,
       subject: input.subject,
       kind: input.kind,
-      provider: "resend",
+      provider: "brevo",
       status,
       providerId,
       error: error ? error.slice(0, 500) : undefined,

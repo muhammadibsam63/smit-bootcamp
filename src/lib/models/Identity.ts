@@ -99,7 +99,7 @@ const EmailDeliverySchema = new Schema<IEmailDelivery>(
     to: { type: String, required: true, index: true },
     subject: { type: String, required: true },
     kind: { type: String, required: true, index: true },
-    provider: { type: String, default: "resend" },
+    provider: { type: String, default: "brevo" },
     status: { type: String, enum: ["sent", "failed"], required: true, index: true },
     providerId: String,
     error: String,

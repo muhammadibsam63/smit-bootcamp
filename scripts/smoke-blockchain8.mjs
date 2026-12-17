@@ -37,7 +37,7 @@ const up = await fetch(`${BASE}/api/uploads`, { method: "POST", headers: { Cooki
 const upj = await up.json().catch(() => ({}));
 rec("Cloudinary upload attempt", up.status === 201, `HTTP ${up.status} ${upj.error || "uploaded"}`);
 const um = await api("/api/users", { method: "POST", body: { name: "Smoke Mail", email: "muhammadibsam63@gmail.com", role: "student" } });
-rec("HR create account triggers real Resend email", um.status === 201 && um.json?.data?.emailSent === true, `HTTP ${um.status}, emailSent=${um.json?.data?.emailSent} ${um.json?.data?.emailError || ""}`);
+rec("HR create account triggers real Brevo email", um.status === 201 && um.json?.data?.emailSent === true, `HTTP ${um.status}, emailSent=${um.json?.data?.emailSent} ${um.json?.data?.emailError || ""}`);
 const raw = fs.readFileSync(".env.local", "utf8"); const env = {}; for (const l of raw.split(/\r?\n/)) { const m = l.match(/^([A-Z0-9_]+)=(.*)$/); if (m) env[m[1]] = m[2].replace(/^["']|["']$/g, ""); }
 await mongoose.connect(env.MONGODB_URI);
 const db = mongoose.connection.db;

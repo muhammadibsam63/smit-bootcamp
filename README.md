@@ -3,7 +3,10 @@
 Enterprise education management platform. Learn. Build. Innovate.
 
 ## Stack
-Next.js 16 (App Router), TypeScript, Tailwind v4, MongoDB/Mongoose, Argon2id, jose sessions, Zod.
+Next.js 16 (App Router), TypeScript, Tailwind v4, MongoDB/Mongoose, Argon2id, jose sessions, Zod, Brevo transactional email.
+
+## Email (Brevo)
+Set `BREVO_API_KEY` (server-only Brevo HTTP API key, starts with `xkeysib-` — an `xsmtpsib-` SMTP key will not work) and `EMAIL_FROM` (a Brevo-verified sender, e.g. `SMIT BOOTCAMP <no-reply@yourdomain.com>`) in `.env.local` / Vercel env settings. See `.env.example`.
 
 ## Setup
 1. Copy `.env.example` to `.env.local` and fill values.

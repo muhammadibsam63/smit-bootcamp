@@ -15,7 +15,7 @@ rec("HR login", login.status === 200 && !!cookie);
 const create = await fetch(`${BASE}/api/users`, { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ name: "Smoke Test", email, role: "student" }) });
 const cj = await create.json().catch(() => ({}));
 rec("Create account → pending verification, no password issued", create.status === 201 && cj?.data?.status === "pending_verification" && !("tempPassword" in (cj?.data || {})) && !("password" in (cj?.data || {})), `HTTP ${create.status}, emailSent=${cj?.data?.emailSent}`);
-rec("Missing Resend key reported as clear failure state (not faked)", cj?.data?.emailSent === false && !!cj?.data?.emailError, cj?.data?.emailError || "");
+rec("Missing Brevo key reported as clear failure state (not faked)", cj?.data?.emailSent === false && !!cj?.data?.emailError, cj?.data?.emailError || "");
 const dup = await fetch(`${BASE}/api/users`, { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ name: "Smoke Test", email, role: "student" }) });
 rec("Duplicate email + role rejected", dup.status === 409, `HTTP ${dup.status}`);
 const badEmail = await fetch(`${BASE}/api/users`, { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ name: "Bad", email: "not-an-email", role: "student" }) });

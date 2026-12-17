@@ -108,7 +108,7 @@ export async function GET() {
       suspicious: { ips: failedByIp.map((x: any) => ({ ip: x._id || "unknown", count: x.count })), emails: suspiciousEmails.map((x: any) => ({ email: x._id || "unknown", count: x.count })) },
       auditChain: { valid: (auditChain as any).valid !== false, checked: (auditChain as any).checked || 0, brokenAt: (auditChain as any).brokenAt || null },
       recentAudit,
-      emailProvider: { configured: !!process.env.RESEND_API_KEY, from: process.env.EMAIL_FROM || "onboarding@resend.dev" },
+      emailProvider: { provider: "brevo", configured: !!process.env.BREVO_API_KEY && !process.env.BREVO_API_KEY.startsWith("xsmtpsib-") && !!process.env.EMAIL_FROM, from: process.env.EMAIL_FROM || "Not configured" },
     });
   } catch (e) {
     return handleApiError(e);

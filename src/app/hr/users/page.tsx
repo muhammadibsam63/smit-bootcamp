@@ -395,7 +395,7 @@ function CreateUserModal({
             {!result.emailSent && (
               <div className="mt-3 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]">
                 {result.emailError || "The email provider did not accept the message."}
-                <div className="mt-1 text-xs">The account stays in Pending Verification. Verify a domain at resend.com/domains, set EMAIL_FROM on Vercel, then use “Resend verification code” on the user profile. No password or code is shown here.</div>
+                <div className="mt-1 text-xs">The account stays in Pending Verification. Configure BREVO_API_KEY (xkeysib- HTTP API key) and a Brevo-verified EMAIL_FROM sender on Vercel, then use “Resend verification code” on the user profile. No password or code is shown here.</div>
               </div>
             )}
             <div className="mt-5 flex justify-end">

@@ -5,7 +5,7 @@
 - Tailwind CSS with design tokens in `src/app/globals.css`
 - MongoDB Atlas + Mongoose (`src/lib/models/*`)
 - Zod input validation, Argon2id password hashing, JWT + DB-backed sessions
-- Resend transactional email (`src/lib/email.ts`)
+- Brevo transactional email (`src/lib/email.ts`)
 - Cloudinary uploads when `CLOUDINARY_URL` is set, local `public/uploads` otherwise
 - Recharts analytics, jsQR camera scanning, Vitest unit tests
 
@@ -15,12 +15,12 @@
 | `MONGODB_URI` | MongoDB Atlas connection string |
 | `SESSION_SECRET` | 32+ char secret for session JWT, OTP HMAC, QR HMAC |
 | `NEXT_PUBLIC_APP_URL` | Public base URL used in email links (e.g. `https://smit-bootcamp.vercel.app`) |
-| `RESEND_API_KEY` | Resend API key. **Required** for real OTP, activation and reset emails |
-| `EMAIL_FROM` | Verified sender, e.g. `SMIT BOOTCAMP <no-reply@yourdomain.com>` |
+| `BREVO_API_KEY` | Brevo **HTTP API** key (starts with `xkeysib-`; an `xsmtpsib-` SMTP key will not work). Server-only. **Required** for real OTP, activation and reset emails |
+| `EMAIL_FROM` | Brevo-verified sender, e.g. `SMIT BOOTCAMP <no-reply@yourdomain.com>` |
 | `CLOUDINARY_URL` | Optional; enables Cloudinary uploads on serverless hosting |
 | `HR_SETUP_TOKEN` | One-time bootstrap token for `/api/setup/hr` |
 
-Email delivery is never faked. If `RESEND_API_KEY` is missing or Resend rejects the message, the API returns a clear failure state and writes a `failed` row in `emaildeliveries`. The sender domain must be verified in Resend (DNS records) before real mailboxes receive email.
+Email delivery is never faked and goes through the Brevo transactional API (`POST https://api.brevo.com/v3/smtp/email`). If `BREVO_API_KEY` is missing/invalid or Brevo rejects the message, the API returns a clear failure state, the account stays `pending_verification`, and a `failed` row is written in `emaildeliveries`. `EMAIL_FROM` must be a sender verified in Brevo (verified sender address or authenticated domain with DNS records) before real mailboxes receive email. Generate the key in Brevo under SMTP & API > API Keys.
 
 ## 3. Identity lifecycle
 `pending_verification → verified → invited → active → suspended → deactivated`
@@ -81,6 +81,6 @@ Legacy permission names are mapped to the new keys. New accounts created by HR r
 - If the camera is unavailable, the scanner panel offers a manual payload verification box that runs the same server checks.
 
 ## 12. Known external configuration still required
-- `RESEND_API_KEY` + verified `EMAIL_FROM` domain (DNS) for real email delivery on production/local.
+- `BREVO_API_KEY` (xkeysib- HTTP API key) + Brevo-verified `EMAIL_FROM` sender for real email delivery on production/local.
 - `CLOUDINARY_URL` for uploads on Vercel (serverless filesystem is read-only).
 - Playwright browser binaries for E2E tests.

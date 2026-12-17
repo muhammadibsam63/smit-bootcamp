@@ -6,7 +6,7 @@
 - MongoDB Atlas + Mongoose models in `src/lib/models/*`
 - Zod validation, Argon2id password hashing
 - JWT + DB-backed sessions
-- Resend transactional email
+- Brevo transactional email
 - Cloudinary server-side uploads
 - Vitest unit tests
 
@@ -26,7 +26,7 @@ src/
     models/          Mongoose models
     auth/            session, permissions, tokens
     attendance*.ts   attendance rules and helpers
-    email.ts         Resend email sender
+    email.ts         Brevo email sender
     audit.ts         audit logging
     db.ts            MongoDB connection (cached, retried)
   docs/              OPERATIONS, PRD, ARCHITECTURE
@@ -64,7 +64,7 @@ src/
 - Security events are recorded for account creation, suspension, OTP failures and QR failures.
 
 ## 8. Email
-- `src/lib/email.ts` sends through Resend. Every attempt is recorded in `EmailDelivery`.
+- `src/lib/email.ts` sends through Brevo. Every attempt is recorded in `EmailDelivery`.
 - Failures are returned to the caller; no success is faked.
 - A verified sender domain is required for delivery to real mailboxes.
 
@@ -74,7 +74,7 @@ src/
 
 ## 10. Deployment
 - Hosted on Vercel. Environment variables are set in Vercel project settings.
-- MongoDB Atlas for data. Resend for email. Cloudinary for uploads.
+- MongoDB Atlas for data. Brevo for email. Cloudinary for uploads.
 - Build command: `npm run build -- --webpack`.
 
 ## 11. Testing

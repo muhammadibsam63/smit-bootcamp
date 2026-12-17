@@ -15,7 +15,7 @@ const securityHeaders = [
       "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com",
       "media-src 'self' blob:",
       "font-src 'self' data:",
-      "connect-src 'self' https://api.resend.com https://api.cloudinary.com",
+      "connect-src 'self' https://api.brevo.com https://api.cloudinary.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
