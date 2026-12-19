@@ -113,7 +113,7 @@ export function buildSystemPrompt(ctx: SiteContext): string {
 
 const ROMAN_URDU_HINTS = [
   "kese", "kaise", "konsay", "konsa", "kitni", "kitna", "hai", "hain", "mujhe", "chahiye",
-  "krna", "karna", "batao", "btao", "admission lena", "fees", "timing", "kab", "kahan",
+  "krna", "karna", "batao", "btao", "admission lena", "kab", "kahan",
 ];
 
 export function looksRomanUrdu(message: string): boolean {

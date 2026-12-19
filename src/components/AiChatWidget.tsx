@@ -6,16 +6,16 @@ import { MessageCircle, Send, Sparkles, X, RotateCcw } from "lucide-react";
 type Msg = { role: "user" | "assistant"; content: string };
 
 const SUGGESTIONS = [
-  "Admission kese lun?",
-  "Bootcamps konsay hain?",
-  "Fees kitni hai?",
-  "Timings kya hain?",
+  "How do I apply?",
+  "Which bootcamps are available?",
+  "What are the fees?",
+  "What are the timings?",
 ];
 
 const WELCOME: Msg = {
   role: "assistant",
   content:
-    "Assalam-o-Alaikum! Main SMIT BOOTCAMP ka AI assistant hun. Admission, bootcamps, fees ya timings ke baray mein kuch bhi poochein.",
+    "Hello! I am the SMIT BOOTCAMP AI assistant. Ask me anything about admissions, bootcamps, fees or timings.",
 };
 
 export function AiChatWidget() {
@@ -53,11 +53,11 @@ export function AiChatWidget() {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) {
-        throw new Error(data?.error || "Jawab nahi mil saka. Dobara try karein.");
+        throw new Error(data?.error || "Could not get an answer. Please try again.");
       }
       setMessages((prev) => [...prev, { role: "assistant", content: data.data.reply }]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Jawab nahi mil saka. Dobara try karein.");
+      setError(e instanceof Error ? e.message : "Could not get an answer. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -76,12 +76,12 @@ export function AiChatWidget() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">SMIT AI Assistant</p>
-              <p className="text-xs text-white/80">Koi bhi sawal poochein</p>
+              <p className="text-xs text-white/80">Ask any question</p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Chat band karein"
+              aria-label="Close chat"
               className="rounded-full p-1.5 transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <X className="h-5 w-5" aria-hidden />
@@ -103,7 +103,7 @@ export function AiChatWidget() {
               </div>
             ))}
             {busy && (
-              <div className="flex justify-start" aria-label="Jawab likha ja raha hai">
+              <div className="flex justify-start" aria-label="Assistant is typing">
                 <p className="flex gap-1 rounded-2xl rounded-bl-md bg-light-blue px-4 py-3">
                   {[0, 1, 2].map((d) => (
                     <span
@@ -123,7 +123,7 @@ export function AiChatWidget() {
                   onClick={() => ask(lastQuestion.current)}
                   className="mt-1.5 inline-flex items-center gap-1 font-semibold underline underline-offset-2"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Dobara try karein
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Try again
                 </button>
               </div>
             )}
@@ -151,7 +151,7 @@ export function AiChatWidget() {
             }}
           >
             <label htmlFor="ai-chat-input" className="sr-only">
-              Apna sawal likhein
+              Type your question
             </label>
             <input
               id="ai-chat-input"
@@ -159,13 +159,13 @@ export function AiChatWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={1000}
-              placeholder="Apna sawal likhein…"
+              placeholder="Type your question…"
               className="min-w-0 flex-1 rounded-full border border-border bg-bg px-4 py-2.5 text-sm text-primary outline-none transition placeholder:text-muted focus:border-royal focus:ring-2 focus:ring-royal/25"
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              aria-label="Sawal bhejein"
+              aria-label="Send question"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-royal text-white transition hover:bg-royal-dark disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-royal"
             >
               <Send className="h-4.5 w-4.5" aria-hidden />
@@ -178,11 +178,11 @@ export function AiChatWidget() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={open ? "AI chat band karein" : "AI assistant se sawal poochein"}
+        aria-label={open ? "Close AI chat" : "Ask the AI assistant"}
         className="ml-auto flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-royal py-3 pl-4 pr-5 text-sm font-bold text-white shadow-xl transition hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-royal focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5"
       >
         {open ? <X className="h-5 w-5" aria-hidden /> : <MessageCircle className="h-5 w-5" aria-hidden />}
-        {open ? "Band karein" : "AI se poochein"}
+        {open ? "Close" : "Ask AI"}
       </button>
 
       <style>{`@keyframes chat-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }`}</style>

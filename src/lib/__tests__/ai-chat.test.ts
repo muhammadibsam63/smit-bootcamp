@@ -75,6 +75,11 @@ describe("fallback answers", () => {
     expect(fallbackAnswer("Bootcamps konsay hain?", ctx)).toContain("Web Development");
     expect(fallbackAnswer("Timings kya hain?", ctx)).toContain("Mon/Wed/Fri 7-9pm");
   });
+  it("answers English fees/timings questions in English, not Roman Urdu", () => {
+    expect(fallbackAnswer("What are the fees?", ctx)).toContain("no fee to submit");
+    expect(fallbackAnswer("What are the timings?", ctx)).toContain("Mon/Wed/Fri 7-9pm");
+    expect(fallbackAnswer("Which bootcamps are available?", ctx)).toContain("Currently published");
+  });
   it("explains admission and HR-only accounts in English", () => {
     expect(fallbackAnswer("How do I apply for admission?", ctx)).toContain("/apply");
     expect(fallbackAnswer("Can I sign up for an account?", ctx)).toContain("HR only");
