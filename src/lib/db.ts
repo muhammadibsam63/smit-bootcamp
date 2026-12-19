@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+// Register all models so populate() refs resolve on any cold-started route.
+import "./models/index";
 const MONGODB_URI = process.env.MONGODB_URI;
 type Cached = { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null };
 const globalAny = global as unknown as { mongooseCache?: Cached };
