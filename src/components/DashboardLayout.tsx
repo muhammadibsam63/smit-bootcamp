@@ -127,7 +127,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <motion.div className="absolute inset-0 bg-[#0B1F3A]/45 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
-            <motion.aside className="absolute bottom-0 left-0 top-0 flex w-[17.5rem] max-w-[86vw] flex-col border-r border-border bg-card shadow-2xl" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
+            <motion.aside className="absolute bottom-0 left-0 top-0 flex w-[17.5rem] max-w-[86vw] flex-col rounded-r-[1.5rem] border-r border-border bg-card shadow-2xl" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
               <button onClick={() => setOpen(false)} className="absolute right-3 top-4 z-10 rounded-xl p-1.5 text-muted hover:bg-light-blue hover:text-primary" aria-label="Close menu"><X className="h-5 w-5" /></button>
               {renderSidebar(false)}
             </motion.aside>
@@ -136,24 +136,25 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-border bg-card/95 px-4 py-3 shadow-[0_10px_30px_-18px_rgba(11,31,58,0.35)] backdrop-blur-xl md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-border/80 bg-card/85 px-3 py-3 shadow-[0_10px_30px_-18px_rgba(11,31,58,0.35)] backdrop-blur-xl sm:gap-3 sm:px-5 md:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button className="rounded-xl p-2 text-primary transition hover:bg-light-blue lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
             <button className="hidden rounded-xl p-2 text-muted transition hover:bg-light-blue hover:text-primary lg:inline-flex" onClick={() => setDesktopCollapsed((v) => !v)} aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
               {desktopCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
             </button>
             <div className="min-w-0">
-              <h1 className="truncate font-display text-[17px] font-extrabold tracking-tight text-primary md:text-lg">{activeItem?.label || title}</h1>
+              <h1 className="truncate font-display text-[16px] font-extrabold tracking-tight text-primary sm:text-[17px] md:text-lg">{activeItem?.label || title}</h1>
+              <p className="truncate text-[11px] text-muted sm:hidden">{meta.label}</p>
               <p className="hidden truncate text-[11.5px] text-muted sm:block">{meta.label} · {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link href="/notifications" className="relative rounded-xl p-2 text-muted transition hover:bg-light-blue hover:text-primary" aria-label="Notifications">
               <Bell className="h-5 w-5" />
             </Link>
-            <div className="hidden items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3.5 sm:flex">
-              <span className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${meta.avatar} text-[10px] font-extrabold text-white`}>{initials}</span>
-              <div className="leading-tight">
+            <div className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-1 sm:pr-3.5">
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br ${meta.avatar} text-[10px] font-extrabold text-white shadow-sm sm:h-7 sm:w-7`}>{initials}</span>
+              <div className="hidden leading-tight sm:block">
                 <p className="max-w-[9rem] truncate text-xs font-bold text-primary">{user?.name}</p>
                 <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted">{role}</p>
               </div>
@@ -161,7 +162,8 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
           </div>
         </header>
 
-        <main className="relative flex-1 overflow-hidden p-4 md:p-6 lg:p-8">
+        <main className="relative flex-1 overflow-hidden p-3.5 sm:p-5 md:p-6 lg:p-8">
+          <div className="pointer-events-none absolute inset-0 bg-dots opacity-40" aria-hidden="true" />
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#1769E0]/8 blur-3xl" aria-hidden="true" />
           <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[#e3a94f]/8 blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto w-full max-w-7xl">

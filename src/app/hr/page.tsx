@@ -56,14 +56,15 @@ export default function HrOverview() {
   return (
     <div className="space-y-6 sm:space-y-7">
       <ResourceError error={error} onRetry={() => { setLoading(true); setError(""); setReloadKey((k) => k + 1); }} />
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(40,104,168,0.7)] sm:p-8">
+      <div className="dash-hero relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-30px_rgba(23,105,224,0.75)] sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur"><Sparkles className="h-3.5 w-3.5" /> HR Command Center</span>
-            <h2 className="mt-3 font-display text-[1.9rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">Platform overview</h2>
+            <span className="dash-chip"><Sparkles className="h-3.5 w-3.5 text-[#f3c987]" /> HR Command Center</span>
+            <h2 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-[-0.03em] sm:text-[2.35rem]">Platform overview</h2>
             <p className="mt-2 max-w-xl text-sm text-white/80">A live snapshot of people, academics and operations. Every number comes from the database.</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -75,9 +76,9 @@ export default function HrOverview() {
 
       <StaggerGroup className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4" stagger={0.06}>
         {cards.map((c) => (
-          <StaggerItem key={c.label}>
+          <StaggerItem key={c.label} className="h-full">
             <Link href={c.href} className="card card-hover group relative flex h-full flex-col overflow-hidden p-4 sm:p-5">
-              <span className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-royal/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-royal via-royal/60 to-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
               <span className={`flex h-11 w-11 items-center justify-center rounded-xl shadow-sm ring-1 ring-black/5 ${c.tone} transition-transform duration-300 group-hover:scale-110`}><c.icon className="h-5 w-5" /></span>
               <p className="mt-4 font-display text-[1.9rem] font-extrabold leading-none tracking-tight text-primary"><CountUp value={c.value} /></p>
               <p className="mt-1.5 text-xs font-semibold text-muted sm:text-[13px]">{c.label}</p>

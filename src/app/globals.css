@@ -290,4 +290,44 @@ h1, h2, h3, h4, h5, .font-display {
 .card table { min-width: 36rem; }
 @media (max-width: 640px) { .card table { min-width: 32rem; } }
 
+/* Portals: touch-friendly inputs and calm layout on small phones */
+@media (max-width: 640px) {
+  .input, select.input, textarea.input { font-size: 16px; min-height: 44px; }
+  .btn { min-height: 42px; }
+  .btn-sm { min-height: 36px; }
+  .card { border-radius: 1.25rem; }
+  .table thead th { padding: 0.65rem 0.7rem; }
+  .table tbody td { padding: 0.7rem; }
+}
+
+.dash-hero {
+  background:
+    radial-gradient(60% 80% at 92% 0%, rgba(227, 169, 79, 0.3), transparent 58%),
+    radial-gradient(55% 70% at 4% 100%, rgba(23, 105, 224, 0.4), transparent 62%),
+    linear-gradient(135deg, #0B1F3A 0%, #10407d 50%, #1769E0 100%);
+}
+
+.dash-hero-mentor {
+  background:
+    radial-gradient(60% 80% at 90% 0%, rgba(255, 255, 255, 0.28), transparent 58%),
+    radial-gradient(55% 70% at 4% 100%, rgba(18, 86, 184, 0.35), transparent 62%),
+    linear-gradient(135deg, #b97a1e 0%, #d3953a 45%, #edbd6c 100%);
+}
+
+.dash-hero-staff {
+  background:
+    radial-gradient(60% 80% at 90% 0%, rgba(227, 169, 79, 0.32), transparent 58%),
+    radial-gradient(55% 70% at 4% 100%, rgba(255, 255, 255, 0.18), transparent 62%),
+    linear-gradient(135deg, #0f6f4c 0%, #16A36A 48%, #3aab88 100%);
+}
+
+.dash-chip {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  border-radius: 9999px; padding: 0.35rem 0.8rem;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.12); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+
 @media print { aside, header { display: none !important; } main { overflow: visible !important; } }

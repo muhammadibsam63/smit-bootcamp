@@ -39,14 +39,15 @@ export default function MentorOverview() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#d3953a] via-[#e3a94f] to-[#edbd6c] p-6 text-white shadow-[0_30px_70px_-30px_rgba(227,169,79,0.7)] sm:p-8">
+      <div className="dash-hero-mentor relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-30px_rgba(185,122,30,0.65)] sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/25 blur-3xl animate-blob" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-[#1256B8]/20 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-[#1256B8]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur"><Sparkles className="h-3.5 w-3.5" /> Mentor Studio</span>
-            <h2 className="mt-3 font-display text-[1.9rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">Teaching overview</h2>
+            <span className="dash-chip"><Sparkles className="h-3.5 w-3.5" /> Mentor Studio</span>
+            <h2 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-[-0.03em] sm:text-[2.35rem]">Teaching overview</h2>
             <p className="mt-2 max-w-xl text-sm text-white/85">Your batches, students and teaching tasks in one calm workspace.</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -58,9 +59,10 @@ export default function MentorOverview() {
 
       <StaggerGroup className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4" stagger={0.07}>
         {cards.map((c) => (
-          <StaggerItem key={c.label}>
-            <Link href={c.href} className="card card-hover flex h-full flex-col p-4 sm:p-5">
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.tone}`}><c.icon className="h-5 w-5" /></span>
+          <StaggerItem key={c.label} className="h-full">
+            <Link href={c.href} className="card card-hover group relative flex h-full flex-col overflow-hidden p-4 sm:p-5">
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-royal via-royal/60 to-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-sm ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-110 ${c.tone}`}><c.icon className="h-5 w-5" /></span>
               <p className="mt-3.5 font-display text-[1.7rem] font-extrabold leading-none tracking-tight text-primary"><CountUp value={c.value} /></p>
               <p className="mt-1.5 text-xs font-medium text-muted sm:text-[13px]">{c.label}</p>
             </Link>
