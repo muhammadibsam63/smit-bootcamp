@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthContext";
 import { Wordmark, LogoMark } from "@/components/Logo";
 import { InstallApp } from "@/components/InstallApp";
 import { PageTransition } from "@/components/motion/PageTransition";
+import { AiChatWidget } from "@/components/AiChatWidget";
 
 export interface NavItem { label: string; href: string; icon?: React.ReactNode; group?: string; }
 export type DashRole = "hr" | "staff" | "mentor" | "student";
@@ -171,6 +172,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
           </div>
         </main>
       </div>
+      <AiChatWidget />
     </div>
   );
 }

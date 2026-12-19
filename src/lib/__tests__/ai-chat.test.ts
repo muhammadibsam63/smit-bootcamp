@@ -1,0 +1,141 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  answerChat,
+  buildSystemPrompt,
+  chatRequestSchema,
+  EMPTY_CONTEXT,
+  fallbackAnswer,
+  parseGeminiReply,
+  type SiteContext,
+} from "@/lib/ai-chat";
+import { consumeRateLimit, resetRateLimit } from "@/lib/rate-limit";
+
+const ctx: SiteContext = {
+  bootcamps: [
+    {
+      name: "Web Development",
+      tagline: "Full-stack",
+      durationWeeks: 16,
+      topics: ["HTML", "React"],
+      technologies: ["Next.js"],
+      eligibility: "Matric or above",
+    },
+  ],
+  batches: [{ name: "Batch 12", schedule: "Mon/Wed/Fri 7-9pm", shift: "evening" }],
+  stats: { bootcamps: 1, mentors: 3, students: 40, batches: 1, projects: 5, certificates: 9 },
+  projects: ["E-commerce store"],
+};
+
+describe("chat request validation", () => {
+  it("accepts a normal message with history", () => {
+    const parsed = chatRequestSchema.safeParse({
+      message: "Admission kese lun?",
+      history: [{ role: "assistant", content: "Welcome" }],
+    });
+    expect(parsed.success).toBe(true);
+  });
+  it("rejects empty and oversized messages and too much history", () => {
+    expect(chatRequestSchema.safeParse({ message: "  " }).success).toBe(false);
+    expect(chatRequestSchema.safeParse({ message: "x".repeat(1001) }).success).toBe(false);
+    expect(
+      chatRequestSchema.safeParse({
+        message: "hi",
+        history: Array.from({ length: 11 }, () => ({ role: "user", content: "hi" })),
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("system prompt grounding", () => {
+  it("includes live data and anti-invention rules", () => {
+    const prompt = buildSystemPrompt(ctx);
+    expect(prompt).toContain("Web Development");
+    expect(prompt).toContain("16 weeks");
+    expect(prompt).toContain("Mon/Wed/Fri 7-9pm");
+    expect(prompt).toContain("Never invent a fee amount");
+    expect(prompt).toContain("Roman Urdu");
+  });
+  it("handles empty context honestly", () => {
+    const prompt = buildSystemPrompt(EMPTY_CONTEXT);
+    expect(prompt).toContain("no published bootcamps");
+    expect(prompt).toContain("unavailable");
+  });
+});
+
+describe("fallback answers", () => {
+  it("answers fees without inventing an amount, in Roman Urdu", () => {
+    const reply = fallbackAnswer("Fees kitni hai?", ctx);
+    expect(reply).toContain("koi fee nahi");
+    expect(reply).not.toMatch(/Rs\.?\s?\d/);
+  });
+  it("lists real bootcamps and batch timing from context", () => {
+    expect(fallbackAnswer("Bootcamps konsay hain?", ctx)).toContain("Web Development");
+    expect(fallbackAnswer("Timings kya hain?", ctx)).toContain("Mon/Wed/Fri 7-9pm");
+  });
+  it("explains admission and HR-only accounts in English", () => {
+    expect(fallbackAnswer("How do I apply for admission?", ctx)).toContain("/apply");
+    expect(fallbackAnswer("Can I sign up for an account?", ctx)).toContain("HR only");
+  });
+});
+
+describe("Gemini integration", () => {
+  it("parses a Gemini response payload", () => {
+    expect(
+      parseGeminiReply({ candidates: [{ content: { parts: [{ text: "Hello " }, { text: "there" }] } }] }),
+    ).toBe("Hello there");
+    expect(parseGeminiReply({ candidates: [] })).toBeNull();
+    expect(parseGeminiReply(null)).toBeNull();
+  });
+
+  it("uses fallback when no key is configured", async () => {
+    const res = await answerChat({ message: "Fees kitni hai?", history: [], context: ctx });
+    expect(res.fallback).toBe(true);
+    expect(res.reply).toContain("koi fee nahi");
+  });
+
+  it("returns the model reply and sends key only in the header", async () => {
+    const fetchFn = vi.fn(async (_url: string, init?: RequestInit) => {
+      expect((init?.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key");
+      expect(String(init?.body)).not.toContain("test-key");
+      return {
+        ok: true,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: "Admission Apply page se hoga." }] } }] }),
+      } as Response;
+    });
+    const res = await answerChat({
+      message: "Admission kese lun?",
+      history: [],
+      context: ctx,
+      apiKey: "test-key",
+      fetchFn: fetchFn as unknown as typeof fetch,
+    });
+    expect(res).toEqual({ reply: "Admission Apply page se hoga.", fallback: false });
+    expect(fetchFn.mock.calls[0][0]).toContain("generativelanguage.googleapis.com");
+  });
+
+  it("falls back gracefully when Gemini fails", async () => {
+    const fetchFn = vi.fn(async () => ({ ok: false, status: 429, json: async () => ({}) }) as Response);
+    const res = await answerChat({
+      message: "How do I apply?",
+      history: [],
+      context: ctx,
+      apiKey: "test-key",
+      fetchFn: fetchFn as unknown as typeof fetch,
+    });
+    expect(res.fallback).toBe(true);
+    expect(res.reply).toContain("/apply");
+  });
+});
+
+describe("rate limit", () => {
+  it("blocks after the limit within the window", () => {
+    resetRateLimit("ai-chat:test");
+    for (let i = 0; i < 20; i++) {
+      expect(consumeRateLimit("ai-chat:test", 20, 5 * 60_000).allowed).toBe(true);
+    }
+    const blocked = consumeRateLimit("ai-chat:test", 20, 5 * 60_000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimit("ai-chat:test");
+  });
+});
