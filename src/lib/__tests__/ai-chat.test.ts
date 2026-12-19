@@ -6,6 +6,7 @@ import {
   EMPTY_CONTEXT,
   fallbackAnswer,
   parseGroqReply,
+  parseOpenAiReply,
   type SiteContext,
 } from "@/lib/ai-chat";
 import { consumeRateLimit, resetRateLimit } from "@/lib/rate-limit";
@@ -124,6 +125,74 @@ describe("Groq integration", () => {
     });
     expect(res.fallback).toBe(true);
     expect(res.reply).toContain("/apply");
+  });
+});
+
+
+describe("OpenRouter integration", () => {
+  it("parses an OpenRouter (OpenAI-compatible) payload", () => {
+    expect(parseOpenAiReply({ choices: [{ message: { content: " Salam " } }] })).toBe("Salam");
+    expect(parseOpenAiReply({ choices: [{ message: { content: "" } }] })).toBeNull();
+  });
+
+  it("prefers OpenRouter with referer/title headers and free default model", async () => {
+    const fetchFn = vi.fn(async (_url: string, init?: RequestInit) => {
+      const headers = init?.headers as Record<string, string>;
+      expect(headers["HTTP-Referer"]).toBe("https://smit-bootcamp.vercel.app");
+      expect(headers["X-Title"]).toBe("SMIT BOOTCAMP");
+      expect(String(init?.body)).toContain("meta-llama/llama-3.3-70b-instruct:free");
+      expect(String(init?.body)).not.toContain("or-test-key");
+      return {
+        ok: true,
+        json: async () => ({ choices: [{ message: { content: "OpenRouter jawab." } }] }),
+      } as Response;
+    });
+    const res = await answerChat({
+      message: "Web development kese seekhun?",
+      history: [],
+      context: ctx,
+      openRouterApiKey: "or-test-key",
+      groqApiKey: "groq-test-key",
+      fetchFn: fetchFn as unknown as typeof fetch,
+    });
+    expect(res).toEqual({ reply: "OpenRouter jawab.", fallback: false });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchFn.mock.calls[0][0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+  });
+
+  it("falls through to Groq when OpenRouter fails", async () => {
+    const fetchFn = vi.fn(async (url: string) => {
+      if (String(url).includes("openrouter.ai")) {
+        return { ok: false, status: 429, json: async () => ({}) } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ choices: [{ message: { content: "Groq jawab." } }] }),
+      } as Response;
+    });
+    const res = await answerChat({
+      message: "Admission kese lun?",
+      history: [],
+      context: ctx,
+      openRouterApiKey: "or-test-key",
+      groqApiKey: "groq-test-key",
+      fetchFn: fetchFn as unknown as typeof fetch,
+    });
+    expect(res).toEqual({ reply: "Groq jawab.", fallback: false });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses grounded fallback when every provider fails", async () => {
+    const fetchFn = vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) }) as Response);
+    const res = await answerChat({
+      message: "Fees kitni hai?",
+      history: [],
+      context: ctx,
+      openRouterApiKey: "or-test-key",
+      fetchFn: fetchFn as unknown as typeof fetch,
+    });
+    expect(res.fallback).toBe(true);
+    expect(res.reply).toContain("koi fee nahi");
   });
 });
 

@@ -9,7 +9,8 @@ import { answerChat, chatRequestSchema, EMPTY_CONTEXT, type SiteContext } from "
 
 /**
  * Public AI assistant. Anyone can ask; answers are grounded in live site data
- * via Groq when GROQ_API_KEY is set, with a grounded fallback otherwise.
+ * via OpenRouter (OPENROUTER_API_KEY) or Groq (GROQ_API_KEY) when set,
+ * with a grounded fallback otherwise.
  * The key never leaves the server and user messages are never logged.
  */
 
@@ -79,8 +80,10 @@ export async function POST(req: NextRequest) {
     message: parsed.data.message,
     history: parsed.data.history,
     context,
-    apiKey: process.env.GROQ_API_KEY,
-    model: process.env.GROQ_MODEL,
+    openRouterApiKey: process.env.OPENROUTER_API_KEY,
+    openRouterModel: process.env.OPENROUTER_MODEL,
+    groqApiKey: process.env.GROQ_API_KEY,
+    groqModel: process.env.GROQ_MODEL,
   });
   return ok({ reply, fallback });
 }

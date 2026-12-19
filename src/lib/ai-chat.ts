@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 /**
- * AI assistant for SMIT BOOTCAMP (Groq free tier, OpenAI-compatible API).
- * The API key lives only on the server (GROQ_API_KEY). When the key is
- * missing or Groq fails, a grounded fallback answer is returned instead of
- * an error, so the chat widget always replies with something useful.
+ * AI assistant for SMIT BOOTCAMP. Providers (OpenAI-compatible APIs):
+ * OpenRouter free tier preferred (OPENROUTER_API_KEY), Groq as backup
+ * (GROQ_API_KEY). Keys live only on the server. When no key is set or all
+ * providers fail, a grounded fallback answer is returned instead of an
+ * error, so the chat widget always replies with something useful.
  */
 
 export const chatRequestSchema = z.object({
@@ -120,7 +121,7 @@ export function looksRomanUrdu(message: string): boolean {
   return ROMAN_URDU_HINTS.some((w) => m.includes(w));
 }
 
-/** Grounded fallback used when Groq is unavailable. Never invents numbers. */
+/** Grounded fallback used when no AI provider is available. Never invents numbers. */
 export function fallbackAnswer(message: string, ctx: SiteContext): string {
   const m = message.toLowerCase();
   const urdu = looksRomanUrdu(message);
@@ -178,10 +179,12 @@ export function fallbackAnswer(message: string, ctx: SiteContext): string {
 }
 
 export const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+export const DEFAULT_OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free";
 
 type FetchFn = typeof fetch;
 
-export function parseGroqReply(payload: unknown): string | null {
+/** Parses an OpenAI-compatible chat completion payload (OpenRouter/Groq). */
+export function parseOpenAiReply(payload: unknown): string | null {
   const choices = (payload as { choices?: unknown })?.choices;
   if (!Array.isArray(choices) || choices.length === 0) return null;
   const content = (choices[0] as { message?: { content?: unknown } })?.message?.content;
@@ -189,7 +192,10 @@ export function parseGroqReply(payload: unknown): string | null {
   return content.trim() || null;
 }
 
-export async function askGroq(opts: {
+/** Back-compat alias. */
+export const parseGroqReply = parseOpenAiReply;
+
+interface ProviderOpts {
   message: string;
   history: ChatHistoryItem[];
   systemPrompt: string;
@@ -197,15 +203,27 @@ export async function askGroq(opts: {
   model?: string;
   fetchFn?: FetchFn;
   timeoutMs?: number;
-}): Promise<string> {
-  const model = opts.model || DEFAULT_GROQ_MODEL;
+}
+
+async function askOpenAiCompatible(
+  provider: string,
+  url: string,
+  defaultModel: string,
+  extraHeaders: Record<string, string>,
+  opts: ProviderOpts,
+): Promise<string> {
+  const model = opts.model || defaultModel;
   const fetchFn = opts.fetchFn ?? fetch;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 20_000);
   try {
-    const res = await fetchFn("https://api.groq.com/openai/v1/chat/completions", {
+    const res = await fetchFn(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${opts.apiKey}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${opts.apiKey}`,
+        ...extraHeaders,
+      },
       signal: controller.signal,
       body: JSON.stringify({
         model,
@@ -218,38 +236,92 @@ export async function askGroq(opts: {
         max_tokens: 600,
       }),
     });
-    if (!res.ok) throw new Error(`Groq request failed with status ${res.status}`);
-    const reply = parseGroqReply(await res.json());
-    if (!reply) throw new Error("Groq returned an empty reply");
+    if (!res.ok) throw new Error(`${provider} request failed with status ${res.status}`);
+    const reply = parseOpenAiReply(await res.json());
+    if (!reply) throw new Error(`${provider} returned an empty reply`);
     return reply;
   } finally {
     clearTimeout(timer);
   }
 }
 
+export function askOpenRouter(opts: ProviderOpts): Promise<string> {
+  return askOpenAiCompatible(
+    "OpenRouter",
+    "https://openrouter.ai/api/v1/chat/completions",
+    DEFAULT_OPENROUTER_MODEL,
+    { "HTTP-Referer": "https://smit-bootcamp.vercel.app", "X-Title": "SMIT BOOTCAMP" },
+    opts,
+  );
+}
+
+export function askGroq(opts: ProviderOpts): Promise<string> {
+  return askOpenAiCompatible(
+    "Groq",
+    "https://api.groq.com/openai/v1/chat/completions",
+    DEFAULT_GROQ_MODEL,
+    {},
+    opts,
+  );
+}
+
 export async function answerChat(opts: {
   message: string;
   history: ChatHistoryItem[];
   context: SiteContext;
+  /** OpenRouter key (preferred provider). */
+  openRouterApiKey?: string;
+  openRouterModel?: string;
+  /** Groq key (backup provider). `apiKey`/`model` kept as legacy aliases. */
+  groqApiKey?: string;
+  groqModel?: string;
   apiKey?: string;
   model?: string;
   fetchFn?: FetchFn;
 }): Promise<{ reply: string; fallback: boolean }> {
-  const key = opts.apiKey?.trim();
-  if (!key) return { reply: fallbackAnswer(opts.message, opts.context), fallback: true };
-  try {
-    const reply = await askGroq({
-      message: opts.message,
-      history: opts.history,
-      systemPrompt: buildSystemPrompt(opts.context),
-      apiKey: key,
-      model: opts.model,
-      fetchFn: opts.fetchFn,
+  const systemPrompt = buildSystemPrompt(opts.context);
+  const providers: Array<{ name: string; model: string; run: () => Promise<string> }> = [];
+  const openRouterKey = opts.openRouterApiKey?.trim();
+  const groqKey = (opts.groqApiKey ?? opts.apiKey)?.trim();
+  if (openRouterKey) {
+    providers.push({
+      name: "openrouter",
+      model: opts.openRouterModel || DEFAULT_OPENROUTER_MODEL,
+      run: () =>
+        askOpenRouter({
+          message: opts.message,
+          history: opts.history,
+          systemPrompt,
+          apiKey: openRouterKey,
+          model: opts.openRouterModel,
+          fetchFn: opts.fetchFn,
+        }),
     });
-    return { reply, fallback: false };
-  } catch {
-    // Safe diagnostic only: no key, no user message content.
-    console.error(JSON.stringify({ event: "ai_chat_groq_failed", model: opts.model || DEFAULT_GROQ_MODEL }));
-    return { reply: fallbackAnswer(opts.message, opts.context), fallback: true };
   }
+  if (groqKey) {
+    providers.push({
+      name: "groq",
+      model: opts.groqModel ?? opts.model ?? DEFAULT_GROQ_MODEL,
+      run: () =>
+        askGroq({
+          message: opts.message,
+          history: opts.history,
+          systemPrompt,
+          apiKey: groqKey,
+          model: opts.groqModel ?? opts.model,
+          fetchFn: opts.fetchFn,
+        }),
+    });
+  }
+  for (const provider of providers) {
+    try {
+      return { reply: await provider.run(), fallback: false };
+    } catch {
+      // Safe diagnostic only: no key, no user message content.
+      console.error(
+        JSON.stringify({ event: "ai_chat_provider_failed", provider: provider.name, model: provider.model }),
+      );
+    }
+  }
+  return { reply: fallbackAnswer(opts.message, opts.context), fallback: true };
 }
