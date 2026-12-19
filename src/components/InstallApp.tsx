@@ -60,8 +60,7 @@ export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" | "ct
 
   const installPwa = async () => {
     if (deferred) {
-      await deferred.prompt();
-      try { await deferred.userChoice; } catch { /* ignore */ }
+      try { await deferred.prompt(); await deferred.userChoice; } catch { /* prompt unavailable; fall through to manual steps */ setDeferred(null); setPwaSteps(true); return; }
       setDeferred(null);
       close();
       return;

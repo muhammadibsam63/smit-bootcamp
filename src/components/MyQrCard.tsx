@@ -1,142 +1,508 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { QrCode, RefreshCw, Loader2, ShieldCheck, Timer, AlertCircle, CheckCircle2 } from "lucide-react";
-
-type Challenge = { payload: string; expiresAt: string; ttlSeconds: number; qr: string };
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  QrCode, RefreshCw, Loader2, ShieldCheck, Timer, AlertCircle, CheckCircle2,
+  LogIn, LogOut, Clock3, CalendarDays, History, Building2, GraduationCap, BadgeCheck,
+} from "lucide-react";
 
 /**
- * "Show My QR" — a fresh, short-lived, one-time QR challenge that HR scans with the HR scanner.
- * The QR contains only a random challenge id + HMAC signature (no personal data).
+ * Personal attendance QR. The owner only *shows* this code; only HR scans it.
+ * POST /api/attendance/qr/challenge -> { success, data: ChallengeData }
+ * Errors -> { success: false, error: "precise reason" }
  */
-export function MyQrCard({ onChanged }: { onChanged?: () => void }) {
-  const [challenge, setChallenge] = useState<Challenge | null>(null);
-  const [loading, setLoading] = useState(false);
+type Profile = {
+  name?: string | null;
+  role?: string | null;
+  userCode?: string | null;
+  avatarUrl?: string | null;
+  department?: string | null;
+  batch?: string | null;
+  bootcamp?: string | null;
+};
+type TodayInfo = {
+  date?: string | null;
+  status?: string | null;
+  checkInAt?: string | null;
+  checkOutAt?: string | null;
+  workedMinutes?: number | null;
+  shiftLabel?: string | null;
+  timezone?: string | null;
+};
+type HistoryItem = {
+  date?: string | null;
+  status?: string | null;
+  checkInAt?: string | null;
+  checkOutAt?: string | null;
+  workedMinutes?: number | null;
+  method?: string | null;
+};
+type Monthly = { present?: number; late?: number; absent?: number; total?: number };
+type CheckoutInfo = { eligible?: boolean; eligibleAt?: string | null; message?: string | null };
+type ChallengeData = {
+  payload: string;
+  expiresAt: string;
+  ttlSeconds?: number;
+  action?: "check_in" | "check_out" | string;
+  checkout?: CheckoutInfo | boolean | string | null;
+  profile?: Profile | null;
+  today?: TodayInfo | null;
+  history?: HistoryItem[] | null;
+  monthly?: Monthly | null;
+};
+
+const TZ = "Asia/Karachi";
+const REFRESH_BEFORE_MS = 5_000;
+
+function fmtTime(iso?: string | null, tz = TZ) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: tz }).format(d);
+}
+
+function fmtDate(value?: string | null, tz = TZ) {
+  // Plain YYYY-MM-DD: anchor at UTC noon so the Karachi date never shifts.
+  const d = value
+    ? /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? new Date(`${value}T12:00:00Z`)
+      : new Date(value)
+    : new Date();
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: tz,
+  }).format(d);
+}
+
+function fmtShortDate(value?: string | null, tz = TZ) {
+  if (!value) return "—";
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: tz }).format(d);
+}
+
+function fmtDuration(minutes?: number | null) {
+  if (minutes == null || !Number.isFinite(minutes) || minutes < 0) return "—";
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} hr` : `${h} hr ${m} min`;
+}
+
+function initials(name?: string | null) {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
+}
+
+function titleCase(value?: string | null) {
+  if (!value) return "";
+  return value.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+const STATUS_STYLE: Record<string, string> = {
+  present: "bg-[#16A36A]/12 text-[#0f7a4d] dark:text-[#72cfb1]",
+  late: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]",
+  absent: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]",
+  excused: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]",
+};
+
+export function MyQrCard({
+  onChanged,
+  showHistory = true,
+  showMonthly = true,
+}: {
+  onChanged?: () => void;
+  showHistory?: boolean;
+  showMonthly?: boolean;
+}) {
+  const reduce = useReducedMotion();
+  const [data, setData] = useState<ChallengeData | null>(null);
+  const [qrImage, setQrImage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [errorStatus, setErrorStatus] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  const [today, setToday] = useState<any>(null);
-  const [statusLoaded, setStatusLoaded] = useState(false);
+  const [avatarBroken, setAvatarBroken] = useState(false);
+  const inFlight = useRef(false);
+  const mounted = useRef(true);
+  const dataRef = useRef<ChallengeData | null>(null);
+  useEffect(() => { dataRef.current = data; }, [data]);
 
-  const loadToday = useCallback(async () => {
+  const load = useCallback(async (manual = false) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    if (manual || !dataRef.current) setRefreshing(true);
     try {
-      const res = await fetch("/api/attendance/today", { credentials: "include" });
-      const json = await res.json();
-      if (res.ok) setToday(json.data);
-    } catch { /* keep last */ }
-    setStatusLoaded(true);
-  }, []);
+      const res = await fetch("/api/attendance/qr/challenge", { method: "POST", credentials: "include" });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success || !json?.data?.payload) {
+        throw Object.assign(new Error(json?.error || "Could not load your QR code. Please try again."), { status: res.status });
+      }
+      const next = json.data as ChallengeData;
+      const QRCode = (await import("qrcode")).default;
+      const image = await QRCode.toDataURL(next.payload, {
+        width: 560, margin: 2, errorCorrectionLevel: "M",
+        color: { dark: "#0B1F3A", light: "#ffffff" },
+      });
+      if (!mounted.current) return;
+      setData(next);
+      setQrImage(image);
+      setAvatarBroken(false);
+      setError("");
+      setErrorStatus(0);
+      setNow(Date.now());
+      onChanged?.();
+    } catch (e) {
+      if (!mounted.current) return;
+      const err = e as Error & { status?: number };
+      setError(err.message || "Could not load your QR code. Please try again.");
+      setErrorStatus(err.status || 0);
+    } finally {
+      inFlight.current = false;
+      if (mounted.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
+  }, [onChanged]);
 
-  useEffect(() => { loadToday(); }, [loadToday]);
+  useEffect(() => {
+    mounted.current = true;
+    load();
+    return () => { mounted.current = false; };
+  }, [load]);
+
+  // 1s tick for the countdown / live duration.
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, []);
 
-  const remaining = challenge ? Math.max(0, Math.ceil((new Date(challenge.expiresAt).getTime() - now) / 1000)) : 0;
-  const expired = !!challenge && remaining <= 0;
+  const expiresMs = data ? new Date(data.expiresAt).getTime() : 0;
+  const remaining = data ? Math.max(0, Math.ceil((expiresMs - now) / 1000)) : 0;
+  const expired = !!data && remaining <= 0;
 
-  // Clear an expired QR so an old screenshot cannot be reused.
+  // Auto-refresh shortly before expiry; also catch up when the tab wakes up.
   useEffect(() => {
-    if (expired) {
-      const t = window.setTimeout(() => setChallenge(null), 1500);
-      return () => window.clearTimeout(t);
-    }
-  }, [expired]);
+    if (!data || error) return;
+    const delay = expiresMs - REFRESH_BEFORE_MS - Date.now();
+    const t = window.setTimeout(() => load(), Math.max(0, delay));
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && expiresMs - Date.now() <= REFRESH_BEFORE_MS) load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [data, error, expiresMs, load]);
 
-  const generate = async () => {
-    setLoading(true); setError("");
-    try {
-      const res = await fetch("/api/attendance/qr/challenge", { method: "POST", credentials: "include" });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Could not generate QR");
-      const QRCode = (await import("qrcode")).default;
-      const qr = await QRCode.toDataURL(json.data.payload, {
-        width: 280, margin: 2, errorCorrectionLevel: "M", color: { dark: "#0B1F3A", light: "#ffffff" },
-      });
-      setChallenge({ payload: json.data.payload, expiresAt: json.data.expiresAt, ttlSeconds: json.data.ttlSeconds, qr });
-      onChanged?.();
-    } catch (e: any) { setError(e.message || "Could not generate QR"); }
-    setLoading(false);
-  };
-
-  const rec = today?.record;
-  const checkout = today?.checkout as { eligible: boolean; eligibleAt: string | null; message: string; action: string } | undefined;
-  const statusText = rec?.checkOutAt ? "Checked out" : rec?.checkInAt ? "Checked in" : "Not checked in yet";
-  const complete = !!rec?.checkOutAt;
-  const checkoutLocked = !!rec?.checkInAt && !rec?.checkOutAt && !!checkout && !checkout.eligible;
-  const canGenerate = !complete && !checkoutLocked;
-  const qrLabel = complete ? "Attendance complete" : rec?.checkInAt ? (checkout?.eligible ? "Show Check-Out QR" : "Checkout locked") : "Show Check-In QR";
-  const minHours = Math.round(((today?.policy?.minWorkedMinutes ?? 120) / 60) * 10) / 10;
+  const profile = data?.profile;
+  const today = data?.today;
+  const tz = today?.timezone || TZ;
+  const checkout = (typeof data?.checkout === "object" && data.checkout) || null;
+  const complete =
+    (!!today?.checkInAt && !!today?.checkOutAt) ||
+    errorStatus === 409 ||
+    /attendance (is )?complete|already (checked out|completed)/i.test(error);
+  const needsHr = /enrol|assign|batch|bootcamp|department|not found|no active/i.test(error) && !complete;
+  const tooEarly = /too early|eligible|available at|minimum/i.test(error) && !complete;
+  const actionLabel = data?.action === "check_out" ? "Check-out QR" : "Check-in QR";
+  const statusLabel = today?.checkOutAt
+    ? "Checked out"
+    : today?.checkInAt
+      ? "Checked in"
+      : titleCase(today?.status) || "Not checked in yet";
+  const liveMinutes =
+    today?.workedMinutes ??
+    (today?.checkInAt
+      ? Math.max(0, Math.floor(((today.checkOutAt ? new Date(today.checkOutAt).getTime() : now) - new Date(today.checkInAt).getTime()) / 60000))
+      : null);
+  const ttl = data?.ttlSeconds && data.ttlSeconds > 0 ? data.ttlSeconds : Math.max(remaining, 1);
+  const progress = Math.min(100, Math.max(0, (remaining / ttl) * 100));
+  const history = (data?.history || []).slice(0, 10);
+  const monthly = data?.monthly;
+  const place = [profile?.bootcamp, profile?.batch].filter(Boolean).join(" · ") || profile?.department || "";
 
   return (
-    <div className="card overflow-hidden p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="icon-tile h-10 w-10 rounded-xl bg-gradient-to-br from-[#0B1F3A] to-[#1769E0] text-white"><QrCode className="h-5 w-5" /></span>
+    <section id="my-qr" aria-labelledby="my-qr-heading" className="card scroll-mt-24 overflow-hidden">
+      {/* Header */}
+      <div className="bg-gradient-to-br from-[#0B1F3A] via-[#0e2c52] to-[#1769E0] p-5 text-white sm:p-6">
+        <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-display text-[16px] font-bold text-primary">My QR attendance</h3>
-            <p className="text-xs text-muted">Backup method: show this QR to HR to record your check-in or check-out.</p>
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">
+              <QrCode className="h-3.5 w-3.5" aria-hidden="true" /> My Attendance QR
+            </p>
+            <h3 id="my-qr-heading" className="mt-1 font-display text-lg font-extrabold tracking-tight">
+              Show this QR to HR
+            </h3>
+            <p className="mt-0.5 text-xs text-white/75">Only HR can scan it. You do not need to scan anything.</p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[11px] font-bold ring-1 ring-white/20">
+            <span className={`h-1.5 w-1.5 rounded-full ${complete ? "bg-[#4ade80]" : today?.checkInAt ? "bg-[#4ade80]" : "bg-white/60"}`} aria-hidden="true" />
+            {complete ? "Complete" : statusLabel}
+          </span>
+        </div>
+
+        <div className="mt-5 flex items-center gap-3.5">
+          {profile?.avatarUrl && !avatarBroken ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.avatarUrl}
+              alt=""
+              onError={() => setAvatarBroken(true)}
+              className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-2 ring-white/30"
+            />
+          ) : (
+            <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EAF2FF] font-display text-lg font-extrabold text-[#0B1F3A] ring-2 ring-white/30">
+              {initials(profile?.name)}
+            </span>
+          )}
+          <div className="min-w-0">
+            <p className="truncate font-display text-[17px] font-bold leading-tight">{profile?.name || "Your attendance QR"}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/80">
+              {profile?.userCode && <span className="font-mono font-semibold tracking-wide">{profile.userCode}</span>}
+              {profile?.role && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide">
+                  <BadgeCheck className="h-3 w-3" aria-hidden="true" /> {titleCase(profile.role)}
+                </span>
+              )}
+            </p>
+            {place && (
+              <p className="mt-1 flex items-center gap-1 truncate text-xs text-white/70">
+                {profile?.bootcamp || profile?.batch
+                  ? <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  : <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                <span className="truncate">{place}</span>
+              </p>
+            )}
           </div>
         </div>
       </div>
 
-      {statusLoaded && today && (
-        <div className="mt-4 flex flex-wrap gap-2 text-xs">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold ${rec?.checkOutAt ? "bg-[#16A36A]/12 text-[#16A36A]" : rec?.checkInAt ? "bg-light-blue text-royal-dark" : "bg-bg text-muted"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${rec?.checkOutAt ? "bg-[#16A36A]" : rec?.checkInAt ? "bg-royal" : "bg-muted/50"}`} /> {statusText}
-          </span>
-          {today.policy && <span className="chip"><Timer className="h-3 w-3" /> Shift {today.policy.shiftStartLabel} – {today.policy.shiftEndLabel}</span>}
-        </div>
-      )}
-
-      <div className="mt-5 flex flex-col items-center">
-        <AnimatePresence mode="wait">
-          {challenge ? (
-            <motion.div key={challenge.expiresAt} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="flex flex-col items-center">
-              <div className={`rounded-3xl border-2 p-3 transition ${expired ? "border-[#c94747]/40 opacity-40" : "border-royal/25 bg-white shadow-[0_18px_40px_-20px_rgba(23,105,224,0.55)]"}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={challenge.qr} alt="Your one-time attendance QR code" className="h-56 w-56 rounded-2xl" />
-              </div>
-              {expired ? (
-                <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-[#c94747]"><AlertCircle className="h-4 w-4" /> Code expired. Generate a new one.</p>
-              ) : (
-                <div className="mt-3 flex items-center gap-2 text-sm font-bold text-primary">
-                  <Timer className="h-4 w-4 text-royal" />
-                  Expires in <span className="inline-flex h-8 min-w-[2.4rem] items-center justify-center rounded-xl bg-light-blue px-2 font-display text-base font-extrabold tabular-nums text-royal-dark">{remaining}s</span>
-                </div>
-              )}
-            </motion.div>
-          ) : (
-            <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-56 w-56 flex-col items-center justify-center rounded-3xl border-2 border-dashed border-border bg-bg/40 text-center">
-              <QrCode className="h-10 w-10 text-royal/60" />
-              <p className="mt-2 px-4 text-xs text-muted">Press the button to create a fresh one-time QR code.</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {checkoutLocked && (
-          <p role="status" className="mt-4 flex w-full items-start gap-2 rounded-xl bg-[#F2BE55]/15 px-3.5 py-2.5 text-xs font-medium text-[#8a5a16] dark:text-[#edc283]">
-            <Timer className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>Your checkout becomes available after completing {minHours} hour{minHours === 1 ? "" : "s"}.{checkout?.eligibleAt ? ` Available at ${new Date(checkout.eligibleAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true })}.` : ""}</span>
+      <div className="p-5 sm:p-6">
+        {/* Today summary */}
+        <dl className="grid grid-cols-2 gap-2.5 text-center sm:grid-cols-4">
+          <div className="rounded-2xl bg-[#EAF2FF]/70 px-2 py-3 dark:bg-white/5">
+            <dt className="flex items-center justify-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+              <CalendarDays className="h-3 w-3" aria-hidden="true" /> Today
+            </dt>
+            <dd className="mt-1 text-[12.5px] font-bold leading-snug text-primary">{fmtDate(today?.date, tz)}</dd>
+          </div>
+          <div className="rounded-2xl bg-[#EAF2FF]/70 px-2 py-3 dark:bg-white/5">
+            <dt className="flex items-center justify-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+              <LogIn className="h-3 w-3" aria-hidden="true" /> Check in
+            </dt>
+            <dd className="mt-1 font-display text-[15px] font-extrabold tabular-nums text-primary">{fmtTime(today?.checkInAt, tz)}</dd>
+          </div>
+          <div className="rounded-2xl bg-[#EAF2FF]/70 px-2 py-3 dark:bg-white/5">
+            <dt className="flex items-center justify-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+              <LogOut className="h-3 w-3" aria-hidden="true" /> Check out
+            </dt>
+            <dd className="mt-1 font-display text-[15px] font-extrabold tabular-nums text-primary">{fmtTime(today?.checkOutAt, tz)}</dd>
+          </div>
+          <div className="rounded-2xl bg-[#EAF2FF]/70 px-2 py-3 dark:bg-white/5">
+            <dt className="flex items-center justify-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+              <Clock3 className="h-3 w-3" aria-hidden="true" /> Duration
+            </dt>
+            <dd className="mt-1 font-display text-[15px] font-extrabold tabular-nums text-primary">{fmtDuration(liveMinutes)}</dd>
+          </div>
+        </dl>
+        {(today?.shiftLabel || today?.status) && (
+          <p className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-muted">
+            {today?.shiftLabel && (
+              <span className="chip"><Timer className="h-3 w-3" aria-hidden="true" /> Shift: {today.shiftLabel}</span>
+            )}
+            {today?.status && (
+              <span className={`badge ${STATUS_STYLE[today.status.toLowerCase()] || "bg-light-blue text-royal-dark dark:text-royal"}`}>
+                {titleCase(today.status)}
+              </span>
+            )}
           </p>
         )}
-        {rec?.checkInAt && !rec?.checkOutAt && checkout?.eligible && (
-          <p role="status" className="mt-4 flex w-full items-center gap-2 rounded-xl bg-[#16A36A]/10 px-3.5 py-2.5 text-xs font-semibold text-[#16A36A]"><CheckCircle2 className="h-4 w-4 shrink-0" /> Checkout is now available.</p>
+
+        {/* QR / states */}
+        <div className="mt-5 flex flex-col items-center">
+          {loading && !data ? (
+            <div className="flex h-60 w-60 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-border bg-bg/40 text-center" role="status">
+              <Loader2 className="h-8 w-8 text-royal motion-safe:animate-spin" aria-hidden="true" />
+              <p className="px-6 text-xs text-muted">Loading your QR code…</p>
+            </div>
+          ) : complete ? (
+            <motion.div
+              initial={reduce ? false : { opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex w-full max-w-xs flex-col items-center rounded-3xl bg-[#16A36A]/10 px-5 py-8 text-center"
+              role="status"
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#16A36A] text-white">
+                <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+              </span>
+              <p className="mt-3 font-display text-base font-extrabold text-primary">Attendance complete</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {today?.checkInAt || today?.checkOutAt
+                  ? `In ${fmtTime(today?.checkInAt, tz)} · Out ${fmtTime(today?.checkOutAt, tz)} · ${fmtDuration(liveMinutes)}`
+                  : error || "Your attendance for today is complete. See you next shift."}
+              </p>
+            </motion.div>
+          ) : error && !data ? (
+            <div className="flex w-full max-w-sm flex-col items-center rounded-3xl bg-[#c94747]/8 px-5 py-7 text-center" role="alert">
+              <AlertCircle className="h-9 w-9 text-[#c94747]" aria-hidden="true" />
+              <p className="mt-2.5 text-sm font-bold leading-snug text-primary">{error}</p>
+              {needsHr && (
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                  Your QR cannot be created until this is fixed. Please contact HR and ask them to check your enrollment or assignment.
+                </p>
+              )}
+              {tooEarly && checkout?.eligibleAt && (
+                <p className="mt-1.5 text-xs text-muted">Check-out opens at {fmtTime(checkout.eligibleAt, tz)}.</p>
+              )}
+            </div>
+          ) : expired ? (
+            <div className="flex h-60 w-60 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#c94747]/40 bg-[#c94747]/5 px-6 text-center" role="status">
+              <Timer className="h-9 w-9 text-[#c94747]" aria-hidden="true" />
+              <p className="font-display text-base font-extrabold text-primary">QR expired</p>
+              <p className="text-xs leading-relaxed text-muted">This code is no longer valid. Press Refresh to get a new one.</p>
+            </div>
+          ) : data && qrImage ? (
+            <motion.div
+              key={data.expiresAt}
+              initial={reduce ? false : { opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={reduce ? { duration: 0 } : { duration: 0.25 }}
+              className="flex flex-col items-center"
+            >
+              <p className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#EAF2FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#1256B8] dark:bg-white/10 dark:text-[#7bb3e6]">
+                {data.action === "check_out" ? <LogOut className="h-3 w-3" aria-hidden="true" /> : <LogIn className="h-3 w-3" aria-hidden="true" />}
+                {actionLabel}
+              </p>
+              <div className="rounded-3xl border-2 border-[#1769E0]/25 bg-white p-3 shadow-[0_18px_40px_-20px_rgba(23,105,224,0.55)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={qrImage}
+                  alt={`Your personal ${actionLabel.toLowerCase()} QR code. Show it to HR.`}
+                  className="h-56 w-56 rounded-2xl sm:h-60 sm:w-60"
+                />
+              </div>
+              <div className="mt-3.5 w-56 sm:w-60">
+                <p className="flex items-center justify-between text-xs font-semibold text-muted">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Timer className="h-3.5 w-3.5 text-royal" aria-hidden="true" /> Valid for
+                  </span>
+                  <span role="timer" aria-label={`QR code valid for ${remaining} seconds`} className="font-display text-sm font-extrabold tabular-nums text-primary">
+                    {remaining}s
+                  </span>
+                </p>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#EAF2FF] dark:bg-white/10" aria-hidden="true">
+                  <div
+                    className={`h-full rounded-full motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear ${remaining <= 10 ? "bg-[#c94747]" : "bg-gradient-to-r from-[#1769E0] to-[#16A36A]"}`}
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                <p className="mt-1.5 text-center text-[11px] text-muted">A new code loads automatically before this one ends.</p>
+              </div>
+            </motion.div>
+          ) : null}
+
+          {error && data && !complete && (
+            <p role="alert" className="mt-4 flex w-full max-w-sm items-start gap-2 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-xs font-medium text-[#a83a3a] dark:text-[#f0a3a3]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{error}{needsHr ? " Please contact HR." : ""}</span>
+            </p>
+          )}
+          {checkout?.message && !error && !complete && (
+            <p role="status" className="mt-4 flex w-full max-w-sm items-start gap-2 rounded-xl bg-[#EAF2FF] px-3.5 py-2.5 text-xs font-medium text-[#1256B8] dark:bg-white/5 dark:text-[#7bb3e6]">
+              <Timer className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{checkout.message}{checkout.eligibleAt ? ` Available at ${fmtTime(checkout.eligibleAt, tz)}.` : ""}</span>
+            </p>
+          )}
+
+          {!complete && (
+            <button
+              type="button"
+              onClick={() => load(true)}
+              disabled={refreshing}
+              aria-label="Refresh my attendance QR code"
+              className="btn btn-primary mt-4 w-full max-w-xs"
+            >
+              {refreshing
+                ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+                : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
+              {refreshing ? "Refreshing…" : error && !data ? "Try again" : "Refresh QR"}
+            </button>
+          )}
+
+          <p className="mt-4 flex w-full items-start gap-2 rounded-2xl bg-[#EAF2FF]/60 px-3.5 py-3 text-[12px] leading-relaxed text-muted dark:bg-white/5">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-primary">Show this QR to HR. Only HR can scan it.</strong>{" "}
+              The code is personal, works once, and expires quickly — do not share a screenshot.
+            </span>
+          </p>
+        </div>
+
+        {/* Monthly summary */}
+        {showMonthly && monthly && (
+          <div className="mt-6">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">This month</h4>
+            <dl className="mt-2 grid grid-cols-4 gap-2.5 text-center">
+              {[
+                { label: "Present", value: monthly.present ?? 0, tone: "text-[#0f7a4d] dark:text-[#72cfb1]" },
+                { label: "Late", value: monthly.late ?? 0, tone: "text-[#96641c] dark:text-[#edc283]" },
+                { label: "Absent", value: monthly.absent ?? 0, tone: "text-[#a83a3a] dark:text-[#f0a3a3]" },
+                { label: "Total", value: monthly.total ?? 0, tone: "text-primary" },
+              ].map((s) => (
+                <div key={s.label} className="rounded-2xl border border-border bg-bg/40 px-2 py-3">
+                  <dd className={`font-display text-xl font-extrabold tabular-nums ${s.tone}`}>{s.value}</dd>
+                  <dt className="mt-0.5 text-[11px] font-semibold text-muted">{s.label}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
         )}
 
-        <button onClick={generate} disabled={loading || !canGenerate} className="btn btn-primary mt-4 w-full max-w-xs">
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : challenge ? <RefreshCw className="h-4 w-4" /> : <QrCode className="h-4 w-4" />}
-          {loading ? "Generating…" : challenge ? "Generate new QR" : qrLabel}
-        </button>
-
-        {error && <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#c94747]/10 px-3 py-2 text-xs text-[#a83a3a]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
-
-        <ul className="mt-4 w-full space-y-1.5 rounded-2xl bg-light-blue/50 p-3.5 text-[11.5px] leading-relaxed text-muted">
-          <li className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A36A]" /> The code works once and expires in 45 seconds. Server time decides check-in and checkout.</li>
-          <li className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A36A]" /> The QR contains no personal data. A screenshot shared after expiry will not work.</li>
-          <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal" /> Use this only if you cannot scan the HR QR code. You can also use Check In / Check Out directly.</li>
-        </ul>
+        {/* History */}
+        {showHistory && (
+          <div id="attendance-history" className="mt-6 scroll-mt-24">
+            <h4 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+              <History className="h-3.5 w-3.5" aria-hidden="true" /> Attendance history
+            </h4>
+            {loading && !data ? (
+              <div className="mt-2 skeleton h-24" aria-hidden="true" />
+            ) : history.length === 0 ? (
+              <p className="mt-2 rounded-2xl border border-dashed border-border px-4 py-5 text-center text-xs text-muted">
+                No attendance history yet. Your records will appear here after HR scans your QR.
+              </p>
+            ) : (
+              <ul className="mt-2 space-y-2">
+                {history.map((item, i) => (
+                  <li
+                    key={`${item.date || "day"}-${i}`}
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl border border-border bg-bg/40 px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-primary">{fmtShortDate(item.date, tz)}</p>
+                      <p className="mt-0.5 text-[11.5px] tabular-nums text-muted">
+                        In {fmtTime(item.checkInAt, tz)} · Out {fmtTime(item.checkOutAt, tz)} · {fmtDuration(item.workedMinutes)}
+                      </p>
+                    </div>
+                    <span className="flex items-center gap-1.5">
+                      {item.method && <span className="chip">{titleCase(item.method)}</span>}
+                      {item.status && (
+                        <span className={`badge ${STATUS_STYLE[item.status.toLowerCase()] || "bg-light-blue text-royal-dark dark:text-royal"}`}>
+                          {titleCase(item.status)}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 }

@@ -7,6 +7,10 @@ export interface AttendancePolicyLike {
   graceMinutes: number;
 }
 
+/** Minutes before shift start / after shift end where attendance actions are allowed. */
+export const QR_EARLY_MINUTES = 30;
+export const QR_LATE_GRACE_MINUTES = 60;
+
 export const ATTENDANCE_STATUSES = ["present", "absent", "late", "leave", "half_day", "pending", "holiday", "excused"] as const;
 export type RuleStatus = (typeof ATTENDANCE_STATUSES)[number];
 

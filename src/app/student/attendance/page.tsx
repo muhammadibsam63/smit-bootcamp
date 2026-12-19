@@ -52,23 +52,23 @@ export default function StudentAttendance() {
       <div>
         <p className="eyebrow"><CalendarCheck className="h-3.5 w-3.5" /> Attendance</p>
         <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold tracking-[-0.03em] text-primary">My Attendance</h2>
-        <p className="mt-1.5 text-sm text-muted">Check in when your shift starts and check out when it ends. See your calendar, history and correction requests in one place.</p>
+        <p className="mt-1.5 text-sm text-muted">Show your personal QR to HR when you arrive and when you leave. See your status, calendar, history and correction requests in one place.</p>
       </div>
 
       <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white"><QrCode className="h-5 w-5" /></span>
           <div>
-            <p className="font-display text-base font-bold text-primary">Scan HR&apos;s attendance QR</p>
-            <p className="mt-0.5 text-sm text-muted">Open the QR Scanner on your dashboard, point your camera at the code shown by HR, and attendance is recorded automatically.</p>
+            <p className="font-display text-base font-bold text-primary">My Attendance QR</p>
+            <p className="mt-0.5 text-sm text-muted">Show this QR to HR. Only HR can scan it — you do not need to scan anything.</p>
           </div>
         </div>
-        <Link href="/student#attendance-scanner" className="btn btn-primary btn-sm shrink-0">Open QR Scanner</Link>
+        <Link href="#my-qr" className="btn btn-primary btn-sm shrink-0">Open my QR</Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <MyQrCard onChanged={onUpdate} showHistory={false} />
         {manualEnabled && <CheckInCard key={refreshKey} onUpdate={onUpdate} />}
-        <MyQrCard onChanged={onUpdate} />
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -85,7 +85,7 @@ export default function StudentAttendance() {
 
       <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
         <AttendanceCalendar items={items} timezone={timezone} />
-        <div className="card p-5 sm:p-6">
+        <div id="attendance-history" className="card scroll-mt-24 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="icon-tile h-10 w-10 rounded-xl"><History className="h-5 w-5" /></span>
@@ -99,7 +99,7 @@ export default function StudentAttendance() {
           {loading ? (
             <div className="mt-4 skeleton h-52" />
           ) : items.length === 0 ? (
-            <div className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">No attendance records yet. Check in above to create your first record.</div>
+            <div className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">No attendance records yet. Show your QR to HR to create your first record.</div>
           ) : (
             <div className="mt-4 max-h-[26rem] space-y-2 overflow-y-auto pr-1">
               {items.map((a) => (

@@ -12,7 +12,9 @@ export { PERMISSION_CATALOG };
 const LEGACY_MAP: Record<string, string[]> = {
   "users.manage": ["users.read", "users.create", "users.update", "users.suspend", "users.delete"],
   "roles.manage": ["users.update"],
-  "attendance.manage": ["attendance.read", "attendance.mark", "attendance.correct", "attendance.approve", "attendance.policy", "attendance.qr.scan"],
+  // NOTE: attendance.qr.scan is deliberately absent — personal-QR scanning is HR-only
+  // and must never be granted to Staff/Mentor/Student, legacy keys included.
+  "attendance.manage": ["attendance.read", "attendance.mark", "attendance.correct", "attendance.approve", "attendance.policy"],
   "academic.manage": ["bootcamps.manage", "academic.manage"],
   "finance.manage": ["finance.manage"],
   "notifications.manage": ["notifications.manage"],
@@ -32,6 +34,9 @@ export function expandPermissions(list: string[] | undefined | null): Set<string
 export function hasPermission(user: SessionUser, perm: string): boolean {
   if (!user) return false;
   if (user.role === "hr") return true;
+  // Personal-QR scanning is HR-only: even an explicitly stored
+  // attendance.qr.scan on a non-HR account grants nothing.
+  if (perm === "attendance.qr.scan") return false;
   const explicit = expandPermissions(user.permissions);
   if (explicit.has(perm)) return true;
   // Legacy accounts created before explicit permissions existed inherit role defaults
@@ -64,5 +69,6 @@ export function defaultPermissionsForRole(role: string): string[] {
 export function sanitizePermissions(role: string, perms: string[]): string[] {
   if (role === "hr") return [];
   const valid = new Set(ALL_PERMISSIONS);
-  return Array.from(new Set(perms.filter((p) => valid.has(p))));
+  // attendance.qr.scan is HR-only and is never stored on non-HR accounts.
+  return Array.from(new Set(perms.filter((p) => valid.has(p) && p !== "attendance.qr.scan")));
 }

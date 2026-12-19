@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { LogIn, LogOut, Clock, CheckCircle2, AlertCircle, CalendarDays, Timer, Navigation, ShieldCheck, ShieldOff, Loader2, Crosshair } from "lucide-react";
 import { formatTime, durationBetween, formatMinutes } from "@/lib/attendance";
@@ -11,7 +11,7 @@ type Phase = "idle" | "locating" | "saving";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 function geoErrorMessage(e: any): string {
-  if (e?.code === 1) return "Location permission was denied. Allow location access in your browser settings and try again.";
+  if (e?.code === 1) return "Location is off. Please allow location for this site in your browser settings, then press Check In again.";
   if (e?.code === 2) return "Your location is not available right now. Move to an open area and try again.";
   if (e?.code === 3) return "Getting your location took too long. Please try again.";
   return e?.message || "Could not get your location.";
@@ -38,6 +38,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
   const [gps, setGps] = useState<GpsInfo | null>(null);
   const [flash, setFlash] = useState<"check-in" | "check-out" | null>(null);
   const [now, setNow] = useState<Date | null>(null);
+  const busyRef = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -64,7 +65,12 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
   const geofenceOn = !!policy?.geofenceEnabled;
 
   const act = async (action: "check-in" | "check-out") => {
-    if (busy) return;
+    if (busyRef.current) return; // one request only, even on fast double taps
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setError("You are offline. Check your internet connection and try again.");
+      return;
+    }
+    busyRef.current = true;
     setBusy(true); setError(""); setFlash(null); setGps(null); setPhase("locating");
 
     // Location is requested only after the user presses Check In or Check Out.
@@ -74,7 +80,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
     } catch (e: any) {
       if (geofenceOn) {
         setError(geoErrorMessage(e));
-        setBusy(false); setPhase("idle");
+        busyRef.current = false; setBusy(false); setPhase("idle");
         return;
       }
       setGps({ shared: false });
@@ -89,7 +95,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
       const json = await res.json();
       if (!res.ok) {
         setError(json.error || "Something went wrong. Please try again.");
-        setPhase("idle"); setBusy(false);
+        setPhase("idle"); busyRef.current = false; setBusy(false);
         await load();
         return;
       }
@@ -97,12 +103,12 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
       setGps({ shared: g?.latitude != null, verified: !!g?.verified, distanceMeters: g?.distanceMeters, accuracy: g?.accuracy ?? coords.accuracy });
       await load();
       setFlash(action);
-      setBusy(false); setPhase("idle");
+      busyRef.current = false; setBusy(false); setPhase("idle");
       window.setTimeout(() => setFlash(null), 2600);
       onUpdate?.();
     } catch {
       setError("Network error. Please try again.");
-      setPhase("idle"); setBusy(false);
+      setPhase("idle"); busyRef.current = false; setBusy(false);
     }
   };
 
