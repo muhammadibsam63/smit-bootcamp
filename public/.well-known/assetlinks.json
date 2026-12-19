@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.smitbootcamp.app",
+      "sha256_cert_fingerprints": [
+        "77:1A:AB:4C:D8:5D:08:10:E6:A9:86:E2:E1:24:19:15:ED:99:90:1B:D5:B2:A0:FF:15:E4:E9:38:2A:33:AA:75"
+      ]
+    }
+  }
+]

@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, Code, Smartphone, BarChart3, Palette, BookOpen, Sparkles, CheckCircle2,
   CalendarCheck, ClipboardList, Award, ShieldCheck, Users, FileCheck2, GraduationCap,
-  Rocket, Lightbulb, MessageSquareText, MapPin, Clock, ChevronDown, Star, BadgeCheck, UserCheck,
+  Rocket, Lightbulb, MessageSquareText, MapPin, Clock, ChevronDown, Star, BadgeCheck, UserCheck, Download,
 } from "lucide-react";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
@@ -128,6 +128,9 @@ export default function Home() {
             <motion.div className="mt-8 flex flex-wrap gap-3" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5, ease: EASE }}>
               <Link href="/apply" className="btn btn-primary btn-lg group">Apply Now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
               <Link href="/bootcamps" className="btn btn-secondary btn-lg">Explore Bootcamps</Link>
+              <a href="/downloads/smit-bootcamp-android.apk" download className="btn btn-secondary btn-lg">
+                <Download className="h-4 w-4" /> Download Android App (.APK)
+              </a>
             </motion.div>
 
             <motion.ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-muted" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.65 }}>

@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Share, PlusSquare, MoreVertical, X, Smartphone, CheckCircle2 } from "lucide-react";
+import { Download, Share, PlusSquare, MoreVertical, X, Smartphone, CheckCircle2, ChevronLeft } from "lucide-react";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+
+const APK_URL = "/downloads/smit-bootcamp-android.apk";
 
 function isStandalone() {
   if (typeof window === "undefined") return false;
@@ -19,9 +21,9 @@ function isAndroid() {
 }
 
 /**
- * Real PWA install control. Shows the browser's install prompt when available;
- * on iOS (and other browsers without the prompt) it shows clear manual steps.
- * No APK link is shown because no verified APK exists.
+ * Install control with two separate options:
+ * 1. Download the real Android APK.
+ * 2. Install as a PWA (browser prompt on Android/desktop, manual steps on iOS and unsupported browsers).
  */
 export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
@@ -29,6 +31,7 @@ export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" }) {
   const [open, setOpen] = useState(false);
   const [ios, setIos] = useState(false);
   const [android, setAndroid] = useState(false);
+  const [pwaSteps, setPwaSteps] = useState(false);
 
   useEffect(() => {
     setInstalled(isStandalone());
@@ -53,63 +56,88 @@ export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" }) {
 
   if (installed) return null;
 
-  const click = async () => {
+  const close = () => { setOpen(false); setPwaSteps(false); };
+
+  const installPwa = async () => {
     if (deferred) {
       await deferred.prompt();
       try { await deferred.userChoice; } catch { /* ignore */ }
       setDeferred(null);
+      close();
       return;
     }
-    setOpen(true);
+    setPwaSteps(true);
   };
 
   return (
     <>
       {variant === "nav" ? (
-        <button type="button" onClick={click} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-light-blue hover:text-primary" title="Install the SMIT BOOTCAMP app">
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-light-blue hover:text-primary" title="Install or download the SMIT BOOTCAMP app">
           <Download className="h-4 w-4" /> <span className="hidden xl:inline">Install App</span>
         </button>
       ) : (
-        <button type="button" onClick={click} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-light-blue hover:text-primary">
-          <Download className="h-4 w-4" /> Install App
+        <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-light-blue hover:text-primary">
+          <Download className="h-4 w-4" /> Get the App
         </button>
       )}
 
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-[150] flex items-end justify-center bg-[#0B1F3A]/45 p-4 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
-            <motion.div role="dialog" aria-modal="true" aria-label="Install the SMIT BOOTCAMP app" className="card w-full max-w-md p-6" initial={{ y: 24, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} onClick={(e) => e.stopPropagation()}>
+          <motion.div className="fixed inset-0 z-[150] flex items-end justify-center bg-[#0B1F3A]/45 p-4 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close}>
+            <motion.div role="dialog" aria-modal="true" aria-label="Get the SMIT BOOTCAMP app" className="card w-full max-w-md p-6" initial={{ y: 24, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="icon-tile"><Smartphone className="h-5 w-5" /></span>
                   <div>
-                    <h2 className="text-lg font-extrabold text-primary">Install SMIT BOOTCAMP</h2>
-                    <p className="text-xs text-muted">Add the portal to your home screen. It opens like an app.</p>
+                    <h2 className="text-lg font-extrabold text-primary">Get SMIT BOOTCAMP</h2>
+                    <p className="text-xs text-muted">Install the Android app, or use it as an installed web app.</p>
                   </div>
                 </div>
-                <button onClick={() => setOpen(false)} aria-label="Close install instructions" className="rounded-lg p-1.5 text-muted hover:bg-light-blue hover:text-primary"><X className="h-4 w-4" /></button>
+                <button onClick={close} aria-label="Close" className="rounded-lg p-1.5 text-muted hover:bg-light-blue hover:text-primary"><X className="h-4 w-4" /></button>
               </div>
 
-              <div className="mt-5 space-y-3 text-sm">
-                {ios ? (
-                  <>
-                    <p className="flex items-start gap-2.5 text-primary"><Share className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Tap the <strong>Share</strong> button in Safari.</span></p>
-                    <p className="flex items-start gap-2.5 text-primary"><PlusSquare className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Scroll and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span></p>
-                  </>
-                ) : android ? (
-                  <>
-                    <p className="flex items-start gap-2.5 text-primary"><MoreVertical className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Open your browser menu (three dots).</span></p>
-                    <p className="flex items-start gap-2.5 text-primary"><PlusSquare className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</span></p>
-                  </>
-                ) : (
-                  <>
-                    <p className="flex items-start gap-2.5 text-primary"><Download className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Open your browser menu and choose <strong>Install SMIT BOOTCAMP</strong> or <strong>Apps → Install this site as an app</strong>.</span></p>
-                  </>
-                )}
-                <p className="flex items-start gap-2.5 text-xs text-muted"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> <span>This installs the web app (PWA). It is not an Android APK download.</span></p>
-              </div>
+              {pwaSteps ? (
+                <div className="mt-5">
+                  <button type="button" onClick={() => setPwaSteps(false)} className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-primary"><ChevronLeft className="h-3.5 w-3.5" /> Back</button>
+                  <div className="space-y-3 text-sm">
+                    {ios ? (
+                      <>
+                        <p className="flex items-start gap-2.5 text-primary"><Share className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Tap the <strong>Share</strong> button in Safari.</span></p>
+                        <p className="flex items-start gap-2.5 text-primary"><PlusSquare className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Scroll and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span></p>
+                      </>
+                    ) : android ? (
+                      <>
+                        <p className="flex items-start gap-2.5 text-primary"><MoreVertical className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Open your browser menu (three dots).</span></p>
+                        <p className="flex items-start gap-2.5 text-primary"><PlusSquare className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</span></p>
+                      </>
+                    ) : (
+                      <p className="flex items-start gap-2.5 text-primary"><Download className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Open your browser menu and choose <strong>Install SMIT BOOTCAMP</strong> or <strong>Apps → Install this site as an app</strong>.</span></p>
+                    )}
+                    <p className="flex items-start gap-2.5 text-xs text-muted"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> <span>This installs the web app (PWA). It opens from your home screen like an app.</span></p>
+                  </div>
+                  <button type="button" onClick={close} className="btn btn-primary mt-6 w-full">Got it</button>
+                </div>
+              ) : (
+                <div className="mt-5 space-y-3">
+                  {!ios && (
+                    <a href={APK_URL} download onClick={close} className="btn btn-primary w-full justify-between">
+                      <span className="inline-flex items-center gap-2"><Download className="h-4 w-4" /> Download Android App (.APK)</span>
+                    </a>
+                  )}
+                  {!ios && (
+                    <p className="text-xs text-muted">
+                      {android
+                        ? "Downloads the SMIT BOOTCAMP Android app. Open the downloaded file and allow installs from your browser if Android asks."
+                        : "Android app file (.apk). Open this page on an Android phone to install it, or download the file and copy it to your phone."}
+                    </p>
+                  )}
 
-              <button onClick={() => setOpen(false)} className="btn btn-primary mt-6 w-full">Got it</button>
+                  <button type="button" onClick={installPwa} className="btn btn-secondary w-full justify-center">
+                    <Smartphone className="h-4 w-4" /> Install as Web App (PWA)
+                  </button>
+                  <p className="flex items-start gap-2.5 text-xs text-muted"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> <span>The PWA installs the website as an app. It is separate from the Android APK download.</span></p>
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}
