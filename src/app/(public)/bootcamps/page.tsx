@@ -1,8 +1,14 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Clock, ArrowRight, Search, Code, Smartphone, BarChart3, Palette, CheckCircle2, Layers } from "lucide-react";
+import { BookOpen, Clock, ArrowRight, Search, Code, Smartphone, BarChart3, Palette, CheckCircle2, Layers, Sparkles } from "lucide-react";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
+
+const cardGradients = [
+  "from-[#0B1F3A] via-[#1256B8] to-[#1769E0]",
+  "from-[#1256B8] via-[#1769E0] to-[#5aa0dc]",
+  "from-[#123c78] via-[#1256B8] to-[#e3a94f]",
+];
 
 function bootcampIcon(name: string) {
   const n = (name || "").toLowerCase();
@@ -34,7 +40,7 @@ export default function Bootcamps() {
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true" />
         <div className="container-page relative py-14 md:py-20">
           <Reveal className="max-w-2xl">
-            <p className="eyebrow"><BookOpen className="h-3.5 w-3.5" /> Programs</p>
+            <p className="eyebrow-pill"><BookOpen className="h-3.5 w-3.5" /> Programs</p>
             <h1 className="mt-3 font-display text-4xl font-extrabold tracking-[-0.03em] text-primary sm:text-5xl">Bootcamps</h1>
             <p className="mt-4 text-[15.5px] leading-relaxed text-muted">Choose a program and start your journey. Each bootcamp is taught in batches with daily classes, practical assignments and mentor feedback.</p>
           </Reveal>
@@ -63,19 +69,27 @@ export default function Bootcamps() {
           </Reveal>
         ) : (
           <StaggerGroup className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" stagger={0.07}>
-            {filtered.map((b) => {
+            {filtered.map((b, i) => {
               const Icon = bootcampIcon(b.name);
               const topics: string[] = Array.isArray(b.topics) ? b.topics : [];
               const tech: string[] = Array.isArray(b.technologies) ? b.technologies : [];
               return (
                 <StaggerItem key={b._id} className="h-full">
                   <div className="card card-hover group flex h-full flex-col overflow-hidden">
-                    <div className="relative h-32 overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#4a90cf]">
-                      <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
-                      <div className="absolute -right-6 -top-8 h-32 w-32 rounded-full bg-white/10" aria-hidden="true" />
-                      <div className="absolute bottom-4 left-5 flex items-center gap-3 text-white">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/18 backdrop-blur transition-transform duration-300 group-hover:scale-110"><Icon className="h-5.5 w-5.5" /></span>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold backdrop-blur"><Clock className="h-3.5 w-3.5" /> {b.durationWeeks ? `${b.durationWeeks} weeks` : "Flexible duration"}</span>
+                    <div className={`relative h-36 overflow-hidden bg-gradient-to-br ${cardGradients[i % cardGradients.length]} p-5`}>
+                      <div className="absolute inset-0 bg-grid opacity-25" aria-hidden="true" />
+                      <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" aria-hidden="true" />
+                      <div className="absolute -bottom-14 -left-8 h-32 w-32 rounded-full bg-white/10" aria-hidden="true" />
+                      <svg className="absolute right-5 top-4 h-16 w-16 text-white/20" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                        <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="2" strokeDasharray="5 7" />
+                      </svg>
+                      <Icon className="absolute -bottom-3 right-3 h-24 w-24 text-white/10" aria-hidden="true" />
+                      <div className="relative flex h-full flex-col justify-between text-white">
+                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur"><Sparkles className="h-3 w-3" /> Bootcamp</span>
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20 shadow-inner backdrop-blur transition-transform duration-300 group-hover:scale-110"><Icon className="h-5 w-5" /></span>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold backdrop-blur"><Clock className="h-3.5 w-3.5" /> {b.durationWeeks ? `${b.durationWeeks} weeks` : "Flexible duration"}</span>
+                        </div>
                       </div>
                     </div>
                     <div className="flex flex-1 flex-col p-6">

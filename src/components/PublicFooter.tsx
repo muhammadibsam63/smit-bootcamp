@@ -62,7 +62,7 @@ export function PublicFooter() {
 
         {columns.map((col) => (
           <div key={col.title} className="md:col-span-2">
-            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{col.title}</h4>
+            <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary"><span className="h-1 w-4 rounded-full bg-gradient-to-r from-royal to-accent" aria-hidden="true" />{col.title}</h4>
             <ul className="mt-5 space-y-2.5 text-sm text-muted">
               {col.links.map((l) => (
                 <li key={l.href}>
@@ -77,9 +77,12 @@ export function PublicFooter() {
         ))}
 
         <div className="md:col-span-2">
-          <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Install App</h4>
-          <p className="mt-5 text-sm leading-relaxed text-muted">Install the web app from your browser menu. Use the <strong className="font-semibold text-primary">Install App</strong> button in the top bar.</p>
-          <Link href="/apply" className="btn btn-primary btn-sm mt-5 group">Apply Now <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>
+          <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Get the App</h4>
+          <p className="mt-5 text-sm leading-relaxed text-muted">Download the Android app (.apk), or use the <strong className="font-semibold text-primary">Install App</strong> button in the top bar for the web app (PWA).</p>
+          <a href="/downloads/smit-bootcamp-android.apk" download className="btn btn-primary btn-sm mt-5 w-full">
+            Download Android App (.APK)
+          </a>
+          <Link href="/apply" className="btn btn-secondary btn-sm mt-2 w-full group">Apply Now <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>
         </div>
       </div>
 

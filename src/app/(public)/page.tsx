@@ -10,6 +10,8 @@ import {
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
 import { HeroIllustration } from "@/components/home/HeroIllustration";
+import { InstallApp } from "@/components/InstallApp";
+import { LogoMark } from "@/components/Logo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -42,7 +44,20 @@ const faqs = [
   { q: "How does daily attendance work?", a: "Students check in and check out from the portal during the daily shift (Asia/Karachi). Attendance appears on the calendar and history with times and duration." },
   { q: "What if I forget to check in or out?", a: "You can send a correction request from your attendance page. HR reviews the request and updates the record if it is approved." },
   { q: "How do I get a login account?", a: "Accounts are created by HR only. There is no public sign-up. Need access or help with your password? Contact your administrator. Once your account is ready, sign in from the Login page." },
-  { q: "Can I install the portal as an app?", a: "Yes. Use the Install App button in the top bar. On Android use the browser install prompt; on iPhone use Share → Add to Home Screen." },
+  { q: "Can I install the portal as an app?", a: "Yes. Tap Install App in the top bar to download the Android APK or install the web app (PWA). On iPhone, use Share → Add to Home Screen." },
+];
+
+const heroHighlights = [
+  { icon: UserCheck, label: "Role-based portals" },
+  { icon: CalendarCheck, label: "Daily attendance" },
+  { icon: BadgeCheck, label: "Verifiable certificates" },
+  { icon: Smartphone, label: "Android app + PWA" },
+];
+
+const cardGradients = [
+  "from-[#0B1F3A] via-[#1256B8] to-[#1769E0]",
+  "from-[#1256B8] via-[#1769E0] to-[#5aa0dc]",
+  "from-[#123c78] via-[#1256B8] to-[#e3a94f]",
 ];
 
 function bootcampIcon(name: string) {
@@ -96,28 +111,30 @@ export default function Home() {
           <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#1256B8]/15 blur-3xl animate-blob" style={{ animationDelay: "-11s" }} />
         </div>
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true" />
-        <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-[#1769E0]/15 blur-3xl animate-blob" aria-hidden="true" />
-        <div className="pointer-events-none absolute right-0 top-0 h-80 w-80 rounded-full bg-[#e3a94f]/15 blur-3xl animate-blob" style={{ animationDelay: "-7s" }} aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-dots opacity-50" aria-hidden="true" />
 
         <div className="container-page relative grid items-center gap-14 pb-20 pt-14 md:grid-cols-[1.05fr_0.95fr] md:pb-28 md:pt-20 lg:gap-10">
           <div>
             <motion.span
-              className="inline-flex items-center gap-2 rounded-full border border-royal/20 bg-card/80 px-3.5 py-1.5 text-xs font-semibold text-royal-dark shadow-sm backdrop-blur dark:text-royal"
+              className="inline-flex items-center gap-2 rounded-full border border-royal/15 bg-card/85 px-4 py-1.5 text-xs font-semibold text-royal-dark shadow-sm backdrop-blur"
               initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}
             >
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-accent" /></span>
               Admissions open — apply for the next cohort
             </motion.span>
 
-            <h1 className="mt-6 font-display text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-primary sm:text-6xl lg:text-[4.2rem]">
+            <h1 className="mt-6 font-display text-[2.7rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-primary sm:text-6xl lg:text-[4.3rem]">
               {headlineWords.map((w, i) => (
                 <motion.span key={w} className="mr-3 inline-block" initial={reduce ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.08 + i * 0.1, ease: EASE }}>
                   {w}
                 </motion.span>
               ))}
               <br />
-              <motion.span className="gradient-text inline-block pb-1" initial={reduce ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3, ease: EASE }}>
-                Innovate.
+              <motion.span className="relative inline-block pb-2" initial={reduce ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3, ease: EASE }}>
+                <span className="gradient-text-vivid">Innovate.</span>
+                <svg className="absolute -bottom-1 left-0 h-3 w-full text-accent" viewBox="0 0 220 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 9C50 3 150 2 217 7" stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
+                </svg>
               </motion.span>
             </h1>
 
@@ -125,17 +142,19 @@ export default function Home() {
               SMIT BOOTCAMP brings the whole learning journey into one welcoming platform. Discover a program, apply online, attend daily classes, submit assignments, build projects and earn verifiable certificates.
             </motion.p>
 
-            <motion.div className="mt-8 flex flex-wrap gap-3" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5, ease: EASE }}>
+            <motion.div className="mt-8 flex flex-wrap items-center gap-3" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5, ease: EASE }}>
               <Link href="/apply" className="btn btn-primary btn-lg group">Apply Now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
               <Link href="/bootcamps" className="btn btn-secondary btn-lg">Explore Bootcamps</Link>
-              <a href="/downloads/smit-bootcamp-android.apk" download className="btn btn-secondary btn-lg">
-                <Download className="h-4 w-4" /> Download Android App (.APK)
+              <a href="/downloads/smit-bootcamp-android.apk" download className="btn btn-accent btn-lg">
+                <Download className="h-4 w-4" /> Android App (.APK)
               </a>
             </motion.div>
 
-            <motion.ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-muted" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.65 }}>
-              {["Role-based portals for every team", "Daily check-in & check-out", "Verifiable certificates"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-success" /> {t}</li>
+            <motion.ul className="mt-8 flex flex-wrap gap-2.5" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.62, ease: EASE }}>
+              {heroHighlights.map((h) => (
+                <li key={h.label} className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/75 px-3.5 py-2 text-xs font-semibold text-primary shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-royal/35 hover:bg-card">
+                  <h.icon className="h-3.5 w-3.5 text-royal" /> {h.label}
+                </li>
               ))}
             </motion.ul>
           </div>
@@ -149,16 +168,20 @@ export default function Home() {
       {/* ---------- PLATFORM PILLARS ---------- */}
       <section className="container-page py-16 md:py-24">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow justify-center"><Sparkles className="h-3.5 w-3.5" /> The Platform</p>
-          <h2 className="section-title mt-3">Everything a bootcamp needs, in one calm place</h2>
+          <p className="eyebrow-pill justify-center"><Sparkles className="h-3.5 w-3.5" /> The Platform</p>
+          <h2 className="section-title mt-4">Everything a bootcamp needs, in one calm place</h2>
           <p className="mt-3.5 text-[15px] leading-relaxed text-muted">From the first application to the final certificate — each module is connected so students, mentors, staff and management always see the same real data.</p>
         </Reveal>
         <StaggerGroup className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {platformPillars.map((f) => (
-            <StaggerItem key={f.title}>
-              <div className="card card-hover group h-full p-6">
-                <span className="icon-tile transition-colors duration-300 group-hover:bg-royal group-hover:text-white"><f.icon className="h-5 w-5" /></span>
-                <h3 className="mt-4 text-[16.5px] font-bold text-primary">{f.title}</h3>
+          {platformPillars.map((f, i) => (
+            <StaggerItem key={f.title} className="h-full">
+              <div className="card card-hover group relative h-full overflow-hidden p-6">
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-royal via-royal/60 to-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
+                <span className="pointer-events-none absolute right-5 top-4 font-display text-[2.6rem] font-extrabold leading-none text-primary/[0.05] transition-colors duration-300 group-hover:text-royal/10" aria-hidden="true">0{i + 1}</span>
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-light-blue to-white text-royal-dark shadow-sm ring-1 ring-royal/10 transition-all duration-300 group-hover:from-royal group-hover:to-royal-dark group-hover:text-white group-hover:shadow-lg group-hover:shadow-royal/25">
+                  <f.icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-5 font-display text-[17px] font-bold text-primary">{f.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{f.desc}</p>
               </div>
             </StaggerItem>
@@ -167,19 +190,20 @@ export default function Home() {
       </section>
 
       {/* ---------- FEATURED BOOTCAMPS ---------- */}
-      <section className="border-y border-border/70 bg-card/50">
-        <div className="container-page py-16 md:py-24">
+      <section className="relative border-y border-border/70 bg-card/60">
+        <div className="pointer-events-none absolute inset-0 bg-soft-gradient opacity-60" aria-hidden="true" />
+        <div className="container-page relative py-16 md:py-24">
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Programs</p>
-              <h2 className="section-title mt-2">Find your bootcamp</h2>
+              <p className="eyebrow-pill">Programs</p>
+              <h2 className="section-title mt-4">Find your bootcamp</h2>
               <p className="mt-3 max-w-xl text-[15px] text-muted">Choose a program and apply online. Program details are confirmed by the admissions team.</p>
             </div>
             <Link href="/bootcamps" className="btn btn-secondary btn-sm group">View all bootcamps <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></Link>
           </Reveal>
 
           {bootcampsLoading ? (
-            <div className="mt-10 grid gap-5 md:grid-cols-3">{[1, 2, 3].map((i) => <div key={i} className="skeleton h-64" />)}</div>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">{[1, 2, 3].map((i) => <div key={i} className="skeleton h-72" />)}</div>
           ) : bootcamps.length === 0 ? (
             <Reveal className="card mt-10 p-10 text-center">
               <span className="icon-tile mx-auto"><BookOpen className="h-5 w-5" /></span>
@@ -189,21 +213,29 @@ export default function Home() {
             </Reveal>
           ) : (
             <StaggerGroup className="mt-10 grid gap-5 md:grid-cols-3">
-              {bootcamps.slice(0, 3).map((b) => {
+              {bootcamps.slice(0, 3).map((b, i) => {
                 const Icon = bootcampIcon(b.name);
                 return (
                   <StaggerItem key={b._id} className="h-full">
                     <div className="card card-hover group flex h-full flex-col overflow-hidden">
-                      <div className="relative h-32 overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#4a90cf]">
-                        <div className="absolute inset-0 bg-grid opacity-25" />
-                        <div className="absolute -right-6 -top-8 h-32 w-32 rounded-full bg-white/10" />
-                        <div className="absolute bottom-4 left-5 flex items-center gap-3 text-white">
-                          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/18 backdrop-blur"><Icon className="h-5.5 w-5.5" /></span>
-                          <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">{b.durationWeeks ? `${b.durationWeeks} weeks` : "Flexible duration"}</span>
+                      <div className={`relative h-36 overflow-hidden bg-gradient-to-br ${cardGradients[i % cardGradients.length]} p-5 text-white`}>
+                        <div className="absolute inset-0 bg-grid opacity-25" aria-hidden="true" />
+                        <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" aria-hidden="true" />
+                        <div className="absolute -bottom-14 -left-8 h-32 w-32 rounded-full bg-white/10" aria-hidden="true" />
+                        <svg className="absolute right-5 top-4 h-16 w-16 text-white/20" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                          <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="2" strokeDasharray="5 7" />
+                        </svg>
+                        <Icon className="absolute -bottom-3 right-3 h-24 w-24 text-white/10" aria-hidden="true" />
+                        <div className="relative flex h-full flex-col justify-between">
+                          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur"><Sparkles className="h-3 w-3" /> Bootcamp</span>
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20 shadow-inner backdrop-blur transition-transform duration-300 group-hover:scale-110"><Icon className="h-5 w-5" /></span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold backdrop-blur"><Clock className="h-3.5 w-3.5" /> {b.durationWeeks ? `${b.durationWeeks} weeks` : "Flexible duration"}</span>
+                          </div>
                         </div>
                       </div>
                       <div className="flex flex-1 flex-col p-6">
-                        <h3 className="font-display text-lg font-extrabold text-primary transition-colors group-hover:text-royal-dark dark:group-hover:text-royal">{b.name}</h3>
+                        <h3 className="font-display text-lg font-extrabold leading-snug text-primary transition-colors group-hover:text-royal-dark">{b.name}</h3>
                         <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">{b.description || "Program details are shared during admissions."}</p>
                         <div className="mt-5 flex items-center gap-2 border-t border-border pt-4">
                           <Link href={`/apply?bootcamp=${b._id}`} className="btn btn-primary btn-sm flex-1">Apply Now</Link>
@@ -219,21 +251,104 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------- LEARNING JOURNEY ---------- */}
+      {/* ---------- APP (APK + PWA) ---------- */}
       <section className="container-page py-16 md:py-24">
+        <Reveal>
+          <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-10 text-white shadow-[0_40px_90px_-40px_rgba(11,31,58,0.85)] md:px-12 md:py-14">
+            <div className="pointer-events-none absolute inset-0 bg-grid opacity-10" aria-hidden="true" />
+            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/30 blur-3xl animate-blob" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-royal/40 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+
+            <div className="relative grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr]">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur">
+                  <Smartphone className="h-3.5 w-3.5" /> SMIT BOOTCAMP App
+                </span>
+                <h2 className="mt-5 font-display text-3xl font-extrabold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">
+                  Take your bootcamp <span className="text-[#f3c987]">with you.</span>
+                </h2>
+                <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/75">
+                  Use the same portal on your phone in a full-screen app. Download the Android app, or install the web app (PWA) without any download.
+                </p>
+
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <a href="/downloads/smit-bootcamp-android.apk" download className="btn btn-accent btn-lg">
+                    <Download className="h-4 w-4" /> Download Android App (.APK)
+                  </a>
+                  <InstallApp variant="cta" />
+                </div>
+                <p className="mt-3 text-xs text-white/55">APK: Android 7.0+ · 1.1 MB · PWA: works on iPhone and desktop, no download needed.</p>
+
+                <ul className="mt-7 grid gap-2.5 text-sm text-white/80 sm:grid-cols-2">
+                  {[
+                    "Same account and data as the website",
+                    "Full-screen, app-like experience",
+                    "Signed APK, verified app link",
+                    "PWA installs in one tap",
+                  ].map((t) => (
+                    <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#f3c987]" /> {t}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="relative mx-auto w-full max-w-[270px]">
+                <div className="absolute -inset-6 rounded-[3rem] bg-royal/35 blur-3xl" aria-hidden="true" />
+                <motion.div
+                  className="relative rounded-[2.4rem] border border-white/20 bg-white/10 p-2.5 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.7)] backdrop-blur"
+                  {...(reduce ? {} : { animate: { y: [0, -10, 0] }, transition: { duration: 6, repeat: Infinity, ease: "easeInOut" as const } })}
+                >
+                  <div className="rounded-[1.9rem] bg-gradient-to-b from-[#F7FAFF] to-[#EAF2FF] p-4 text-primary">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2"><LogoMark className="h-8 w-8" /><span className="text-[11px] font-extrabold tracking-tight">SMIT BOOTCAMP</span></span>
+                      <span className="h-2 w-2 rounded-full bg-success" />
+                    </div>
+                    <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] p-4 text-white shadow-lg shadow-royal/25">
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/70">Today&apos;s Shift</p>
+                      <p className="mt-1 font-display text-lg font-extrabold">5:00 PM – 11:00 PM</p>
+                      <p className="mt-0.5 text-[10px] text-white/75">Daily check-in &amp; check-out</p>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2.5">
+                      <div className="rounded-xl border border-border bg-white p-3">
+                        <ClipboardList className="h-4 w-4 text-royal" />
+                        <p className="mt-1.5 text-[11px] font-bold">Assignments</p>
+                        <p className="text-[9.5px] text-muted">Submit &amp; track</p>
+                      </div>
+                      <div className="rounded-xl border border-border bg-white p-3">
+                        <Award className="h-4 w-4 text-[#c98f36]" />
+                        <p className="mt-1.5 text-[11px] font-bold">Certificate</p>
+                        <p className="text-[9.5px] text-muted">Verify online</p>
+                      </div>
+                      <div className="col-span-2 rounded-xl border border-border bg-white p-3">
+                        <div className="flex items-center justify-between"><p className="text-[10px] font-bold">Build progress</p><span className="text-[10px] font-bold text-success">72%</span></div>
+                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-light-blue"><div className="h-full w-[72%] rounded-full bg-gradient-to-r from-royal-dark to-royal" /></div>
+                      </div>
+                    </div>
+                    <p className="mt-3 text-center text-[9px] font-semibold uppercase tracking-[0.18em] text-muted">Learn · Build · Innovate</p>
+                  </div>
+                </motion.div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ---------- LEARNING JOURNEY ---------- */}
+      <section className="container-page pb-16 pt-2 md:pb-24">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow justify-center">Learning Journey</p>
-          <h2 className="section-title mt-3">From application to graduation</h2>
+          <p className="eyebrow-pill justify-center">Learning Journey</p>
+          <h2 className="section-title mt-4">From application to graduation</h2>
           <p className="mt-3.5 text-[15px] text-muted">Four clear steps. No confusion about what comes next.</p>
         </Reveal>
-        <div className="relative mt-12">
-          <div className="pointer-events-none absolute left-0 right-0 top-[3.2rem] hidden h-px bg-gradient-to-r from-transparent via-royal/30 to-transparent lg:block" aria-hidden="true" />
+        <div className="relative mt-14">
+          <div className="pointer-events-none absolute left-0 right-0 top-[4.4rem] hidden h-px bg-gradient-to-r from-transparent via-royal/30 to-transparent lg:block" aria-hidden="true" />
           <StaggerGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" stagger={0.12}>
             {journey.map((s) => (
-              <StaggerItem key={s.step}>
-                <div className="card card-hover relative h-full p-6 pt-8 text-center">
-                  <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-royal/20 bg-card px-3.5 py-1 text-[11px] font-extrabold tracking-widest text-royal-dark shadow-sm dark:text-royal">{s.step}</span>
-                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg shadow-[#1256B8]/25"><s.icon className="h-5.5 w-5.5" /></span>
+              <StaggerItem key={s.step} className="h-full">
+                <div className="card card-hover group relative h-full p-6 pt-8 text-center">
+                  <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-royal/15 bg-card px-3.5 py-1 text-[10.5px] font-extrabold tracking-[0.18em] text-royal-dark shadow-sm">STEP {s.step}</span>
+                  <span className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg shadow-[#1256B8]/25 ring-4 ring-white transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
+                    <s.icon className="h-6 w-6" />
+                  </span>
                   <h3 className="mt-4 font-display text-[16.5px] font-bold text-primary">{s.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{s.desc}</p>
                 </div>
@@ -246,10 +361,11 @@ export default function Home() {
       {/* ---------- TEACHING METHODOLOGY ---------- */}
       <section className="relative overflow-hidden border-y border-border/70 bg-light-blue/50">
         <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#e3a94f]/15 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-royal/10 blur-3xl" aria-hidden="true" />
         <div className="container-page relative grid gap-12 py-16 md:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <Reveal>
-            <p className="eyebrow">Teaching Methodology</p>
-            <h2 className="section-title mt-3">Structured learning that feels human</h2>
+            <p className="eyebrow-pill">Teaching Methodology</p>
+            <h2 className="section-title mt-4">Structured learning that feels human</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted">Good teaching is more than content. We combine a steady rhythm, practical work and feedback from mentors so every learner moves forward with confidence.</p>
             <div className="mt-7 rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center gap-3">
@@ -267,9 +383,9 @@ export default function Home() {
           </Reveal>
           <StaggerGroup className="grid gap-4 sm:grid-cols-2">
             {methods.map((m) => (
-              <StaggerItem key={m.title}>
+              <StaggerItem key={m.title} className="h-full">
                 <div className="card card-hover h-full p-6">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-royal-dark shadow-sm ring-1 ring-royal/10 dark:bg-[#1f2e3f] dark:text-royal"><m.icon className="h-5 w-5" /></span>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-light-blue to-white text-royal-dark shadow-sm ring-1 ring-royal/10"><m.icon className="h-5 w-5" /></span>
                   <h3 className="mt-4 font-display text-[15.5px] font-bold text-primary">{m.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">{m.desc}</p>
                 </div>
@@ -284,8 +400,8 @@ export default function Home() {
         <section className="container-page py-16 md:py-24">
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Mentors</p>
-              <h2 className="section-title mt-2">Learn from people who build</h2>
+              <p className="eyebrow-pill">Mentors</p>
+              <h2 className="section-title mt-4">Learn from people who build</h2>
               <p className="mt-3 max-w-xl text-[15px] text-muted">Mentors guide batches, review work and share practical experience.</p>
             </div>
             <Link href="/mentors" className="btn btn-secondary btn-sm group">All mentors <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></Link>
@@ -302,7 +418,7 @@ export default function Home() {
                       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] font-display text-lg font-extrabold text-white shadow-lg shadow-[#1256B8]/25">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
                     )}
                     <div className="min-w-0">
-                      <h3 className="truncate font-display text-[16px] font-bold text-primary transition-colors group-hover:text-royal-dark dark:group-hover:text-royal">{m.name}</h3>
+                      <h3 className="truncate font-display text-[16px] font-bold text-primary transition-colors group-hover:text-royal-dark">{m.name}</h3>
                       <p className="truncate text-sm text-muted">{m.profile?.designation || "Mentor"}</p>
                     </div>
                   </div>
@@ -321,12 +437,12 @@ export default function Home() {
 
       {/* ---------- STUDENT PROJECTS ---------- */}
       {projects.length > 0 && (
-        <section className="border-y border-border/70 bg-card/50">
+        <section className="border-y border-border/70 bg-card/60">
           <div className="container-page py-16 md:py-24">
             <Reveal className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="eyebrow">Student Work</p>
-                <h2 className="section-title mt-2">Projects built by learners</h2>
+                <p className="eyebrow-pill">Student Work</p>
+                <h2 className="section-title mt-4">Projects built by learners</h2>
                 <p className="mt-3 max-w-xl text-[15px] text-muted">Completed projects from the platform. Real work, real feedback.</p>
               </div>
               <Link href="/projects" className="btn btn-secondary btn-sm group">All projects <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></Link>
@@ -334,12 +450,12 @@ export default function Home() {
             <StaggerGroup className="mt-10 grid gap-5 md:grid-cols-3">
               {projects.slice(0, 3).map((p) => (
                 <StaggerItem key={p._id} className="h-full">
-                  <div className="card card-hover flex h-full flex-col p-6">
+                  <div className="card card-hover group flex h-full flex-col p-6">
                     <div className="flex items-start justify-between gap-3">
                       <span className="icon-tile"><Rocket className="h-5 w-5" /></span>
                       {typeof p.score === "number" && <span className="rounded-full bg-[#16A36A]/12 px-3 py-1 text-xs font-bold text-success">Score {p.score}</span>}
                     </div>
-                    <h3 className="mt-4 font-display text-[16px] font-bold text-primary">{p.title}</h3>
+                    <h3 className="mt-4 font-display text-[16px] font-bold text-primary transition-colors group-hover:text-royal-dark">{p.title}</h3>
                     <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">{p.description || "Project details are shared by the student."}</p>
                     <p className="mt-4 border-t border-border pt-4 text-xs font-semibold text-muted">Built by <span className="text-primary">{p.studentId?.name || "SMIT BOOTCAMP student"}</span></p>
                   </div>
@@ -354,13 +470,13 @@ export default function Home() {
       {statItems.some((s) => s.value > 0) && (
         <section className="container-page py-16 md:py-24">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow justify-center"><BadgeCheck className="h-3.5 w-3.5" /> Verified Achievements</p>
-            <h2 className="section-title mt-3">Real numbers from the platform</h2>
+            <p className="eyebrow-pill justify-center"><BadgeCheck className="h-3.5 w-3.5" /> Verified Achievements</p>
+            <h2 className="section-title mt-4">Real numbers from the platform</h2>
             <p className="mt-3.5 text-[15px] text-muted">These counts come directly from the live database. Nothing is inflated.</p>
           </Reveal>
           <StaggerGroup className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
             {statItems.map((s) => (
-              <StaggerItem key={s.label}>
+              <StaggerItem key={s.label} className="h-full">
                 <div className="card card-hover flex h-full flex-col items-center p-6 text-center">
                   <span className="icon-tile"><s.icon className="h-5 w-5" /></span>
                   <p className="mt-4 font-display text-3xl font-extrabold tracking-tight text-primary"><CountUp value={s.value} /></p>
@@ -380,12 +496,12 @@ export default function Home() {
         <section className="border-y border-border/70 bg-light-blue/40">
           <div className="container-page py-14 md:py-20">
             <Reveal className="text-center">
-              <p className="eyebrow justify-center">Partners</p>
-              <h2 className="section-title mt-3">Sponsors &amp; supporters</h2>
+              <p className="eyebrow-pill justify-center">Partners</p>
+              <h2 className="section-title mt-4">Sponsors &amp; supporters</h2>
             </Reveal>
             <StaggerGroup className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {sponsors.slice(0, 6).map((sp) => (
-                <StaggerItem key={sp._id}>
+                <StaggerItem key={sp._id} className="h-full">
                   <div className="card card-hover flex h-full items-center gap-4 p-5">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] font-display text-base font-extrabold text-white">{sp.name?.slice(0, 2).toUpperCase()}</span>
                     <div className="min-w-0">
@@ -397,7 +513,7 @@ export default function Home() {
                 </StaggerItem>
               ))}
             </StaggerGroup>
-            <Reveal className="mt-7 text-center"><Link href="/sponsors" className="text-sm font-semibold text-royal-dark hover:underline dark:text-royal">See all sponsors</Link></Reveal>
+            <Reveal className="mt-7 text-center"><Link href="/sponsors" className="text-sm font-semibold text-royal-dark hover:underline">See all sponsors</Link></Reveal>
           </div>
         </section>
       )}
@@ -407,8 +523,8 @@ export default function Home() {
         <section className="container-page py-16 md:py-24">
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Events</p>
-              <h2 className="section-title mt-2">Upcoming on campus</h2>
+              <p className="eyebrow-pill">Events</p>
+              <h2 className="section-title mt-4">Upcoming on campus</h2>
             </div>
             <Link href="/events" className="btn btn-secondary btn-sm group">All events <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></Link>
           </Reveal>
@@ -416,7 +532,7 @@ export default function Home() {
             {events.slice(0, 2).map((ev) => {
               const date = new Date(ev.startsAt);
               return (
-                <StaggerItem key={ev._id}>
+                <StaggerItem key={ev._id} className="h-full">
                   <div className="card card-hover flex h-full items-start gap-5 p-6">
                     <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg shadow-[#1256B8]/20">
                       <span className="font-display text-xl font-extrabold leading-none">{date.getDate()}</span>
@@ -439,11 +555,11 @@ export default function Home() {
       )}
 
       {/* ---------- FAQ ---------- */}
-      <section className="border-t border-border/70 bg-card/50">
+      <section className="border-t border-border/70 bg-card/60">
         <div className="container-page grid gap-10 py-16 md:py-24 lg:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
-            <p className="eyebrow">FAQ</p>
-            <h2 className="section-title mt-3">Questions? Start here.</h2>
+            <p className="eyebrow-pill">FAQ</p>
+            <h2 className="section-title mt-4">Questions? Start here.</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted">Short answers to the things people ask most. Need something else? We are one message away.</p>
             <Link href="/contact" className="btn btn-secondary mt-6"><MessageSquareText className="h-4 w-4" /> Contact us</Link>
           </Reveal>
@@ -452,10 +568,10 @@ export default function Home() {
               {faqs.map((f, i) => {
                 const isOpen = openFaq === i;
                 return (
-                  <div key={f.q} className={`overflow-hidden rounded-2xl border bg-card transition-colors ${isOpen ? "border-royal/35 shadow-[0_14px_36px_-24px_rgba(40,104,168,0.5)]" : "border-border"}`}>
+                  <div key={f.q} className={`overflow-hidden rounded-2xl border bg-card transition-all ${isOpen ? "border-royal/35 shadow-[0_16px_40px_-26px_rgba(40,104,168,0.55)]" : "border-border hover:border-royal/25"}`}>
                     <button className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left" onClick={() => setOpenFaq(isOpen ? null : i)} aria-expanded={isOpen} aria-controls={`faq-panel-${i}`}>
                       <span className="text-[15px] font-semibold text-primary">{f.q}</span>
-                      <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.22 }} className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${isOpen ? "bg-royal text-white" : "bg-light-blue text-royal-dark dark:text-royal"}`}>
+                      <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.22 }} className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen ? "bg-royal text-white" : "bg-light-blue text-royal-dark"}`}>
                         <ChevronDown className="h-4 w-4" />
                       </motion.span>
                     </button>
@@ -477,10 +593,13 @@ export default function Home() {
       {/* ---------- CONTACT CTA ---------- */}
       <section className="container-page pb-4 pt-16 md:pt-20">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] px-6 py-14 text-center text-white shadow-[0_36px_80px_-36px_rgba(40,104,168,0.8)] md:px-14 md:py-16">
+          <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-14 text-center text-white shadow-[0_36px_80px_-36px_rgba(11,31,58,0.9)] md:px-14 md:py-16">
             <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
+            <svg className="pointer-events-none absolute -right-10 top-8 h-44 w-44 text-white/10 animate-spin-slow" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7" />
+            </svg>
             <span className="relative inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur"><Sparkles className="h-3.5 w-3.5" /> Your next chapter starts here</span>
             <h2 className="relative mx-auto mt-5 max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight md:text-[2.75rem]">Ready to learn, build and innovate?</h2>
             <p className="relative mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/80">Apply today and our admissions team will guide you through the next steps for the coming cohort.</p>

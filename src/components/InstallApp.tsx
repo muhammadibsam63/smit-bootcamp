@@ -25,7 +25,7 @@ function isAndroid() {
  * 1. Download the real Android APK.
  * 2. Install as a PWA (browser prompt on Android/desktop, manual steps on iOS and unsupported browsers).
  */
-export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" }) {
+export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" | "cta" }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -74,6 +74,10 @@ export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" }) {
       {variant === "nav" ? (
         <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-light-blue hover:text-primary" title="Install or download the SMIT BOOTCAMP app">
           <Download className="h-4 w-4" /> <span className="hidden xl:inline">Install App</span>
+        </button>
+      ) : variant === "cta" ? (
+        <button type="button" onClick={() => setOpen(true)} className="btn btn-outline-light btn-lg">
+          <Smartphone className="h-4 w-4" /> Install Web App (PWA)
         </button>
       ) : (
         <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-light-blue hover:text-primary">

@@ -89,14 +89,14 @@ h1, h2, h3, h4, h5, .font-display {
   @media (min-width: 768px) { .container-page { padding: 0 2rem; } }
 
   .card {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: 1.4rem;
-    box-shadow: var(--shadow-card);
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    border: 1px solid color-mix(in srgb, var(--color-border) 88%, #ffffff);
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
-  .card-hover { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease; }
-  .card-hover:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: color-mix(in srgb, var(--color-royal) 40%, var(--color-border)); }
+  .card-hover { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease; }
+  .card-hover:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.9); border-color: color-mix(in srgb, var(--color-royal) 38%, var(--color-border)); }
 
   .glass {
     background: color-mix(in srgb, var(--color-card) 78%, transparent);
@@ -114,18 +114,26 @@ h1, h2, h3, h4, h5, .font-display {
   .btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-primary {
-    background: var(--gradient-brand);
-    color: #fff; box-shadow: 0 10px 22px -10px rgba(40, 104, 168, 0.75);
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #0B1F3A 0%, #1256B8 48%, #1769E0 100%);
+    background-size: 160% 160%; background-position: 0% 50%;
+    color: #fff; box-shadow: 0 12px 26px -12px rgba(23, 105, 224, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
-  .btn-primary:hover:not(:disabled) { box-shadow: 0 14px 28px -10px rgba(40, 104, 168, 0.85); transform: translateY(-1px); filter: brightness(1.04); }
-  .btn-secondary { background: var(--color-card); color: var(--color-royal-dark); border-color: color-mix(in srgb, var(--color-royal) 28%, var(--color-border)); }
-  .btn-secondary:hover:not(:disabled) { background: var(--color-light-blue); border-color: color-mix(in srgb, var(--color-royal) 50%, var(--color-border)); transform: translateY(-1px); }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+    transform: translateX(-120%); transition: transform 0.6s ease;
+  }
+  .btn-primary:hover:not(:disabled) { background-position: 100% 50%; box-shadow: 0 16px 32px -12px rgba(23, 105, 224, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+  .btn-primary:hover:not(:disabled)::after { transform: translateX(120%); }
+  .btn-secondary { background: var(--color-card); color: var(--color-royal-dark); border-color: color-mix(in srgb, var(--color-royal) 26%, var(--color-border)); box-shadow: 0 6px 16px -12px rgba(11, 31, 58, 0.35); }
+  .btn-secondary:hover:not(:disabled) { background: var(--color-light-blue); border-color: color-mix(in srgb, var(--color-royal) 48%, var(--color-border)); transform: translateY(-1px); box-shadow: 0 10px 22px -14px rgba(23, 105, 224, 0.6); }
   .btn-danger { background: var(--color-danger); color: #fff; }
   .btn-danger:hover:not(:disabled) { filter: brightness(1.05); }
   .btn-ghost { background: transparent; color: var(--color-primary); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-light-blue); }
-  .btn-accent { background: linear-gradient(135deg, var(--color-accent), #edbd6c); color: #0B1F3A; box-shadow: 0 10px 22px -12px rgba(227, 169, 79, 0.8); }
-  .btn-accent:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); }
+  .btn-accent { background: linear-gradient(135deg, #e3a94f, #f2c97d); color: #0B1F3A; box-shadow: 0 12px 24px -12px rgba(201, 143, 54, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .btn-accent:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); box-shadow: 0 16px 30px -12px rgba(201, 143, 54, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
   .btn-white { background: #fff; color: #1256B8; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35); }
   .btn-white:hover:not(:disabled) { background: #f2f7fd; transform: translateY(-1px); }
   .btn-outline-light { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.32); }
@@ -173,17 +181,47 @@ h1, h2, h3, h4, h5, .font-display {
 
   .eyebrow { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-royal-dark); }
 
+  .eyebrow-pill {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.4rem 0.85rem; border-radius: 9999px;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--color-royal-dark);
+    background: color-mix(in srgb, var(--color-light-blue) 70%, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--color-royal) 14%, transparent);
+    box-shadow: 0 6px 16px -12px rgba(23, 105, 224, 0.5);
+  }
+
   .gradient-text {
     background: linear-gradient(115deg, #0B1F3A 0%, #1256B8 40%, #1769E0 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
+  .gradient-text-vivid {
+    background: linear-gradient(100deg, #1256B8 0%, #1769E0 38%, #3b8bf0 62%, #1256B8 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: gradient-pan 8s ease-in-out infinite;
+  }
+
   .hero-glow {
     background:
-      radial-gradient(55% 60% at 12% 8%, rgba(57, 127, 193, 0.16), transparent 70%),
-      radial-gradient(45% 50% at 92% 12%, rgba(227, 169, 79, 0.16), transparent 70%),
-      radial-gradient(50% 55% at 70% 95%, rgba(40, 104, 168, 0.09), transparent 72%),
-      var(--color-bg);
+      radial-gradient(55% 60% at 12% 8%, rgba(57, 127, 193, 0.18), transparent 70%),
+      radial-gradient(45% 50% at 92% 12%, rgba(227, 169, 79, 0.17), transparent 70%),
+      radial-gradient(50% 55% at 70% 95%, rgba(40, 104, 168, 0.10), transparent 72%),
+      linear-gradient(180deg, #F7FAFF 0%, var(--color-bg) 100%);
+  }
+
+  .bg-dots {
+    background-image: radial-gradient(color-mix(in srgb, var(--color-royal) 22%, transparent) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 65% 65% at 50% 40%, #000 30%, transparent 100%);
+  }
+
+  .panel-brand {
+    background:
+      radial-gradient(60% 80% at 88% 8%, rgba(227, 169, 79, 0.28), transparent 60%),
+      radial-gradient(55% 70% at 8% 92%, rgba(23, 105, 224, 0.35), transparent 62%),
+      linear-gradient(135deg, #0B1F3A 0%, #10396f 48%, #1256B8 100%);
   }
 
   .bg-brand { background: var(--gradient-brand); }
@@ -202,8 +240,10 @@ h1, h2, h3, h4, h5, .font-display {
 
   .icon-tile {
     display: inline-flex; align-items: center; justify-content: center;
-    height: 2.75rem; width: 2.75rem; border-radius: 0.9rem; flex-shrink: 0;
-    background: var(--color-light-blue); color: var(--color-royal-dark);
+    height: 2.85rem; width: 2.85rem; border-radius: 0.95rem; flex-shrink: 0;
+    background: linear-gradient(140deg, #ffffff 0%, var(--color-light-blue) 100%);
+    color: var(--color-royal-dark);
+    box-shadow: 0 8px 18px -12px rgba(23, 105, 224, 0.55), inset 0 0 0 1px color-mix(in srgb, var(--color-royal) 10%, transparent);
   }
 
   .chip {
@@ -224,6 +264,7 @@ h1, h2, h3, h4, h5, .font-display {
   .link-underline:hover::after { transform: scaleX(1); }
 }
 
+@keyframes gradient-pan { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes float-soft { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(1.5deg); } }

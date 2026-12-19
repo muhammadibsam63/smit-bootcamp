@@ -18,7 +18,7 @@ export default function Mentors() {
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true" />
         <div className="container-page relative py-14 text-center md:py-20">
           <Reveal>
-            <p className="eyebrow justify-center"><Sparkles className="h-3.5 w-3.5" /> Our Team</p>
+            <p className="eyebrow-pill justify-center"><Sparkles className="h-3.5 w-3.5" /> Our Team</p>
             <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-[-0.03em] text-primary sm:text-5xl">Mentors who guide the journey</h1>
             <p className="mx-auto mt-4 max-w-2xl text-[15.5px] leading-relaxed text-muted">Meet the mentors who teach, review and support learners through each bootcamp. Profiles are managed by the HR team.</p>
           </Reveal>
