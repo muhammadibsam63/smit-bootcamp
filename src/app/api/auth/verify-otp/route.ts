@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     const consumed = await EmailVerification.findOneAndUpdate(
       { _id: verification._id, consumedAt: { $exists: false } },
       { $set: { consumedAt: new Date() } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!consumed) return fail("This code has already been used.", 409);
 

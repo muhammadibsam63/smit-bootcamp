@@ -66,7 +66,7 @@ const QRChallengeSchema = new Schema<IQRChallenge>(
   {
     challenge: { type: String, required: true, unique: true, index: true },
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    expiresAt: { type: Date, required: true, index: true },
+    expiresAt: { type: Date, required: true },
     consumedAt: Date,
     consumedBy: { type: Schema.Types.ObjectId, ref: "User" },
     revokedAt: Date,

@@ -28,7 +28,7 @@ const EmailVerificationSchema = new Schema<IEmailVerification>(
     otpHash: { type: String, required: true },
     attempts: { type: Number, default: 0 },
     maxAttempts: { type: Number, default: 5 },
-    expiresAt: { type: Date, required: true, index: true },
+    expiresAt: { type: Date, required: true },
     consumedAt: Date,
     lastSentAt: { type: Date, default: Date.now },
     deliveryStatus: { type: String, enum: ["pending", "sent", "failed"], default: "pending" },

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Users, GraduationCap, BookOpen, ClipboardList, CalendarCheck, Award, ArrowRight, UserPlus, Layers, FileText, ShieldCheck, Sparkles, QrCode, UserCheck, UserX, Clock3 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
 import { Badge } from "@/components/ui/Badge";
+import { ResourceError } from "@/components/ui/ResourceError";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
 
@@ -14,14 +15,16 @@ export default function HrOverview() {
   const [apps, setApps] = useState<any[]>([]);
   const [roster, setRoster] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     Promise.all([
       fetch("/api/stats", { credentials: "include" }).then((r) => r.json()),
       fetch("/api/applications", { credentials: "include" }).then((r) => r.json()),
       fetch("/api/attendance/roster", { credentials: "include" }).then((r) => r.json()),
-    ]).then(([s, a, r]) => { setStats(s.data); setApps((a.data?.items || []).slice(0, 6)); setRoster(r.data); }).catch(() => {}).finally(() => setLoading(false));
-  }, []);
+    ]).then(([s, a, r]) => { if (!s.success) throw new Error(s.error || "Could not load overview stats"); setStats(s.data); setApps((a.data?.items || []).slice(0, 6)); setRoster(r.data); }).catch((e) => setError(e.message || "Could not load overview")).finally(() => setLoading(false));
+  }, [reloadKey]);
 
   if (loading) return <div className="space-y-6"><div className="skeleton h-20 w-72" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <div key={i} className="skeleton h-32" />)}</div><div className="skeleton h-72" /></div>;
   const t = stats?.totals || {};
@@ -51,6 +54,7 @@ export default function HrOverview() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
+      <ResourceError error={error} onRetry={() => { setLoading(true); setError(""); setReloadKey((k) => k + 1); }} />
       <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(40,104,168,0.7)] sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />

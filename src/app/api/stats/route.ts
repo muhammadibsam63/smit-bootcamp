@@ -13,7 +13,7 @@ export async function GET() {
     if (!s) return fail("Unauthenticated", 401);
     await connectDB();
     const [students, mentors, staff, bootcamps, batches, applications, enrollments, assignments, certificates, stipends] = await Promise.all([
-      User.countDocuments({ role: "student" }), User.countDocuments({ role: "mentor" }), User.countDocuments({ role: "staff" }),
+      User.countDocuments({ role: "student", status: { $ne: "deactivated" }, deletedAt: { $eq: null } }), User.countDocuments({ role: "mentor", status: { $ne: "deactivated" }, deletedAt: { $eq: null } }), User.countDocuments({ role: "staff", status: { $ne: "deactivated" }, deletedAt: { $eq: null } }),
       Bootcamp.countDocuments(), Batch.countDocuments(), Application.countDocuments(), Enrollment.countDocuments(), Assignment.countDocuments(), Certificate.countDocuments(), Stipend.countDocuments(),
     ]);
     // Today's attendance counts (Asia/Karachi day)

@@ -34,7 +34,7 @@ export async function ensureCanonicalBootcamp() {
   const doc = await Bootcamp.findOneAndUpdate(
     { slug: BOOTCAMP_SLUG },
     { $setOnInsert: BOOTCAMP_DEFAULTS },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
+    { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
   );
   return doc;
 }

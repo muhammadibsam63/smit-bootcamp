@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     const consumed = await PasswordReset.findOneAndUpdate(
       { _id: record._id, used: false, expiresAt: { $gt: new Date() } },
       { $set: { used: true } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!consumed) return fail("This reset link has already been used.", 409);
 

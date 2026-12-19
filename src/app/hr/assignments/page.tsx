@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ClipboardList, Plus, Pencil, Trash2, Search, CalendarDays, Users, BookOpen, Loader2, X, CheckCircle2, AlertCircle } from "lucide-react";
 import { useResource } from "@/lib/useResource";
+import { ResourceError } from "@/components/ui/ResourceError";
 import { useToast } from "@/components/ui/Toast";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -35,7 +36,7 @@ const STATUS_OPTIONS: { value: Status; label: string }[] = [
 const emptyForm = { batchId: "", title: "", description: "", dueDate: "", maxScore: 100, status: "published" as Status };
 
 export default function AssignmentsPage() {
-  const { items, loading, create, update, remove } = useResource<Assignment>("/api/assignments");
+  const { items, loading, error, reload, create, update, remove } = useResource<Assignment>("/api/assignments");
   const toast = useToast();
   const [batches, setBatches] = useState<Batch[]>([]);
   const [batchesLoading, setBatchesLoading] = useState(true);
@@ -156,6 +157,7 @@ export default function AssignmentsPage() {
 
   return (
     <div className="space-y-6">
+      <ResourceError error={error} onRetry={reload} />
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>

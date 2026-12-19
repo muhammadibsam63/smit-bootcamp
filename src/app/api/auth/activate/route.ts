@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     const consumed = await Invitation.findOneAndUpdate(
       { _id: invitation._id, status: "pending", expiresAt: { $gt: new Date() } },
       { $set: { status: "accepted", usedAt: new Date(), acceptedAt: new Date() } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!consumed) return fail("This activation link is invalid or has already been used.", 409);
 

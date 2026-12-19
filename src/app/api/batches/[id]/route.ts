@@ -91,7 +91,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (data.archive) set.status = "archived";
     else if (data.status !== undefined) set.status = data.status;
 
-    const updated = await Batch.findByIdAndUpdate(item._id, { $set: set }, { new: true }).populate("mentorIds", "name email profile");
+    const updated = await Batch.findByIdAndUpdate(item._id, { $set: set }, { returnDocument: "after" }).populate("mentorIds", "name email profile");
     await audit(s, data.archive ? "batch.archived" : "batch.updated", "Batch", item._id.toString(), { fields: Object.keys(set) });
     return ok({ item: updated });
   } catch (e) {
@@ -108,7 +108,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     const { id } = await params;
     if (!isValidObjectId(id)) return fail("Not found", 404);
     await connectDB();
-    const item = await Batch.findByIdAndUpdate(id, { $set: { status: "archived" } }, { new: true });
+    const item = await Batch.findByIdAndUpdate(id, { $set: { status: "archived" } }, { returnDocument: "after" });
     if (!item) return fail("Not found", 404);
     await audit(s, "batch.archived", "Batch", id, { reason: "Archive requested from list" });
     return ok({ archived: true, item });

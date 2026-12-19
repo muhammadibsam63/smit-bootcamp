@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
         item = await Attendance.findOneAndUpdate(
           { _id: existing._id, $or: [{ checkInAt: { $exists: false } }, { checkInAt: null }] },
           { $set: fields },
-          { new: true }
+          { returnDocument: "after" }
         );
       } else {
         item = await Attendance.create({ studentId: s.id, date, ...fields });

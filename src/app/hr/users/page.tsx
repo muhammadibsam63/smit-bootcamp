@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   UserPlus, Search, ShieldCheck, Trash2, Ban, CheckCircle2, ChevronLeft, ChevronRight, ArrowUpDown, Eye,
-  Mail, KeyRound, LogOut, UserCheck, Loader2, AlertCircle, Send, Phone, MapPin,
+  Mail, KeyRound, LogOut, UserCheck, Loader2, AlertCircle, Send, Phone, MapPin, RotateCcw, UserX, ArchiveRestore,
   BookOpen, Layers, Clock, History, Save, X,
 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
@@ -23,7 +23,7 @@ const ROLE_TABS = [
   { key: "student", label: "Student" },
 ];
 const STATUS_TABS = [
-  { key: "", label: "Any status" },
+  { key: "", label: "All users" },
   { key: "pending", label: "Pending verification" },
   { key: "active", label: "Active" },
   { key: "suspended", label: "Suspended" },
@@ -67,7 +67,7 @@ export default function UsersCommandCenter() {
   const [refreshKey, setRefreshKey] = useState(0);
   const reload = useCallback(() => setRefreshKey((k) => k + 1), []);
 
-  const [confirm, setConfirm] = useState<null | { kind: "suspend" | "reactivate" | "deactivate" | "delete" | "revoke_sessions" | "resend_verification" | "resend_invitation" | "send_password_reset"; user: Row }>(null);
+  const [confirm, setConfirm] = useState<null | { kind: "suspend" | "reactivate" | "restore" | "deactivate" | "delete" | "permanent_delete" | "revoke_sessions" | "resend_verification" | "resend_invitation" | "send_password_reset"; user: Row }>(null);
 
   useEffect(() => {
     const t = setTimeout(() => { setDebouncedQ(q); setPage(1); }, 350);
@@ -107,13 +107,18 @@ export default function UsersCommandCenter() {
   const roleCounts = counts.roles || {};
   const statusCounts = counts.statuses || {};
 
-  const runAction = async (userId: string, action: string) => {
+  const runAction = async (userId: string, action: string, extra: Record<string, unknown> = {}) => {
     const res = await fetch(`/api/users/${userId}/actions`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action }),
+      method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action, ...extra }),
     });
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || "Action failed");
     return json.data;
+  };
+
+  const removeRowLocally = (userId: string) => {
+    setData((d) => ({ ...d, items: d.items.filter((x) => x._id !== userId), total: Math.max(0, d.total - 1) }));
+    if (detailId === userId) setDetailId(null);
   };
 
   const onConfirm = async () => {
@@ -123,14 +128,20 @@ export default function UsersCommandCenter() {
       const res = await fetch(`/api/users/${user._id}`, { method: "DELETE", credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not remove user");
-      toast.success(`${user.name} was deactivated and removed from active lists. History is kept.`);
+      removeRowLocally(user._id);
+      toast.success(`${user.name} removed from the users list. Find them in the Deactivated tab to restore or permanently delete.`);
+    } else if (kind === "permanent_delete") {
+      await runAction(user._id, "permanent_delete", { confirmEmail: user.email });
+      removeRowLocally(user._id);
+      toast.success(`${user.name} permanently deleted.`);
     } else {
       const result = await runAction(user._id, kind);
       if (kind === "resend_verification" || kind === "resend_invitation" || kind === "send_password_reset") {
         if (result?.sent) toast.success(kind === "resend_verification" ? `New verification code sent to ${user.email}.` : kind === "resend_invitation" ? `New activation link sent to ${user.email}.` : `Password reset link sent to ${user.email}.`);
         else throw new Error(result?.error || "The email provider could not deliver the message.");
-      } else if (kind === "reactivate") {
-        toast.success(`${user.name} was reactivated.`);
+      } else if (kind === "reactivate" || kind === "restore") {
+        if (status === "deactivated") removeRowLocally(user._id);
+        toast.success(`${user.name} restored and is back in the users list.`);
       } else if (kind === "revoke_sessions") {
         toast.success(`${result?.revoked ?? 0} active session(s) revoked.`);
       } else if (kind === "suspend") {
@@ -181,8 +192,10 @@ export default function UsersCommandCenter() {
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex flex-wrap gap-1.5">
               {STATUS_TABS.map((t) => (
-                <button key={t.key} onClick={() => { setStatus(t.key); setPage(1); }} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${status === t.key ? "bg-light-blue text-royal-dark ring-1 ring-royal/30" : "text-muted hover:bg-light-blue/60"}`}>
+                <button key={t.key} onClick={() => { setStatus(t.key); setPage(1); }} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${status === t.key ? (t.key === "deactivated" ? "bg-[#c94747]/10 text-[#a83a3a] ring-1 ring-[#c94747]/35" : "bg-light-blue text-royal-dark ring-1 ring-royal/30") : "text-muted hover:bg-light-blue/60"}`}>
+                  {t.key === "deactivated" && <UserX className="h-3.5 w-3.5" />}
                   {t.label}
+                  {t.key === "deactivated" && <span className="rounded-full bg-[#c94747]/15 px-1.5 py-0.5 text-[10px] font-bold">{statusCounts.deactivated || 0}</span>}
                 </button>
               ))}
             </div>
@@ -194,11 +207,17 @@ export default function UsersCommandCenter() {
         </div>
 
         <div className="p-4 sm:p-5">
+          {status === "deactivated" && (
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#c94747]/25 bg-[#c94747]/6 px-3.5 py-3 text-sm text-[#8c3434] dark:text-[#e8a3a3]">
+              <ArchiveRestore className="mt-0.5 h-4 w-4 shrink-0" />
+              <p><strong>Removed accounts.</strong> These users cannot sign in and do not appear in the main list or counts. Restore them back, or permanently delete them (this cannot be undone).</p>
+            </div>
+          )}
           {error && <div role="alert" className="mb-4 flex items-center gap-2 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]"><AlertCircle className="h-4 w-4 shrink-0" />{error}</div>}
           {loading ? (
             <div className="space-y-2">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton h-16" />)}</div>
           ) : data.items.length === 0 ? (
-            <EmptyState title="No users found" description="Try a different filter, clear the search, or create a new user." />
+            <EmptyState title={status === "deactivated" ? "No removed accounts" : "No users found"} description={status === "deactivated" ? "Accounts you remove will appear here, where you can restore or permanently delete them." : "Try a different filter, clear the search, or create a new user."} />
           ) : (
             <>
               <div className="table-wrap">
@@ -216,7 +235,7 @@ export default function UsersCommandCenter() {
                   </thead>
                   <tbody>
                     {data.items.map((u) => (
-                      <tr key={u._id} className="cursor-pointer" onClick={() => setDetailId(u._id)}>
+                      <tr key={u._id} className={`cursor-pointer ${u.status === "deactivated" ? "bg-[#c94747]/[0.035] opacity-75 saturate-50" : ""}`} onClick={() => setDetailId(u._id)}>
                         <td>
                           <div className="flex items-center gap-3">
                             {u.profile?.avatarUrl ? (
@@ -242,14 +261,21 @@ export default function UsersCommandCenter() {
                         <td onClick={(e) => e.stopPropagation()}>
                           <div className="flex justify-end gap-1">
                             <button title="View profile" aria-label={`View ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-light-blue hover:text-royal" onClick={() => setDetailId(u._id)}><Eye className="h-4 w-4" /></button>
-                            {u.status === "active" ? (
+                            {u.status === "deactivated" ? (
+                              <>
+                                <button title="Restore account" aria-label={`Restore ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#16A36A]/12 hover:text-[#16A36A]" onClick={() => setConfirm({ kind: "restore", user: u })}><RotateCcw className="h-4 w-4" /></button>
+                                <button title="Permanently delete" aria-label={`Permanently delete ${u.name}`} className="rounded-lg p-2 text-[#c94747] transition hover:bg-[#c94747]/12" onClick={() => setConfirm({ kind: "permanent_delete", user: u })}><Trash2 className="h-4 w-4" /></button>
+                              </>
+                            ) : u.status === "active" ? (
                               <button title="Suspend account" aria-label={`Suspend ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#e3a94f]/15 hover:text-[#a8701f]" onClick={() => setConfirm({ kind: "suspend", user: u })}><Ban className="h-4 w-4" /></button>
                             ) : u.status === "suspended" || u.status === "deactivated" ? (
                               <button title="Reactivate account" aria-label={`Reactivate ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#16A36A]/12 hover:text-[#16A36A]" onClick={() => setConfirm({ kind: "reactivate", user: u })}><UserCheck className="h-4 w-4" /></button>
                             ) : (
                               <button title="Resend verification email" aria-label={`Resend verification to ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-light-blue hover:text-royal" onClick={() => setConfirm({ kind: u.status === "invited" ? "resend_invitation" : "resend_verification", user: u })}><Mail className="h-4 w-4" /></button>
                             )}
-                            <button title="Remove user (soft delete)" aria-label={`Delete ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#c94747]/10 hover:text-[#c94747]" onClick={() => setConfirm({ kind: "delete", user: u })}><Trash2 className="h-4 w-4" /></button>
+                            {u.status !== "deactivated" && (
+                              <button title="Remove user" aria-label={`Delete ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#c94747]/10 hover:text-[#c94747]" onClick={() => setConfirm({ kind: "delete", user: u })}><Trash2 className="h-4 w-4" /></button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -294,9 +320,11 @@ export default function UsersCommandCenter() {
         open={!!confirm}
         onClose={() => setConfirm(null)}
         onConfirm={onConfirm}
-        tone={confirm?.kind === "suspend" || confirm?.kind === "delete" || confirm?.kind === "deactivate" ? "danger" : confirm?.kind === "resend_verification" || confirm?.kind === "send_password_reset" ? "primary" : "warning"}
+        tone={confirm?.kind === "suspend" || confirm?.kind === "delete" || confirm?.kind === "permanent_delete" || confirm?.kind === "deactivate" ? "danger" : confirm?.kind === "resend_verification" || confirm?.kind === "send_password_reset" ? "primary" : "warning"}
         title={
-          !confirm ? "" : confirm.kind === "delete" ? `Remove ${confirm.user.name}?`
+          !confirm ? "" : confirm.kind === "permanent_delete" ? `Permanently delete ${confirm.user.name}?`
+            : confirm.kind === "restore" ? `Restore ${confirm.user.name}?`
+            : confirm.kind === "delete" ? `Remove ${confirm.user.name}?`
             : confirm.kind === "suspend" ? `Suspend ${confirm.user.name}?`
             : confirm.kind === "deactivate" ? `Deactivate ${confirm.user.name}?`
             : confirm.kind === "reactivate" ? `Reactivate ${confirm.user.name}?`
@@ -313,7 +341,9 @@ export default function UsersCommandCenter() {
                 <div><p className="text-sm font-bold text-primary">{confirm.user.name}</p><p className="text-xs text-muted">{confirm.user.email} · {confirm.user.role}</p></div>
               </div>
               <p>
-                {confirm.kind === "delete" && "This is a soft delete. The account is deactivated and all sessions are revoked. Attendance, academic records and audit history are preserved."}
+                {confirm.kind === "delete" && "The account will disappear from the users list and counts immediately, and all sessions will be revoked. You can restore it later from the Deactivated tab, or permanently delete it there. Attendance, academic records and audit history are preserved."}
+                {confirm.kind === "permanent_delete" && "This permanently deletes the account and its sessions, verification codes, invitations and notifications. This cannot be undone. Attendance, academic records and audit history are kept for institutional records."}
+                {confirm.kind === "restore" && "The account will return to the main users list and will be able to sign in again (verified accounts) or continue verification (unverified accounts)."}
                 {confirm.kind === "suspend" && "The user will be signed out everywhere and cannot sign in until an HR administrator reactivates the account."}
                 {confirm.kind === "deactivate" && "The account will be disabled and all sessions revoked. Records and history are kept."}
                 {confirm.kind === "reactivate" && "The account will be able to sign in again. A verification code is sent instead if the email was never verified."}
@@ -326,9 +356,9 @@ export default function UsersCommandCenter() {
           )
         }
         confirmLabel={
-          !confirm ? "Confirm" : confirm.kind === "delete" ? "Remove user" : confirm.kind === "suspend" ? "Suspend account" : confirm.kind === "deactivate" ? "Deactivate account" : confirm.kind === "reactivate" ? "Reactivate account" : confirm.kind === "revoke_sessions" ? "Revoke sessions" : confirm.kind === "resend_verification" ? "Send new code" : confirm.kind === "resend_invitation" ? "Send new link" : "Send reset link"
+          !confirm ? "Confirm" : confirm.kind === "permanent_delete" ? "Permanently delete" : confirm.kind === "restore" ? "Restore account" : confirm.kind === "delete" ? "Remove user" : confirm.kind === "suspend" ? "Suspend account" : confirm.kind === "deactivate" ? "Deactivate account" : confirm.kind === "reactivate" ? "Reactivate account" : confirm.kind === "revoke_sessions" ? "Revoke sessions" : confirm.kind === "resend_verification" ? "Send new code" : confirm.kind === "resend_invitation" ? "Send new link" : "Send reset link"
         }
-        requireText={confirm?.kind === "delete" ? confirm.user.email : undefined}
+        requireText={confirm?.kind === "delete" || confirm?.kind === "permanent_delete" ? confirm.user.email : undefined}
       />
     </div>
   );
@@ -694,12 +724,21 @@ function UserDrawer({
                   )}
                   <button className="btn btn-secondary btn-sm" onClick={() => runQuick("send_password_reset")}><KeyRound className="h-3.5 w-3.5" /> Reset password</button>
                   <button className="btn btn-secondary btn-sm" onClick={() => runQuick("revoke_sessions")}><LogOut className="h-3.5 w-3.5" /> Revoke sessions</button>
-                  {u.status === "active" ? (
-                    <button className="btn btn-secondary btn-sm" onClick={() => requestAction("suspend", u)}><Ban className="h-3.5 w-3.5" /> Suspend</button>
+                  {u.status === "deactivated" ? (
+                    <>
+                      <button className="btn btn-secondary btn-sm" onClick={() => requestAction("restore", u)}><RotateCcw className="h-3.5 w-3.5" /> Restore</button>
+                      <button className="btn btn-secondary btn-sm text-[#c94747]" onClick={() => requestAction("permanent_delete", u)}><Trash2 className="h-3.5 w-3.5" /> Delete forever</button>
+                    </>
                   ) : (
-                    <button className="btn btn-secondary btn-sm" onClick={() => requestAction("reactivate", u)}><UserCheck className="h-3.5 w-3.5" /> Reactivate</button>
+                    <>
+                      {u.status === "active" ? (
+                        <button className="btn btn-secondary btn-sm" onClick={() => requestAction("suspend", u)}><Ban className="h-3.5 w-3.5" /> Suspend</button>
+                      ) : (
+                        <button className="btn btn-secondary btn-sm" onClick={() => requestAction("reactivate", u)}><UserCheck className="h-3.5 w-3.5" /> Reactivate</button>
+                      )}
+                      <button className="btn btn-secondary btn-sm text-[#c94747]" onClick={() => requestAction("delete", u)}><Trash2 className="h-3.5 w-3.5" /> Remove</button>
+                    </>
                   )}
-                  <button className="btn btn-secondary btn-sm text-[#c94747]" onClick={() => requestAction("delete", u)}><Trash2 className="h-3.5 w-3.5" /> Remove</button>
                 </div>
               </div>
 

@@ -82,13 +82,13 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
                 return (
                   <Link
                     key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={isActive ? "page" : undefined} title={collapsed ? n.label : undefined}
-                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${collapsed ? "justify-center px-2" : ""} ${isActive ? "font-semibold text-royal-dark dark:text-[#8fc0ee]" : "font-medium text-muted hover:bg-light-blue/60 hover:text-primary"}`}
+                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${collapsed ? "justify-center px-2" : ""} ${isActive ? "font-semibold text-white shadow-[0_10px_22px_-10px_rgba(23,105,224,0.8)]" : "font-medium text-muted hover:bg-light-blue/60 hover:text-primary"}`}
                   >
                     {isActive && (
-                      <motion.span layoutId="dash-active-pill" className="absolute inset-0 rounded-xl bg-light-blue" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />
+                      <motion.span layoutId="dash-active-pill" className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#0B1F3A] via-[#1256B8] to-[#1769E0]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />
                     )}
                     {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-royal" aria-hidden="true" />}
-                    <span className={`relative z-10 shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? "text-royal-dark dark:text-[#8fc0ee]" : ""}`}>{n.icon}</span>
+                    <span className={`relative z-10 shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? "text-white" : ""}`}>{n.icon}</span>
                     {!collapsed && <span className="relative z-10 flex-1 truncate">{n.label}</span>}
                     {!collapsed && isActive && <ChevronRight className="relative z-10 h-3.5 w-3.5" />}
                   </Link>
@@ -119,7 +119,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
 
   return (
     <div className="flex min-h-screen bg-bg">
-      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card/95 transition-[width] duration-300 lg:flex ${desktopCollapsed ? "w-[4.75rem]" : "w-[16.5rem]"}`}>
+      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-gradient-to-b from-card via-card to-light-blue/50 transition-[width] duration-300 lg:flex ${desktopCollapsed ? "w-[4.75rem]" : "w-[16.5rem]"}`}>
         {renderSidebar(desktopCollapsed)}
       </aside>
 
@@ -136,7 +136,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-6">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-border bg-card/95 px-4 py-3 shadow-[0_10px_30px_-18px_rgba(11,31,58,0.35)] backdrop-blur-xl md:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button className="rounded-xl p-2 text-primary transition hover:bg-light-blue lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
             <button className="hidden rounded-xl p-2 text-muted transition hover:bg-light-blue hover:text-primary lg:inline-flex" onClick={() => setDesktopCollapsed((v) => !v)} aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}>

@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
         expiresAt: { $gt: now },
       },
       { $set: { consumedAt: now, consumedBy: s.id } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!consumed) return failScan("This QR code was already used or expired.", 409, s.id, correlationId, ip, hint);
 
@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
         item = await Attendance.findOneAndUpdate(
           { _id: existing._id, $or: [{ checkInAt: { $exists: false } }, { checkInAt: null }] },
           { $set: fields },
-          { new: true }
+          { returnDocument: "after" }
         );
         if (!item) return fail("This user already checked in a moment ago.", 409);
       } else {
@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
       item = await Attendance.findOneAndUpdate(
         { _id: existing!._id, $or: [{ checkOutAt: { $exists: false } }, { checkOutAt: null }] },
         { $set: { checkOutAt: now, workedMinutes, checkOutGeo: { verified: true, at: now } } },
-        { new: true }
+        { returnDocument: "after" }
       );
       if (!item) return fail("This user already checked out a moment ago.", 409);
       status = item.status;

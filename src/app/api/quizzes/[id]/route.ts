@@ -71,7 +71,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (Number.isInteger(body.maxAttempts) && body.maxAttempts >= 1 && body.maxAttempts <= 20) set.maxAttempts = body.maxAttempts;
     if (Number.isInteger(body.timeLimitMinutes) && body.timeLimitMinutes >= 1 && body.timeLimitMinutes <= 600) set.timeLimitMinutes = body.timeLimitMinutes;
     if (Object.keys(set).length === 0) return fail("No valid changes supplied.", 400);
-    const updated = await Quiz.findByIdAndUpdate(id, { $set: set }, { new: true });
+    const updated = await Quiz.findByIdAndUpdate(id, { $set: set }, { returnDocument: "after" });
     await audit(s, "quiz.updated", "Quiz", id, { fields: Object.keys(set) });
     return ok({ item: updated });
   } catch (e) {

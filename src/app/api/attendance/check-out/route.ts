@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     const item = await Attendance.findOneAndUpdate(
       { _id: existing!._id, $or: [{ checkOutAt: { $exists: false } }, { checkOutAt: null }] },
       { $set: { checkOutAt: now, checkOutGeo: geo.geo, workedMinutes } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!item) return fail("You have already checked out today.", 409);
 

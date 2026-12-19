@@ -39,7 +39,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const claimed = await AttendanceCorrection.findOneAndUpdate(
       { _id: correction._id, status: "pending" },
       { $set: { status: parsed.data.status, reviewNote: parsed.data.reviewNote, reviewedBy: s.id, reviewedAt: new Date() } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!claimed) return fail("This request was already reviewed by another HR user.", 409);
 

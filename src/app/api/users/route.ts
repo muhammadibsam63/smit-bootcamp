@@ -33,13 +33,26 @@ export async function GET(req: NextRequest) {
 
     const filter: Record<string, unknown> = {};
     if (role && ["hr", "staff", "mentor", "student"].includes(role)) filter.role = role;
-    if (status) {
+    if (status === "deactivated") {
+      // Removed accounts live only here, so HR can restore or permanently delete them.
+      filter.$or = [{ status: "deactivated" }, { deletedAt: { $exists: true, $ne: null } }];
+    } else {
+      // Default / active views never show removed (deactivated / soft-deleted) accounts:
+      // deleting a user must make them disappear from the list, search and counts at once.
+      filter.status = { $ne: "deactivated" };
+      filter.deletedAt = { $eq: null }; // matches missing or null (restored)
       if (status === "pending") filter.status = { $in: ["pending_verification", "verified", "invited"] };
-      else if (["active", "suspended", "deactivated"].includes(status)) filter.status = status;
+      else if (status === "active" || status === "suspended") filter.status = status;
     }
     if (q) {
       const rx = new RegExp(escapeRegex(q), "i");
-      filter.$or = [{ name: rx }, { email: rx }, { "profile.phone": rx }];
+      const searchOr = [{ name: rx }, { email: rx }, { "profile.phone": rx }];
+      if (filter.$or) {
+        filter.$and = [{ $or: filter.$or }, { $or: searchOr }];
+        delete filter.$or;
+      } else {
+        filter.$or = searchOr;
+      }
     }
     const allowedSort: Record<string, number> = { createdAt: 1, name: 1, role: 1, status: 1, lastLoginAt: 1, email: 1 };
     const sortField = allowedSort[sort] ? sort : "createdAt";
@@ -54,7 +67,11 @@ export async function GET(req: NextRequest) {
         .limit(limit)
         .sort({ [sortField]: order }),
       User.countDocuments(filter),
-      User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
+      // Role / All counts exclude removed accounts, matching the default list.
+      User.aggregate([
+        { $match: { status: { $ne: "deactivated" }, deletedAt: { $eq: null } } },
+        { $group: { _id: "$role", count: { $sum: 1 } } },
+      ]),
       User.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     ]);
 
@@ -106,7 +123,15 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
     const exists = await User.findOne({ email, role: d.role });
-    if (exists) return fail(`A ${d.role} account with this email already exists.`, 409);
+    if (exists) {
+      const removed = exists.status === "deactivated" || !!exists.deletedAt;
+      return fail(
+        removed
+          ? `A removed ${d.role} account with this email exists in the Deactivated tab. Restore it, or permanently delete it there before creating a new one.`
+          : `A ${d.role} account with this email already exists.`,
+        409
+      );
+    }
 
     const permissions = d.role === "hr" ? [] : sanitizePermissions(d.role, d.permissions);
     let user;

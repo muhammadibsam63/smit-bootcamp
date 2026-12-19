@@ -13,9 +13,13 @@ import { generateOtp, hashOtp, generateToken, hashToken } from "@/lib/auth/token
 import { sendEmail, otpEmail, appBaseUrl, passwordResetEmail, invitationEmail } from "@/lib/email";
 import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
 import { notifyUser } from "@/lib/notify";
+import { Session } from "@/lib/models/Session";
+import { Notification } from "@/lib/models/Communication";
+import { QRChallenge } from "@/lib/models/AttendanceEvents";
 
 const schema = z.object({
-  action: z.enum(["suspend", "reactivate", "deactivate", "revoke_sessions", "resend_verification", "resend_invitation", "send_password_reset"]),
+  action: z.enum(["suspend", "reactivate", "restore", "deactivate", "permanent_delete", "revoke_sessions", "resend_verification", "resend_invitation", "send_password_reset"]),
+  confirmEmail: z.string().trim().optional(),
 });
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -28,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const { id } = await params;
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return fail("Unknown action", 400);
-    const { action } = parsed.data;
+    const { action, confirmEmail } = parsed.data;
 
     await connectDB();
     const user = await User.findById(id);
@@ -127,6 +131,45 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return ok({ revoked });
     }
 
+    if (action === "permanent_delete") {
+      if (!hasPermission(s, "users.delete")) return fail("You do not have permission to permanently delete users.", 403);
+      if (s.id === id) return fail("You cannot delete your own account.", 400);
+      if (user.status !== "deactivated" && !user.deletedAt) {
+        return fail("Remove (deactivate) the account first, then permanently delete it from the Deactivated tab.", 409);
+      }
+      if (!confirmEmail || confirmEmail.toLowerCase() !== user.email.toLowerCase()) {
+        return fail("Type the user's exact email address to confirm permanent deletion.", 400);
+      }
+      if (user.role === "hr" && user.status === "active") {
+        const count = await User.countDocuments({ role: "hr", status: "active", deletedAt: { $eq: null } });
+        if (count <= 1) return fail("You cannot delete the last active HR administrator.", 409);
+      }
+      const snapshot = { name: user.name, email: user.email, role: user.role, status: user.status };
+      // Cascade identity/session records; academic, attendance and audit history are preserved.
+      const [sessions, verifications, invitations, resets, notifications, qr] = await Promise.all([
+        Session.deleteMany({ userId: user._id }),
+        EmailVerification.deleteMany({ userId: user._id }),
+        Invitation.deleteMany({ userId: user._id }),
+        PasswordReset.deleteMany({ userId: user._id }),
+        Notification.deleteMany({ userId: user._id }),
+        QRChallenge.deleteMany({ userId: user._id }),
+      ]);
+      await User.deleteOne({ _id: user._id });
+      await audit(s, "user.permanently_deleted", "User", id, {
+        ...snapshot,
+        cascaded: {
+          sessions: sessions.deletedCount || 0,
+          verifications: verifications.deletedCount || 0,
+          invitations: invitations.deletedCount || 0,
+          passwordResets: resets.deletedCount || 0,
+          notifications: notifications.deletedCount || 0,
+          qrChallenges: qr.deletedCount || 0,
+        },
+      }, ip, opts);
+      await SecurityEvent.create({ type: "account_permanently_deleted", userId: user._id, email: snapshot.email, ip, metadata: { by: s.id, role: snapshot.role } });
+      return ok({ permanentlyDeleted: true, email: snapshot.email });
+    }
+
     const isLastHr = user.role === "hr" && user.status === "active";
     if (isLastHr && (action === "suspend" || action === "deactivate")) {
       const count = await User.countDocuments({ role: "hr", status: "active", deletedAt: { $exists: false } });
@@ -152,7 +195,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       await SecurityEvent.create({ type: "account_deactivated", userId: user._id, email: user.email, ip, metadata: { by: s.id } });
       return ok({ status: user.status, sessionsRevoked: revoked });
     }
-    if (action === "reactivate") {
+    if (action === "reactivate" || action === "restore") {
       user.status = user.emailVerified ? "active" : "pending_verification";
       user.suspendedAt = undefined;
       user.deactivatedAt = undefined;

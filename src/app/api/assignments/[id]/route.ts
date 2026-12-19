@@ -23,7 +23,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (!before) return fail("Not found", 404);
     const data: any = { ...parsed.data };
     if (data.dueDate) data.dueDate = new Date(data.dueDate);
-    const item = await Assignment.findByIdAndUpdate(id, data, { new: true });
+    const item = await Assignment.findByIdAndUpdate(id, data, { returnDocument: "after" });
     if (!item) return fail("Not found", 404);
     // notify enrolled students when an assignment becomes published (or is republished)
     if (before.status !== "published" && item.status === "published") {

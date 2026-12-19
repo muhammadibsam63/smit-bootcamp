@@ -121,7 +121,7 @@ export async function markManualBatch(
 
       let item;
       if (existing) {
-        item = await Attendance.findOneAndUpdate({ _id: existing._id }, { $set: set }, { new: true });
+        item = await Attendance.findOneAndUpdate({ _id: existing._id }, { $set: set }, { returnDocument: "after" });
       } else {
         try {
           item = await Attendance.create({
@@ -133,7 +133,7 @@ export async function markManualBatch(
         } catch (e: any) {
           if (e?.code === 11000) {
             // Concurrent creation: retry as an update and keep the audit trail.
-            item = await Attendance.findOneAndUpdate({ studentId: user._id, date: dateUtc }, { $set: set }, { new: true });
+            item = await Attendance.findOneAndUpdate({ studentId: user._id, date: dateUtc }, { $set: set }, { returnDocument: "after" });
           } else throw e;
         }
       }
