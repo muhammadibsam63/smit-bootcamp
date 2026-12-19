@@ -48,7 +48,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     otherActive.forEach((e: any) => otherMap.set(String(e.studentId), String(e.batchId)));
 
     const availableRaw = await User.find({
-      role: "student",
+      role: "student", status: "active",
       email: { $not: /@smitbootcamp\.local$/i },
       deletedAt: { $exists: false },
       _id: { $nin: enrolledIds },

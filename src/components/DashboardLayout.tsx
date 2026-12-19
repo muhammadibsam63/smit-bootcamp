@@ -150,7 +150,6 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
           <div className="flex shrink-0 items-center gap-2">
             <Link href="/notifications" className="relative rounded-xl p-2 text-muted transition hover:bg-light-blue hover:text-primary" aria-label="Notifications">
               <Bell className="h-5 w-5" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent ring-2 ring-card" />
             </Link>
             <div className="hidden items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3.5 sm:flex">
               <span className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${meta.avatar} text-[10px] font-extrabold text-white`}>{initials}</span>

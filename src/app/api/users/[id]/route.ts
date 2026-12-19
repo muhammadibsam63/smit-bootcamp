@@ -155,6 +155,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (d.batchId !== undefined) user.batchId = (d.batchId || null) as any;
     if (d.campusId !== undefined) user.campusId = (d.campusId || null) as any;
 
+    if (d.status === "active" && !user.emailVerified && user.status !== "active") {
+      return fail("This account has not verified its email yet, so it cannot be activated from Edit. Resend the verification code instead.", 409);
+    }
     let revokeSessions = false;
     if (d.status !== undefined && d.status !== user.status) {
       if (d.status === "suspended") {

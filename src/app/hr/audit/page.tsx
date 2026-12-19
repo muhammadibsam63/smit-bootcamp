@@ -45,9 +45,9 @@ export default function AuditPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold ${chain?.valid === false ? "border-[#c94747]/30 bg-[#c94747]/8 text-[#a83a3a]" : "border-[#16A36A]/30 bg-[#16A36A]/8 text-[#16A36A]"}`}>
+        <div className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold ${chain?.valid === false ? "border-[#c94747]/30 bg-[#c94747]/8 text-[#a83a3a]" : chain ? "border-[#16A36A]/30 bg-[#16A36A]/8 text-[#16A36A]" : "border-border bg-surface text-muted"}`}>
           {chain?.valid === false ? <ShieldAlert className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
-          {chain?.valid === false ? `Chain broken at seq ${chain.seq ?? "?"}` : `Hash chain intact · ${chain?.checked ?? 0} entries verified`}
+          {!chain ? (loading ? "Verifying hash chain…" : "Chain status unavailable") : chain.valid === false ? `Chain broken at seq ${chain.seq ?? "?"}` : `Hash chain intact · ${chain.checked ?? 0} entries verified`}
         </div>
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />

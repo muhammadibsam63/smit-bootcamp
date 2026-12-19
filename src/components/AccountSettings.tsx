@@ -68,9 +68,10 @@ export function AccountSettings({ showAccountInfo = true }: { showAccountInfo?: 
   useEffect(() => {
     if (!user?.id) return;
     fetch(`/api/users/${user.id}`, { credentials: "include" }).then((r) => r.json()).then((j) => {
-      if (j.data) {
-        setRecord(j.data);
-        setPrefs({ emailNotifications: true, attendanceReminders: true, assignmentReminders: true, securityAlerts: true, ...(j.data.preferences || {}) });
+      const rec = j.data?.user || j.data;
+      if (rec) {
+        setRecord(rec);
+        setPrefs({ emailNotifications: true, attendanceReminders: true, assignmentReminders: true, securityAlerts: true, ...(rec.preferences || {}) });
       }
     }).catch(() => {});
     loadSessions();

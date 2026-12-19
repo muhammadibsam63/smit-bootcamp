@@ -101,7 +101,8 @@ export function ManualAttendance() {
       const attParams = new URLSearchParams({ date });
       if (batchId) attParams.set("batchId", batchId);
       const attRes = await fetch(`/api/attendance?${attParams.toString()}`, { credentials: "include" });
-      const attJson = await attRes.json();
+      const attJson = await attRes.json().catch(() => ({}));
+      if (!attRes.ok) throw new Error(attJson.error || "Could not load existing attendance. Nothing was changed.");
       const records: any[] = attJson.data?.items || [];
       const map = new Map(records.map((a: any) => [String(a.studentId?._id || a.studentId), a]));
 
@@ -110,7 +111,7 @@ export function ManualAttendance() {
           const rec = map.get(u.id) || null;
           return {
             studentId: u.id, name: u.name, email: u.email, role: u.role,
-            status: rec?.status || "present",
+            status: rec?.status || "absent",
             checkInTime: hhmmFrom(rec?.checkInAt),
             checkOutTime: hhmmFrom(rec?.checkOutAt),
             selected: false, existing: rec, reason: "",
@@ -150,7 +151,11 @@ export function ManualAttendance() {
   }).length;
 
   const submit = async () => {
-    const payloadRows = rows.filter((_, i) => targetIndexes.includes(i));
+    // Only selected rows, or rows HR actually changed — never bulk-overwrite untouched records.
+    const isChanged = (r: Row) => !r.existing ? r.status !== "absent" || !!r.checkInTime || !!r.checkOutTime
+      : r.status !== r.existing.status || hhmmFrom(r.existing?.checkInAt) !== r.checkInTime || hhmmFrom(r.existing?.checkOutAt) !== r.checkOutTime;
+    const payloadRows = selectedRows.length > 0 ? selectedRows : rows.filter(isChanged);
+    if (payloadRows.length === 0) { toast.info("No changes to save. Select students or change a status first."); return; }
     const res = await fetch("/api/attendance/manual", {
       method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
       body: JSON.stringify({

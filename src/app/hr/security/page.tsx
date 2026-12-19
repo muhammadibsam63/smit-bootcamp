@@ -28,6 +28,7 @@ export default function SecurityCenterPage() {
 
   if (loading && !data) return <div className="space-y-4"><div className="skeleton h-28" /><div className="grid gap-4 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-28" />)}</div><div className="skeleton h-72" /></div>;
 
+  if (!data) return <div className="space-y-4"><div role="alert" className="rounded-2xl bg-[#c94747]/10 px-5 py-4 text-sm text-[#a83a3a]">{error || "Security data unavailable."}</div><button className="btn-secondary" onClick={load}>Retry</button></div>;
   const s = data?.summary || {};
   const cards = [
     { label: "Active sessions", value: s.activeSessions ?? 0, icon: Users, tone: "bg-[#1769E0]/10 text-[#1256B8]" },
@@ -36,8 +37,8 @@ export default function SecurityCenterPage() {
     { label: "Active QR challenges", value: s.activeQrChallenges ?? 0, icon: Fingerprint, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0]" },
     { label: "Pending invitations", value: s.pendingInvitations ?? 0, icon: Mail, tone: "bg-[#e3a94f]/18 text-[#a8701f]" },
     { label: "Pending OTPs", value: s.pendingVerifications ?? 0, icon: KeyRound, tone: "bg-[#e3a94f]/18 text-[#a8701f]" },
-    { label: "Emails delivered", value: s.emailSent ?? 0, icon: Activity, tone: "bg-[#16A36A]/12 text-[#16A36A]" },
-    { label: "Emails failed", value: s.emailFailed ?? 0, icon: XCircle, tone: "bg-[#c94747]/12 text-[#c94747]" },
+    { label: "Emails delivered (all time)", value: s.emailSent ?? 0, icon: Activity, tone: "bg-[#16A36A]/12 text-[#16A36A]" },
+    { label: "Emails failed (all time)", value: s.emailFailed ?? 0, icon: XCircle, tone: "bg-[#c94747]/12 text-[#c94747]" },
   ];
 
   return (

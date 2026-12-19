@@ -20,9 +20,11 @@ export default function BlockchainProgramPage() {
     setLoading(true);
     try {
       const res = await fetch("/api/bootcamps", { credentials: "include" });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Could not load the program");
       const b: Bootcamp | undefined = json.data?.item;
-      if (res.ok && b) {
+      if (!b) throw new Error("Program record was not returned. Saving is disabled until it loads.");
+      if (b) {
         setBootcamp(b);
         setForm({
           tagline: b.tagline || "Learn · Build · Innovate",
@@ -34,7 +36,7 @@ export default function BlockchainProgramPage() {
           eligibility: b.eligibility || "",
         });
       }
-    } catch { /* ignore */ }
+    } catch (e: any) { setMessage({ type: "err", text: `${e.message || "Could not load the program"} — form disabled so nothing gets overwritten.` }); }
     setLoading(false);
   }, []);
 
@@ -44,6 +46,7 @@ export default function BlockchainProgramPage() {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!bootcamp) { setMessage({ type: "err", text: "Program has not loaded yet — reload before saving." }); return; }
     setSaving(true); setMessage(null);
     try {
       const res = await fetch("/api/bootcamps", {
@@ -138,7 +141,7 @@ export default function BlockchainProgramPage() {
         )}
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button type="submit" className="btn btn-primary" disabled={saving || !dirty}>{saving ? "Saving…" : <><Save className="h-4 w-4" /> Save program</>}</button>
+          <button type="submit" className="btn btn-primary" disabled={saving || !dirty || !bootcamp}>{saving ? "Saving…" : <><Save className="h-4 w-4" /> Save program</>}</button>
           {dirty && <span className="text-xs font-medium text-[#a8701f]">Unsaved changes</span>}
         </div>
       </form>

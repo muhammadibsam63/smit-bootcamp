@@ -63,6 +63,7 @@ export default function UsersCommandCenter() {
   const [campuses, setCampuses] = useState<any[]>([]);
 
   const [createOpen, setCreateOpen] = useState(false);
+  useEffect(() => { if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("new") === "1") setCreateOpen(true); }, []);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const reload = useCallback(() => setRefreshKey((k) => k + 1), []);
@@ -548,7 +549,7 @@ function UserDrawer({
   const u = data?.user;
   const startEdit = () => {
     setForm({
-      name: u.name, role: u.role, status: u.status === "pending_verification" || u.status === "verified" || u.status === "invited" ? "active" : u.status,
+      name: u.name, role: u.role, status: ["active", "suspended", "deactivated"].includes(u.status) ? u.status : "active", statusLocked: !["active", "suspended", "deactivated"].includes(u.status),
       bootcampId: u.bootcampId?._id || u.bootcampId || "", batchId: u.batchId?._id || u.batchId || "", campusId: u.campusId?._id || u.campusId || "",
       permissions: u.permissions || [], profile: { phone: u.profile?.phone || "", designation: u.profile?.designation || "", department: u.profile?.department || "" },
     });
@@ -559,7 +560,7 @@ function UserDrawer({
     if (!form) return;
     setSaving(true); setError("");
     try {
-      const res = await fetch(`/api/users/${u._id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(form) });
+      const res = await fetch(`/api/users/${u._id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(form.statusLocked ? { ...form, status: undefined, statusLocked: undefined } : { ...form, statusLocked: undefined }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not update user");
       toast.success("User updated.");
@@ -570,7 +571,9 @@ function UserDrawer({
     setSaving(false);
   };
 
+  const [quickBusy, setQuickBusy] = useState(false);
   const runQuick = async (action: "resend_verification" | "resend_invitation" | "send_password_reset" | "revoke_sessions") => {
+    if (quickBusy) return; setQuickBusy(true);
     setError("");
     try {
       const res = await fetch(`/api/users/${userId}/actions`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action }) });
@@ -583,6 +586,7 @@ function UserDrawer({
       const r = await fetch(`/api/users/${userId}`, { credentials: "include" }); const j = await r.json(); if (r.ok) setData(j.data);
       onChanged();
     } catch (e: any) { setError(e.message); }
+    setQuickBusy(false);
   };
 
   const togglePerm = (p: string) => setForm((f: any) => ({ ...f, permissions: f.permissions.includes(p) ? f.permissions.filter((x: string) => x !== p) : [...f.permissions, p] }));
@@ -653,7 +657,7 @@ function UserDrawer({
                   </select>
                 </div>
                 <div><label className="label">Status</label>
-                  <select className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                  <select className="input" disabled={form.statusLocked} title={form.statusLocked ? "Status unlocks after email verification" : undefined} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
                     <option value="active">Active</option><option value="suspended">Suspended</option><option value="deactivated">Deactivated</option>
                   </select>
                 </div>

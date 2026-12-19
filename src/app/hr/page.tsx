@@ -27,6 +27,7 @@ export default function HrOverview() {
   }, [reloadKey]);
 
   if (loading) return <div className="space-y-6"><div className="skeleton h-20 w-72" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <div key={i} className="skeleton h-32" />)}</div><div className="skeleton h-72" /></div>;
+  if (!stats) return <ResourceError error={error || "Overview data unavailable."} onRetry={() => { setLoading(true); setError(""); setReloadKey((k) => k + 1); }} />;
   const t = stats?.totals || {};
   const cards = [
     { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/hr/users" },
@@ -66,8 +67,8 @@ export default function HrOverview() {
             <p className="mt-2 max-w-xl text-sm text-white/80">A live snapshot of people, academics and operations. Every number comes from the database.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/hr/users" className="btn btn-white btn-sm group"><UserPlus className="h-4 w-4" /> New user</Link>
-            <Link href="/hr/bootcamps" className="btn btn-outline-light btn-sm"><BookOpen className="h-4 w-4" /> New bootcamp</Link>
+            <Link href="/hr/users?new=1" className="btn btn-white btn-sm group"><UserPlus className="h-4 w-4" /> New user</Link>
+            <Link href="/hr/bootcamps" className="btn btn-outline-light btn-sm"><BookOpen className="h-4 w-4" /> Edit program</Link>
           </div>
         </div>
       </div>

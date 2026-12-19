@@ -248,3 +248,5 @@ h1, h2, h3, h4, h5, .font-display {
 .card:has(> table), .card:has(> div > table) { overflow-x: auto; }
 .card table { min-width: 36rem; }
 @media (max-width: 640px) { .card table { min-width: 32rem; } }
+
+@media print { aside, header { display: none !important; } main { overflow: visible !important; } }

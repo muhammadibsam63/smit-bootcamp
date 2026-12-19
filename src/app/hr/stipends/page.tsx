@@ -16,8 +16,9 @@ export default function StipendsPage() {
   const [batches, setBatches] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ studentId: "", batchId: "", period: "", amount: 0, status: "pending" });
-  useEffect(() => { fetch("/api/users?role=student&limit=100", { credentials: "include" }).then((r) => r.json()).then((j) => setStudents(j.data?.items || [])); fetch("/api/batches", { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
-  const submit = async (e: React.FormEvent) => { e.preventDefault(); try { await create(form); setOpen(false); } catch (err: any) { toast.error(err.message); } };
+  useEffect(() => { fetch("/api/users?role=student&status=active&limit=100", { credentials: "include" }).then((r) => r.json()).then((j) => setStudents(j.data?.items || [])); fetch("/api/batches", { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
+  const [saving, setSaving] = useState(false);
+  const submit = async (e: React.FormEvent) => { e.preventDefault(); if (saving) return; setSaving(true); try { await create(form); setOpen(false); setForm({ studentId: "", batchId: "", period: "", amount: 0, status: "pending" }); toast.success("Stipend created."); } catch (err: any) { toast.error(err.message); } setSaving(false); };
   return (
     <div className="space-y-6">
       <ResourceError error={error} onRetry={reload} />
@@ -27,9 +28,9 @@ export default function StipendsPage() {
         <form onSubmit={submit} className="space-y-3">
           <select className="input" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} required><option value="">Select student</option>{students.map((s) => <option key={s._id} value={s._id}>{s.name}</option>)}</select>
           <select className="input" value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })} required><option value="">Select batch</option>{batches.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}</select>
-          <Input placeholder="Period (e.g. 2026-01)" value={form.period} onChange={(e) => setForm({ ...form, period: e.target.value })} />
-          <Input placeholder="Amount" type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} />
-          <Button type="submit" className="w-full">Create</Button>
+          <Input required pattern="\d{4}-\d{2}" placeholder="Period (e.g. 2026-01)" value={form.period} onChange={(e) => setForm({ ...form, period: e.target.value })} />
+          <Input required min={1} placeholder="Amount" type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} />
+          <Button type="submit" className="w-full" disabled={saving}>{saving ? "Creating…" : "Create"}</Button>
         </form>
       </Modal>
     </div>

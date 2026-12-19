@@ -23,10 +23,16 @@ export default function HrQuizzesPage() {
   const [attempts, setAttempts] = useState<any[]>([]);
   const [pendingDelete, setPendingDelete] = useState<any | null>(null);
 
+  const [loadError, setLoadError] = useState("");
   const load = useCallback(async () => {
-    setLoading(true);
-    const [q, b] = await Promise.all([fetch("/api/quizzes", { credentials: "include" }).then((r) => r.json()), fetch("/api/batches", { credentials: "include" }).then((r) => r.json())]);
-    setItems(q.data?.items || []); setBatches(b.data?.items || []); setLoading(false);
+    setLoading(true); setLoadError("");
+    try {
+      const [qr, br] = await Promise.all([fetch("/api/quizzes", { credentials: "include" }), fetch("/api/batches", { credentials: "include" })]);
+      const q = await qr.json().catch(() => ({})); const b = await br.json().catch(() => ({}));
+      if (!qr.ok) throw new Error(q.error || "Could not load assessments");
+      setItems(q.data?.items || []); setBatches(br.ok ? b.data?.items || [] : []);
+    } catch (e: any) { setLoadError(e.message || "Could not load assessments"); }
+    setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -41,7 +47,14 @@ export default function HrQuizzesPage() {
           status: form.status, maxAttempts: Number(form.maxAttempts) || 1,
           timeLimitMinutes: Number(form.timeLimitMinutes) > 0 ? Number(form.timeLimitMinutes) : undefined,
           availableFrom: form.availableFrom || undefined, availableUntil: form.availableUntil || undefined,
-          questions: form.questions.map((q) => q.type === "mcq" ? { type: q.type, prompt: q.prompt.trim(), options: q.options.map((o) => o.trim()).filter(Boolean), correctIndex: q.correctIndex, marks: Number(q.marks) || 1 } : { type: q.type, prompt: q.prompt.trim(), correctText: q.correctText.trim(), marks: Number(q.marks) || 1 }),
+          questions: form.questions.map((q) => {
+            if (q.type !== "mcq") { if (!q.correctText.trim()) throw new Error("Every short-answer question needs a correct answer."); return { type: q.type, prompt: q.prompt.trim(), correctText: q.correctText.trim(), marks: Number(q.marks) || 1 }; }
+            const kept = q.options.map((o, idx) => ({ text: o.trim(), idx })).filter((o) => o.text);
+            if (kept.length < 2) throw new Error("Every MCQ needs at least two filled options.");
+            const correct = kept.findIndex((o) => o.idx === q.correctIndex);
+            if (correct < 0) throw new Error("The option marked correct is blank — fill it or mark another option correct.");
+            return { type: q.type, prompt: q.prompt.trim(), options: kept.map((o) => o.text), correctIndex: correct, marks: Number(q.marks) || 1 };
+          }),
         }),
       });
       const json = await res.json();
@@ -68,10 +81,13 @@ export default function HrQuizzesPage() {
   };
   const viewAttempts = async (id: string) => {
     if (expanded === id) { setExpanded(null); return; }
-    setExpanded(id);
-    const res = await fetch(`/api/quizzes/${id}/attempt`, { credentials: "include" });
-    const json = await res.json();
-    setAttempts(res.ok ? json.data?.items || [] : []);
+    setExpanded(id); setAttempts([]);
+    try {
+      const res = await fetch(`/api/quizzes/${id}/attempt`, { credentials: "include" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Could not load attempts");
+      setAttempts(json.data?.items || []);
+    } catch (e: any) { setError(e.message); }
   };
 
   return (
@@ -85,6 +101,7 @@ export default function HrQuizzesPage() {
         <button className="btn btn-primary" onClick={() => { setForm(EMPTY); setError(""); setOpen(true); }}><Plus className="h-4 w-4" /> New assessment</button>
       </div>
       {msg && <p role="status" className="flex items-center gap-2 rounded-xl bg-[#16A36A]/10 px-4 py-2.5 text-sm text-[#1f755b]"><CheckCircle2 className="h-4 w-4" /> {msg}</p>}
+      {loadError && <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-[#c94747]/10 px-4 py-2.5 text-sm text-[#a83a3a]"><span>{loadError}</span><button className="btn-secondary px-3 py-1 text-xs" onClick={load}>Retry</button></div>}
       {error && !open && <p role="alert" className="flex items-center gap-2 rounded-xl bg-[#c94747]/10 px-4 py-2.5 text-sm text-[#a83a3a]"><AlertCircle className="h-4 w-4" /> {error}</p>}
 
       <Card>
