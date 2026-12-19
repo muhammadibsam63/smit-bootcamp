@@ -7,6 +7,8 @@ import {
   fallbackAnswer,
   parseGroqReply,
   parseOpenAiReply,
+  DEFAULT_OPENROUTER_MODEL,
+  PROVIDER_TIMEOUT_MS,
   type SiteContext,
 } from "@/lib/ai-chat";
 import { consumeRateLimit, resetRateLimit } from "@/lib/rate-limit";
@@ -130,6 +132,11 @@ describe("Groq integration", () => {
 
 
 describe("OpenRouter integration", () => {
+  it("defaults to the free router with a slow-model-safe timeout", () => {
+    expect(DEFAULT_OPENROUTER_MODEL).toBe("openrouter/free");
+    expect(PROVIDER_TIMEOUT_MS).toBe(50_000);
+  });
+
   it("parses an OpenRouter (OpenAI-compatible) payload", () => {
     expect(parseOpenAiReply({ choices: [{ message: { content: " Salam " } }] })).toBe("Salam");
     expect(parseOpenAiReply({ choices: [{ message: { content: "" } }] })).toBeNull();
@@ -140,7 +147,10 @@ describe("OpenRouter integration", () => {
       const headers = init?.headers as Record<string, string>;
       expect(headers["HTTP-Referer"]).toBe("https://smit-bootcamp.vercel.app");
       expect(headers["X-Title"]).toBe("SMIT BOOTCAMP");
-      expect(String(init?.body)).toContain("meta-llama/llama-3.3-70b-instruct:free");
+      expect(String(init?.body)).toContain("openrouter/free");
+      const payload = JSON.parse(String(init?.body));
+      expect(payload.max_tokens).toBe(500);
+      expect(payload.reasoning).toEqual({ exclude: true });
       expect(String(init?.body)).not.toContain("or-test-key");
       return {
         ok: true,

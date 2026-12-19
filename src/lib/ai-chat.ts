@@ -179,7 +179,9 @@ export function fallbackAnswer(message: string, ctx: SiteContext): string {
 }
 
 export const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
-export const DEFAULT_OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free";
+export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+/** Free-tier models can take ~25s; 20s aborted into fallback. Route maxDuration is 60s. */
+export const PROVIDER_TIMEOUT_MS = 50_000;
 
 type FetchFn = typeof fetch;
 
@@ -211,11 +213,12 @@ async function askOpenAiCompatible(
   defaultModel: string,
   extraHeaders: Record<string, string>,
   opts: ProviderOpts,
+  extraBody: Record<string, unknown> = {},
 ): Promise<string> {
   const model = opts.model || defaultModel;
   const fetchFn = opts.fetchFn ?? fetch;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 20_000);
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? PROVIDER_TIMEOUT_MS);
   try {
     const res = await fetchFn(url, {
       method: "POST",
@@ -233,7 +236,8 @@ async function askOpenAiCompatible(
           { role: "user", content: opts.message },
         ],
         temperature: 0.4,
-        max_tokens: 600,
+        max_tokens: 500,
+        ...extraBody,
       }),
     });
     if (!res.ok) throw new Error(`${provider} request failed with status ${res.status}`);
@@ -252,6 +256,8 @@ export function askOpenRouter(opts: ProviderOpts): Promise<string> {
     DEFAULT_OPENROUTER_MODEL,
     { "HTTP-Referer": "https://smit-bootcamp.vercel.app", "X-Title": "SMIT BOOTCAMP" },
     opts,
+    // Free reasoning models are slow and can leak thinking; exclude it.
+    { reasoning: { exclude: true } },
   );
 }
 

@@ -14,6 +14,9 @@ import { answerChat, chatRequestSchema, EMPTY_CONTEXT, type SiteContext } from "
  * The key never leaves the server and user messages are never logged.
  */
 
+/** Free AI models can take ~25s; allow the full function window. */
+export const maxDuration = 60;
+
 let contextCache: { at: number; ctx: SiteContext } | null = null;
 const CONTEXT_TTL_MS = 5 * 60_000;
 
