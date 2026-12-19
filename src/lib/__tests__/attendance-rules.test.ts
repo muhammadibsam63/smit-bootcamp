@@ -105,3 +105,26 @@ describe("attendance rule engine", () => {
     expect(haversineMeters(24.8607, 67.0011, 24.87, 67.0011)).toBeGreaterThan(500);
   });
 });
+
+describe("shift window enforcement", () => {
+  it("allows scans from 30 minutes before shift start to 60 minutes after shift end", async () => {
+    const { isWithinShiftWindow } = await import("@/lib/attendance-rules");
+    // 16:29 PKT = 11:29 UTC -> too early for a 17:00 shift
+    expect(isWithinShiftWindow(new Date("2026-12-17T11:29:00Z"), policy)).toBe(false);
+    // 16:31 PKT = 11:31 UTC -> inside early window
+    expect(isWithinShiftWindow(new Date("2026-12-17T11:31:00Z"), policy)).toBe(true);
+    // 23:59 PKT = 18:59 UTC -> inside late grace
+    expect(isWithinShiftWindow(new Date("2026-12-17T18:59:00Z"), policy)).toBe(true);
+    // 00:01 PKT = 19:01 UTC -> after late grace
+    expect(isWithinShiftWindow(new Date("2026-12-17T19:01:00Z"), policy)).toBe(false);
+  });
+
+  it("handles overnight shifts across midnight", async () => {
+    const { isWithinShiftWindow } = await import("@/lib/attendance-rules");
+    const night = { timezone: "Asia/Karachi", shiftStart: "22:00", shiftEnd: "06:00", graceMinutes: 15 };
+    // 05:59 PKT = 00:59 UTC -> inside the shift
+    expect(isWithinShiftWindow(new Date("2026-12-17T00:59:00Z"), night)).toBe(true);
+    // 14:00 PKT = 09:00 UTC -> outside the shift
+    expect(isWithinShiftWindow(new Date("2026-12-17T09:00:00Z"), night)).toBe(false);
+  });
+});

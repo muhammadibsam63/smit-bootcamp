@@ -84,3 +84,53 @@ QRChallengeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 60 * 30 });
 QRChallengeSchema.index({ userId: 1, createdAt: -1 });
 export const QRChallenge: Model<IQRChallenge> =
   mongoose.models.QRChallenge || mongoose.model<IQRChallenge>("QRChallenge", QRChallengeSchema);
+
+/**
+ * Server-side attendance QR session shown on the HR screen.
+ * A session holds one unpredictable, single-use random token. The token is
+ * consumed atomically on a valid student scan, and a fresh session is created
+ * for the same issuer right after the attendance write succeeds.
+ */
+export interface IAttendanceQrSession extends Document {
+  token: string;
+  issuedBy: mongoose.Types.ObjectId;
+  status: "active" | "consumed" | "expired" | "replaced";
+  expiresAt: Date;
+  consumedAt?: Date;
+  consumedBy?: mongoose.Types.ObjectId;
+  replacedAt?: Date;
+  result?: {
+    action: "check_in" | "check_out";
+    studentId?: mongoose.Types.ObjectId;
+    attendanceId?: mongoose.Types.ObjectId;
+    status?: string;
+    at: Date;
+  };
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const AttendanceQrSessionSchema = new Schema<IAttendanceQrSession>(
+  {
+    token: { type: String, required: true, unique: true, index: true },
+    issuedBy: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    status: { type: String, enum: ["active", "consumed", "expired", "replaced"], default: "active", index: true },
+    expiresAt: { type: Date, required: true },
+    consumedAt: Date,
+    consumedBy: { type: Schema.Types.ObjectId, ref: "User" },
+    replacedAt: Date,
+    result: {
+      action: { type: String, enum: ["check_in", "check_out"] },
+      studentId: { type: Schema.Types.ObjectId, ref: "User" },
+      attendanceId: { type: Schema.Types.ObjectId, ref: "Attendance" },
+      status: String,
+      at: Date,
+    },
+  },
+  { timestamps: true }
+);
+AttendanceQrSessionSchema.index({ issuedBy: 1, createdAt: -1 });
+// Old sessions are removed after a week. Recent scan history comes from AttendanceEvent.
+AttendanceQrSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 7 });
+export const AttendanceQrSession: Model<IAttendanceQrSession> =
+  mongoose.models.AttendanceQrSession || mongoose.model<IAttendanceQrSession>("AttendanceQrSession", AttendanceQrSessionSchema);

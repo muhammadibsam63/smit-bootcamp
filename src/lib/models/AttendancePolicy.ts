@@ -10,6 +10,8 @@ export interface IAttendanceSettings extends Document {
   /** Minimum minutes after check-in before check-out is allowed. */
   minWorkedMinutes: number;
   geofenceEnabled: boolean;
+  /** When true, QR and self check-in/out are rejected outside the configured shift window. */
+  enforceShiftWindow: boolean;
   campusId?: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -23,6 +25,7 @@ const AttendanceSettingsSchema = new Schema<IAttendanceSettings>(
     graceMinutes: { type: Number, default: 15 },
     minWorkedMinutes: { type: Number, default: 120, min: 0, max: 720 },
     geofenceEnabled: { type: Boolean, default: false },
+    enforceShiftWindow: { type: Boolean, default: false },
     campusId: { type: Schema.Types.ObjectId, ref: "Campus" },
   },
   { timestamps: true }

@@ -24,6 +24,7 @@ const schema = z.object({
   graceMinutes: z.number().int().min(0).max(180),
   minWorkedMinutes: z.number().int().min(0).max(720).optional(),
   geofenceEnabled: z.boolean(),
+  enforceShiftWindow: z.boolean().optional(),
   campus: z.object({
     name: z.string().min(2).max(120),
     city: z.string().max(80).optional(),
@@ -66,10 +67,11 @@ export async function PATCH(req: NextRequest) {
     settingsDoc.graceMinutes = data.graceMinutes;
     if (data.minWorkedMinutes !== undefined) settingsDoc.minWorkedMinutes = data.minWorkedMinutes;
     settingsDoc.geofenceEnabled = data.geofenceEnabled;
+    if (data.enforceShiftWindow !== undefined) settingsDoc.enforceShiftWindow = data.enforceShiftWindow;
     settingsDoc.campusId = campusId;
     await settingsDoc.save();
 
-    await audit(s, "attendance.policy_updated", "AttendanceSettings", settingsDoc._id.toString(), { shiftStart: data.shiftStart, shiftEnd: data.shiftEnd, graceMinutes: data.graceMinutes, minWorkedMinutes: settingsDoc.minWorkedMinutes, geofenceEnabled: data.geofenceEnabled, campus: data.campus.name, radius: data.campus.geofenceRadiusMeters });
+    await audit(s, "attendance.policy_updated", "AttendanceSettings", settingsDoc._id.toString(), { shiftStart: data.shiftStart, shiftEnd: data.shiftEnd, graceMinutes: data.graceMinutes, minWorkedMinutes: settingsDoc.minWorkedMinutes, geofenceEnabled: data.geofenceEnabled, enforceShiftWindow: settingsDoc.enforceShiftWindow, campus: data.campus.name, radius: data.campus.geofenceRadiusMeters });
 
     const fresh = await getPolicy();
     return ok({ policy: fresh.policy, previousGeofence: policy.geofenceEnabled });

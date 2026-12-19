@@ -118,6 +118,26 @@ export function nextQrAction(existing?: AttendanceSnapshot | null): "check_in" |
   return "check_in";
 }
 
+/**
+ * Checks whether `now` is inside the allowed shift window.
+ * HR can allow a small early arrival and a grace after shift end. Overnight shifts are supported.
+ */
+export function isWithinShiftWindow(
+  now: Date,
+  policy: AttendancePolicyLike,
+  opts?: { earlyMinutes?: number; lateMinutes?: number }
+): boolean {
+  const tz = policy.timezone || "Asia/Karachi";
+  const mins = minutesOfDayInTz(now, tz);
+  const start = parseHHMM(policy.shiftStart);
+  const end = parseHHMM(policy.shiftEnd);
+  if (start === end) return true;
+  const early = opts?.earlyMinutes ?? 30;
+  const late = opts?.lateMinutes ?? 60;
+  if (isOvernightShift(policy)) return mins >= start - early || mins <= end + late;
+  return mins >= start - early && mins <= end + late;
+}
+
 /** Convert a YYYY-MM-DD string into the UTC-midnight date key used for attendance records. */
 export function dateKeyToUtc(dateKey: string, timezone = "Asia/Karachi"): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;

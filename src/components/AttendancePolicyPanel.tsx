@@ -5,14 +5,14 @@ import { AnimatePresence } from "framer-motion";
 import { Clock, MapPin, Save, ShieldCheck, Crosshair, Loader2, CheckCircle2, AlertCircle, Info } from "lucide-react";
 
 type Policy = {
-  timezone: string; shiftStart: string; shiftEnd: string; graceMinutes: number; minWorkedMinutes: number; geofenceEnabled: boolean;
+  timezone: string; shiftStart: string; shiftEnd: string; graceMinutes: number; minWorkedMinutes: number; geofenceEnabled: boolean; enforceShiftWindow?: boolean;
   campus: { name: string; city?: string; address?: string; latitude?: number | null; longitude?: number | null; geofenceRadiusMeters: number } | null;
 };
 
 export function AttendancePolicyPanel({ onSaved }: { onSaved?: () => void }) {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({
-    shiftStart: "17:00", shiftEnd: "23:00", graceMinutes: 15, minWorkedMinutes: 120, geofenceEnabled: false,
+    shiftStart: "17:00", shiftEnd: "23:00", graceMinutes: 15, minWorkedMinutes: 120, geofenceEnabled: false, enforceShiftWindow: false,
     name: "Main Campus", city: "", address: "", latitude: "", longitude: "", geofenceRadiusMeters: 150,
   });
   const [saving, setSaving] = useState(false);
@@ -26,7 +26,7 @@ export function AttendancePolicyPanel({ onSaved }: { onSaved?: () => void }) {
       const p: Policy | undefined = json.data?.policy;
       if (res.ok && p) {
         setForm({
-          shiftStart: p.shiftStart, shiftEnd: p.shiftEnd, graceMinutes: p.graceMinutes, minWorkedMinutes: p.minWorkedMinutes ?? 120, geofenceEnabled: p.geofenceEnabled,
+          shiftStart: p.shiftStart, shiftEnd: p.shiftEnd, graceMinutes: p.graceMinutes, minWorkedMinutes: p.minWorkedMinutes ?? 120, geofenceEnabled: p.geofenceEnabled, enforceShiftWindow: !!p.enforceShiftWindow,
           name: p.campus?.name || "Main Campus", city: p.campus?.city || "", address: p.campus?.address || "",
           latitude: p.campus?.latitude != null ? String(p.campus.latitude) : "", longitude: p.campus?.longitude != null ? String(p.campus.longitude) : "",
           geofenceRadiusMeters: p.campus?.geofenceRadiusMeters || 150,
@@ -65,7 +65,7 @@ export function AttendancePolicyPanel({ onSaved }: { onSaved?: () => void }) {
       const res = await fetch("/api/attendance/settings", {
         method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({
-          shiftStart: form.shiftStart, shiftEnd: form.shiftEnd, graceMinutes: Number(form.graceMinutes), minWorkedMinutes: Number(form.minWorkedMinutes), geofenceEnabled: form.geofenceEnabled,
+          shiftStart: form.shiftStart, shiftEnd: form.shiftEnd, graceMinutes: Number(form.graceMinutes), minWorkedMinutes: Number(form.minWorkedMinutes), geofenceEnabled: form.geofenceEnabled, enforceShiftWindow: form.enforceShiftWindow,
           campus: { name: form.name, city: form.city || undefined, address: form.address || undefined, latitude: lat, longitude: lng, geofenceRadiusMeters: Number(form.geofenceRadiusMeters) },
         }),
       });
@@ -111,6 +111,16 @@ export function AttendancePolicyPanel({ onSaved }: { onSaved?: () => void }) {
         </div>
       </div>
       <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> <span>Timezone is fixed to Asia/Karachi (PKT, UTC+5). Check-ins after shift start + grace are saved with the status <strong className="font-semibold text-primary">late</strong>. Checkout stays locked until the minimum working duration has passed since check-in. Overnight shifts (end earlier than start) are supported.</span></p>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-bg/40 px-4 py-3">
+        <div>
+          <p className="text-sm font-bold text-primary">Enforce shift window</p>
+          <p className="text-xs text-muted">When on, QR and self check-in/out are accepted only from 30 minutes before shift start until 60 minutes after shift end.</p>
+        </div>
+        <button type="button" role="switch" aria-checked={!!form.enforceShiftWindow} onClick={() => setForm({ ...form, enforceShiftWindow: !form.enforceShiftWindow })} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${form.enforceShiftWindow ? "bg-royal" : "bg-border"}`} aria-label="Toggle shift window enforcement">
+          <motion.span layout transition={{ type: "spring", stiffness: 500, damping: 32 }} className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow ${form.enforceShiftWindow ? "left-6" : "left-1"}`} />
+        </button>
+      </div>
 
       <div className="my-6 divider-soft" />
 

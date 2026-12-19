@@ -20,6 +20,7 @@ export interface Policy {
   graceMinutes: number;
   minWorkedMinutes: number;
   geofenceEnabled: boolean;
+  enforceShiftWindow: boolean;
   campus: PolicyCampus | null;
 }
 
@@ -43,6 +44,7 @@ export async function getPolicy(): Promise<{ settingsDoc: any; policy: Policy }>
       graceMinutes: settingsDoc.graceMinutes ?? DEFAULT_GRACE_MINUTES,
       minWorkedMinutes: settingsDoc.minWorkedMinutes ?? DEFAULT_MIN_WORKED_MINUTES,
       geofenceEnabled: !!settingsDoc.geofenceEnabled,
+      enforceShiftWindow: !!settingsDoc.enforceShiftWindow,
       campus,
     },
   };
