@@ -452,6 +452,8 @@ export async function previewScan(hr: SessionUser, payload: string, opts?: { ip?
     user: profileOf(user, assignment),
     today: todayOf(existing, now, policy),
     recommendedAction: state.action,
+    checkoutTooEarly: state.checkoutTooEarly,
+    checkout: state.checkout,
     message,
   };
 }
