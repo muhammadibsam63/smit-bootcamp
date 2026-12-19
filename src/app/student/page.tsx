@@ -12,6 +12,7 @@ import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
 import { useAuth } from "@/components/AuthContext";
+import { isOfflineError, nextRetryDelayMs, shouldRetryLoad } from "@/lib/offline-retry";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const STATUS_LABEL: Record<string, string> = { proposed: "Proposed", in_progress: "In progress", review: "In review", completed: "Completed" };
@@ -49,18 +50,47 @@ export default function StudentOverview() {
   const [greeting, setGreeting] = useState("Welcome");
   const [todayLabel, setTodayLabel] = useState("");
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<void> => {
+    const run = async (attempt: number): Promise<void> => {
+    // While offline, do not fire requests that only spam the console with
+    // ERR_INTERNET_DISCONNECTED. The "online" listener below reloads us.
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setError("You are offline. Check your internet connection. This page will load again when you are back online.");
+      setLoading(false);
+      return;
+    }
     try {
       const res = await fetch("/api/student/home", { credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load your dashboard");
       setData(json.data);
       setError("");
-    } catch (e: any) { setError(e.message || "Could not load your dashboard"); }
-    setLoading(false);
+      setLoading(false);
+    } catch (e: any) {
+      const online = typeof navigator === "undefined" || navigator.onLine;
+      const visible = typeof document === "undefined" || document.visibilityState === "visible";
+      if (isOfflineError(e, online)) {
+        setError("You are offline. Check your internet connection. This page will load again when you are back online.");
+        setLoading(false);
+        return;
+      }
+      if (shouldRetryLoad(attempt, online, visible)) {
+        await new Promise((r) => setTimeout(r, nextRetryDelayMs(attempt + 1)));
+        return run(attempt + 1);
+      }
+      setError(e.message || "Could not load your dashboard");
+      setLoading(false);
+    }
+    };
+    return run(0);
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const onOnline = () => { load(); };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [load]);
   useEffect(() => {
     const now = new Date();
     const tz = "Asia/Karachi";
