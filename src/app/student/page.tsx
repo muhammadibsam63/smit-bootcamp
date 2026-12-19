@@ -17,7 +17,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const STATUS_LABEL: Record<string, string> = { proposed: "Proposed", in_progress: "In progress", review: "In review", completed: "Completed" };
 const STATUS_CHIP: Record<string, string> = {
   proposed: "bg-light-blue text-royal-dark dark:text-royal",
-  in_progress: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]",
+  in_progress: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]",
   review: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]",
   completed: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]",
 };
@@ -124,7 +124,7 @@ export default function StudentOverview() {
 
   const stats = [
     { label: "Attendance rate", value: attendance.rate ?? 0, suffix: "%", icon: CalendarCheck, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/student/attendance" },
-    { label: "Assignments submitted", value: submittedCount, suffix: `/${assignments.length}`, icon: ClipboardList, tone: "bg-[#e3a94f]/15 text-[#a8701f] dark:text-[#edc283]", href: "/student/assignments" },
+    { label: "Assignments submitted", value: submittedCount, suffix: `/${assignments.length}`, icon: ClipboardList, tone: "bg-[#F2BE55]/15 text-[#a8701f] dark:text-[#edc283]", href: "/student/assignments" },
     { label: "Academic average", value: data?.academicAvg ?? 0, suffix: data?.academicAvg != null ? "%" : "", icon: TrendingUp, tone: "bg-[#7c6bb8]/12 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/student/attendance" },
     { label: "Project progress", value: projectProgress, suffix: "%", icon: FolderKanban, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/student/projects" },
   ];
@@ -135,7 +135,7 @@ export default function StudentOverview() {
       <div className="dash-hero relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-32px_rgba(23,105,224,0.75)] sm:p-8">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-royal/40 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
@@ -252,7 +252,7 @@ export default function StudentOverview() {
                   <span className="font-display text-base font-extrabold text-primary">{data?.academicAvg != null ? `${data.academicAvg}%` : "—"}</span>
                 </div>
                 <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-light-blue">
-                  <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#e3a94f]" initial={reduce ? { width: `${data?.academicAvg ?? 0}%` } : { width: 0 }} animate={{ width: `${data?.academicAvg ?? 0}%` }} transition={{ duration: 1.1, ease: EASE }} />
+                  <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#F2BE55]" initial={reduce ? { width: `${data?.academicAvg ?? 0}%` } : { width: 0 }} animate={{ width: `${data?.academicAvg ?? 0}%` }} transition={{ duration: 1.1, ease: EASE }} />
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 text-xs text-muted">
                   <span>{gradedAssignments} graded assignment{gradedAssignments === 1 ? "" : "s"}</span>
@@ -268,7 +268,7 @@ export default function StudentOverview() {
                   <div className="mt-3 space-y-2.5">
                     {mentors.map((m) => (
                       <div key={m._id} className="flex items-center gap-3 rounded-xl border border-border bg-bg/50 px-3.5 py-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e3a94f] to-[#edbd6c] text-xs font-extrabold text-[#0B1F3A]">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F2BE55] to-[#edbd6c] text-xs font-extrabold text-[#0B1F3A]">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-primary">{m.name}</p>
                           <p className="truncate text-xs text-muted">{m.profile?.designation || "Mentor"}{m.profile?.department ? ` · ${m.profile.department}` : ""}</p>
@@ -311,7 +311,7 @@ export default function StudentOverview() {
                       <p className="truncate text-sm font-bold text-primary group-hover:text-royal-dark dark:group-hover:text-royal">{a.title}</p>
                       <p className="mt-0.5 text-xs text-muted">{a.dueDate ? new Date(a.dueDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "No deadline"} · {meta.label}</p>
                     </div>
-                    <span className={`badge hidden sm:inline-flex ${meta.overdue ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : meta.urgent ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.label.split(" ")[0]}</span>
+                    <span className={`badge hidden sm:inline-flex ${meta.overdue ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : meta.urgent ? "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.label.split(" ")[0]}</span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
                   </Link>
                 );

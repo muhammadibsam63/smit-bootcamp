@@ -6,7 +6,7 @@ import { formatTime } from "@/lib/attendance";
 
 const STATUSES = [
   { key: "present", label: "Present", chip: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", dot: "bg-[#16A36A]", active: "bg-[#16A36A] text-white border-[#16A36A] shadow-sm" },
-  { key: "late", label: "Late", chip: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]", dot: "bg-[#e3a94f]", active: "bg-[#e3a94f] text-[#0B1F3A] border-[#e3a94f] shadow-sm" },
+  { key: "late", label: "Late", chip: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]", dot: "bg-[#F2BE55]", active: "bg-[#F2BE55] text-[#0B1F3A] border-[#F2BE55] shadow-sm" },
   { key: "absent", label: "Absent", chip: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", dot: "bg-[#c94747]", active: "bg-[#c94747] text-white border-[#c94747] shadow-sm" },
   { key: "excused", label: "Excused", chip: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]", dot: "bg-[#7c6bb8]", active: "bg-[#7c6bb8] text-white border-[#7c6bb8] shadow-sm" },
 ] as const;

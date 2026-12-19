@@ -7,7 +7,7 @@ import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 const cardGradients = [
   "from-[#0B1F3A] via-[#1256B8] to-[#1769E0]",
   "from-[#1256B8] via-[#1769E0] to-[#5aa0dc]",
-  "from-[#123c78] via-[#1256B8] to-[#e3a94f]",
+  "from-[#123c78] via-[#1256B8] to-[#F2BE55]",
 ];
 
 function bootcampIcon(name: string) {

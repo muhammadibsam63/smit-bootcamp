@@ -59,8 +59,8 @@ export default function SecurityCenterPage() {
     { label: "Successful logins (24h)", value: s.logins24h ?? 0, icon: LogIn, tone: "bg-[#16A36A]/12 text-[#16A36A]" },
     { label: "Failed logins (24h)", value: s.failedLogins24h ?? 0, icon: ShieldAlert, tone: "bg-[#c94747]/12 text-[#c94747]" },
     { label: "Active QR challenges", value: s.activeQrChallenges ?? 0, icon: Fingerprint, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0]" },
-    { label: "Pending invitations", value: s.pendingInvitations ?? 0, icon: Mail, tone: "bg-[#e3a94f]/18 text-[#a8701f]" },
-    { label: "Pending OTPs", value: s.pendingVerifications ?? 0, icon: KeyRound, tone: "bg-[#e3a94f]/18 text-[#a8701f]" },
+    { label: "Pending invitations", value: s.pendingInvitations ?? 0, icon: Mail, tone: "bg-[#F2BE55]/18 text-[#a8701f]" },
+    { label: "Pending OTPs", value: s.pendingVerifications ?? 0, icon: KeyRound, tone: "bg-[#F2BE55]/18 text-[#a8701f]" },
     { label: "Emails delivered (all time)", value: s.emailSent ?? 0, icon: Activity, tone: "bg-[#16A36A]/12 text-[#16A36A]" },
     { label: "Emails failed (all time)", value: s.emailFailed ?? 0, icon: XCircle, tone: "bg-[#c94747]/12 text-[#c94747]" },
   ];
@@ -105,7 +105,7 @@ export default function SecurityCenterPage() {
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Email delivery (Brevo)</p>
-            {data?.emailProvider?.configured ? <CheckCircle2 className="h-5 w-5 text-[#16A36A]" /> : <AlertTriangle className="h-5 w-5 text-[#e3a94f]" />}
+            {data?.emailProvider?.configured ? <CheckCircle2 className="h-5 w-5 text-[#16A36A]" /> : <AlertTriangle className="h-5 w-5 text-[#F2BE55]" />}
           </div>
           <p className={`mt-2 font-display text-lg font-extrabold ${data?.emailProvider?.configured ? "text-[#16A36A]" : "text-[#a8701f]"}`}>{data?.emailProvider?.configured ? "Configured" : "Not configured"}</p>
           <p className="mt-1 text-xs text-muted">From: {data?.emailProvider?.from}</p>
@@ -131,7 +131,7 @@ export default function SecurityCenterPage() {
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Your MFA</p>
-            {s.currentUserMfa ? <ShieldCheck className="h-5 w-5 text-[#16A36A]" /> : <ShieldAlert className="h-5 w-5 text-[#e3a94f]" />}
+            {s.currentUserMfa ? <ShieldCheck className="h-5 w-5 text-[#16A36A]" /> : <ShieldAlert className="h-5 w-5 text-[#F2BE55]" />}
           </div>
           <p className={`mt-2 font-display text-lg font-extrabold ${s.currentUserMfa ? "text-[#16A36A]" : "text-[#a8701f]"}`}>{s.currentUserMfa ? "Enabled" : "Not enabled"}</p>
           <p className="mt-1 text-xs text-muted">Manage authenticator MFA from your account settings.</p>
@@ -227,7 +227,7 @@ export default function SecurityCenterPage() {
       {/* Suspicious + HR MFA */}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card p-5 sm:p-6">
-          <h3 className="flex items-center gap-2 font-display text-[16px] font-bold text-primary"><AlertTriangle className="h-4 w-4 text-[#e3a94f]" /> Suspicious patterns</h3>
+          <h3 className="flex items-center gap-2 font-display text-[16px] font-bold text-primary"><AlertTriangle className="h-4 w-4 text-[#F2BE55]" /> Suspicious patterns</h3>
           <p className="mt-1 text-xs text-muted">IPs with 5+ failed attempts in 24h; emails with 10+ failed attempts in 7 days.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>

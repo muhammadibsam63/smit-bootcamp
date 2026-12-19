@@ -8,7 +8,7 @@ import { ResourceError } from "@/components/ui/ResourceError";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
 
-const PIE_COLORS = ["#1256B8", "#1769E0", "#e3a94f", "#16A36A", "#7c6bb8", "#c94747", "#5aa0dc"];
+const PIE_COLORS = ["#1256B8", "#1769E0", "#F2BE55", "#16A36A", "#7c6bb8", "#c94747", "#5aa0dc"];
 
 export default function HrOverview() {
   const [stats, setStats] = useState<any>(null);
@@ -32,13 +32,13 @@ export default function HrOverview() {
   const cards = [
     { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/hr/users" },
     { label: "Present Today", value: stats?.todayAttendance?.present ?? 0, icon: UserCheck, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/attendance" },
-    { label: "Late Today", value: stats?.todayAttendance?.late ?? 0, icon: Clock3, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/attendance" },
+    { label: "Late Today", value: stats?.todayAttendance?.late ?? 0, icon: Clock3, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/attendance" },
     { label: "Absent Today", value: stats?.todayAttendance?.absent ?? 0, icon: UserX, tone: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", href: "/hr/attendance" },
-    { label: "Mentors", value: t.mentors ?? 0, icon: GraduationCap, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/users" },
+    { label: "Mentors", value: t.mentors ?? 0, icon: GraduationCap, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/users" },
     { label: "Staff", value: t.staff ?? 0, icon: UserPlus, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/users" },
     { label: "Bootcamps", value: t.bootcamps ?? 0, icon: BookOpen, tone: "bg-[#1769E0]/12 text-[#1256B8] dark:text-[#7bb3e6]", href: "/hr/bootcamps" },
     { label: "Batches", value: t.batches ?? 0, icon: Layers, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/hr/batches" },
-    { label: "Applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/applications" },
+    { label: "Applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/applications" },
     { label: "Enrollments", value: t.enrollments ?? 0, icon: FileText, tone: "bg-[#5aa0dc]/18 text-[#1256B8] dark:text-[#8fc0ee]", href: "/hr/batches" },
     { label: "Certificates", value: t.certificates ?? 0, icon: Award, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/certificates" },
   ];
@@ -57,7 +57,7 @@ export default function HrOverview() {
     <div className="space-y-6 sm:space-y-7">
       <ResourceError error={error} onRetry={() => { setLoading(true); setError(""); setReloadKey((k) => k + 1); }} />
       <div className="dash-hero relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-30px_rgba(23,105,224,0.75)] sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />
@@ -230,7 +230,7 @@ export default function HrOverview() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={a.student.avatarUrl} alt="" className="h-9 w-9 rounded-xl object-cover" />
                   ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#c94747]/20 to-[#e3a94f]/20 font-display text-xs font-extrabold text-[#a83a3a]">{a.student.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#c94747]/20 to-[#F2BE55]/20 font-display text-xs font-extrabold text-[#a83a3a]">{a.student.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-primary">{a.student.name}</p>

@@ -268,7 +268,7 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
                                 <button title="Permanently delete" aria-label={`Permanently delete ${u.name}`} className="rounded-lg p-2 text-[#c94747] transition hover:bg-[#c94747]/12" onClick={() => setConfirm({ kind: "permanent_delete", user: u })}><Trash2 className="h-4 w-4" /></button>
                               </>
                             ) : u.status === "active" ? (
-                              <button title="Suspend account" aria-label={`Suspend ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#e3a94f]/15 hover:text-[#a8701f]" onClick={() => setConfirm({ kind: "suspend", user: u })}><Ban className="h-4 w-4" /></button>
+                              <button title="Suspend account" aria-label={`Suspend ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#F2BE55]/15 hover:text-[#a8701f]" onClick={() => setConfirm({ kind: "suspend", user: u })}><Ban className="h-4 w-4" /></button>
                             ) : u.status === "suspended" || u.status === "deactivated" ? (
                               <button title="Reactivate account" aria-label={`Reactivate ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#16A36A]/12 hover:text-[#16A36A]" onClick={() => setConfirm({ kind: "reactivate", user: u })}><UserCheck className="h-4 w-4" /></button>
                             ) : (

@@ -43,7 +43,7 @@ export default function StudentAttendance() {
   const cards = [
     { label: "Attendance rate", value: `${summary.rate}%`, icon: Percent, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
     { label: "Present", value: summary.present, icon: CheckCircle2, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" },
-    { label: "Late", value: summary.late, icon: Clock, tone: "bg-[#e3a94f]/18 text-[#96641c] dark:text-[#edc283]" },
+    { label: "Late", value: summary.late, icon: Clock, tone: "bg-[#F2BE55]/18 text-[#96641c] dark:text-[#edc283]" },
     { label: "Absent", value: summary.absent, icon: XCircle, tone: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" },
   ];
 
@@ -108,7 +108,7 @@ export default function StudentAttendance() {
                     <p className="text-sm font-semibold text-primary">{new Date(a.date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</p>
                     <p className="mt-0.5 text-xs text-muted">In {formatTime(a.checkInAt, timezone)} · Out {formatTime(a.checkOutAt, timezone)} · {a.workedMinutes ? formatMinutes(a.workedMinutes) : durationBetween(a.checkInAt, a.checkOutAt)}</p>
                   </div>
-                  <span className={`badge ${a.status === "present" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : a.status === "late" ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : a.status === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>{a.status}</span>
+                  <span className={`badge ${a.status === "present" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : a.status === "late" ? "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]" : a.status === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>{a.status}</span>
                 </div>
               ))}
             </div>

@@ -216,7 +216,7 @@ export function HrQrPanel() {
     { label: "Check-ins", value: today?.checkIns ?? 0, icon: LogIn, tone: "bg-[#1769E0]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
     { label: "Check-outs", value: today?.checkOuts ?? 0, icon: LogOut, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" },
     { label: "On time", value: today?.present ?? 0, icon: CheckCircle2, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
-    { label: "Late", value: today?.late ?? 0, icon: Clock3, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]" },
+    { label: "Late", value: today?.late ?? 0, icon: Clock3, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]" },
   ];
 
   return (
@@ -233,7 +233,7 @@ export function HrQrPanel() {
           </div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-              active ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-[#e3a94f]/20 text-[#a8701f] dark:text-[#edc283]"
+              active ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-[#F2BE55]/20 text-[#a8701f] dark:text-[#edc283]"
             }`}
             role="status"
             aria-live="polite"
@@ -247,7 +247,7 @@ export function HrQrPanel() {
           <div className="flex flex-col items-center">
             {/* QR frame */}
             <div className="relative w-full max-w-[19rem]">
-              <div className="pointer-events-none absolute -inset-2 rounded-[2rem] bg-gradient-to-br from-[#1769E0]/10 via-transparent to-[#e3a94f]/15 blur-xl" aria-hidden="true" />
+              <div className="pointer-events-none absolute -inset-2 rounded-[2rem] bg-gradient-to-br from-[#1769E0]/10 via-transparent to-[#F2BE55]/15 blur-xl" aria-hidden="true" />
               <div className={`relative rounded-[1.75rem] border-2 p-3 transition sm:p-4 ${active ? "border-royal/25 bg-white shadow-[0_22px_50px_-24px_rgba(23,105,224,0.65)]" : "border-border bg-white/60"}`}>
                 {/* corner accents */}
                 {active && (
@@ -304,7 +304,7 @@ export function HrQrPanel() {
                     </span>
                     <span
                       className={`inline-flex h-8 min-w-[3.4rem] items-center justify-center rounded-xl px-2 font-display text-base font-extrabold tabular-nums ${
-                        urgent ? "bg-[#e3a94f]/20 text-[#a8701f] dark:text-[#edc283]" : "bg-light-blue text-royal-dark"
+                        urgent ? "bg-[#F2BE55]/20 text-[#a8701f] dark:text-[#edc283]" : "bg-light-blue text-royal-dark"
                       }`}
                       aria-label={`QR expires in ${remaining} seconds`}
                     >
@@ -313,7 +313,7 @@ export function HrQrPanel() {
                   </div>
                   <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-light-blue" role="progressbar" aria-valuemin={0} aria-valuemax={ttl} aria-valuenow={remaining}>
                     <div
-                      className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${urgent ? "bg-gradient-to-r from-[#e3a94f] to-[#d08a2f]" : "bg-gradient-to-r from-[#1256B8] to-[#1769E0]"}`}
+                      className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${urgent ? "bg-gradient-to-r from-[#F2BE55] to-[#d08a2f]" : "bg-gradient-to-r from-[#1256B8] to-[#1769E0]"}`}
                       style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }}
                     />
                   </div>
@@ -478,7 +478,7 @@ export function HrQrPanel() {
                 <p className="text-[13px] leading-relaxed">{text}</p>
               </div>
             ))}
-            <div className="mt-3 rounded-2xl bg-[#e3a94f]/15 px-3.5 py-3 text-xs leading-relaxed text-[#8a5a16] dark:text-[#edc283]">
+            <div className="mt-3 rounded-2xl bg-[#F2BE55]/15 px-3.5 py-3 text-xs leading-relaxed text-[#8a5a16] dark:text-[#edc283]">
               The QR code rotates only after a successful student scan or when the timer runs out. Students who cannot scan can use the Check In / Check Out buttons in their own portal (GPS applies there only if HR enables it).
             </div>
           </div>

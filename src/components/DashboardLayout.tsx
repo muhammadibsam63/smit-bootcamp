@@ -16,7 +16,7 @@ export type DashRole = "hr" | "staff" | "mentor" | "student";
 const ROLE_META: Record<DashRole, { label: string; sub: string; avatar: string; ring: string }> = {
   hr: { label: "HR Command Center", sub: "People, academics & operations", avatar: "from-[#1256B8] to-[#1769E0]", ring: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
   staff: { label: "Staff Workspace", sub: "Admissions, students & support", avatar: "from-[#16A36A] to-[#3aab88]", ring: "bg-[#16A36A]/10 text-[#16A36A] dark:text-[#6fd0b1]" },
-  mentor: { label: "Mentor Studio", sub: "Batches, teaching & grading", avatar: "from-[#d3953a] to-[#e3a94f]", ring: "bg-[#e3a94f]/15 text-[#a8701f] dark:text-[#ecc27f]" },
+  mentor: { label: "Mentor Studio", sub: "Batches, teaching & grading", avatar: "from-[#d3953a] to-[#F2BE55]", ring: "bg-[#F2BE55]/15 text-[#a8701f] dark:text-[#ecc27f]" },
   student: { label: "Student Portal", sub: "Your learning journey", avatar: "from-[#1256B8] to-[#1769E0]", ring: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
 };
 
@@ -166,7 +166,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
         <main className="relative flex-1 overflow-hidden p-3.5 sm:p-5 md:p-6 lg:p-8">
           <div className="pointer-events-none absolute inset-0 bg-dots opacity-40" aria-hidden="true" />
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#1769E0]/8 blur-3xl" aria-hidden="true" />
-          <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[#e3a94f]/8 blur-3xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[#F2BE55]/8 blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto w-full max-w-7xl">
             <PageTransition>{children}</PageTransition>
           </div>

@@ -5,13 +5,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LifeBuoy, Send, Loader2, CheckCircle2, AlertCircle, MessageSquare, Clock, ArrowRight, Wrench, ShieldQuestion } from "lucide-react";
 
 const STATUS_STYLE: Record<string, string> = {
-  open: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]",
+  open: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]",
   in_progress: "bg-light-blue text-royal-dark dark:text-royal",
   resolved: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]",
   closed: "bg-border text-muted",
 };
 const STATUS_LABEL: Record<string, string> = { open: "Open", in_progress: "In progress", resolved: "Resolved", closed: "Closed" };
-const PRIORITY_STYLE: Record<string, string> = { high: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", medium: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]", low: "bg-light-blue text-royal-dark dark:text-royal" };
+const PRIORITY_STYLE: Record<string, string> = { high: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", medium: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]", low: "bg-light-blue text-royal-dark dark:text-royal" };
 
 export default function StudentHelp() {
   const [items, setItems] = useState<any[]>([]);

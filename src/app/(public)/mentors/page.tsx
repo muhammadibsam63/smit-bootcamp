@@ -51,7 +51,7 @@ export default function Mentors() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={m.profile.avatarUrl} alt="" className="h-[4.5rem] w-[4.5rem] rounded-2xl object-cover shadow-lg ring-4 ring-card transition-transform duration-300 group-hover:scale-[1.04]" />
                       ) : (
-                        <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl bg-gradient-to-br from-[#e3a94f] to-[#edbd6c] font-display text-xl font-extrabold text-[#0B1F3A] shadow-lg ring-4 ring-card transition-transform duration-300 group-hover:scale-[1.04]">
+                        <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl bg-gradient-to-br from-[#F2BE55] to-[#edbd6c] font-display text-xl font-extrabold text-[#0B1F3A] shadow-lg ring-4 ring-card transition-transform duration-300 group-hover:scale-[1.04]">
                           {m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}
                         </span>
                       )}

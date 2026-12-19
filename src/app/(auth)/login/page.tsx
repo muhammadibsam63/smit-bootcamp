@@ -66,7 +66,7 @@ function LoginInner() {
       <aside className="dash-hero relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-dots opacity-25" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-28 -left-16 h-96 w-96 rounded-full bg-[#1769E0]/35 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <svg className="pointer-events-none absolute right-10 top-24 h-44 w-44 text-white/15 animate-spin-slow" viewBox="0 0 100 100" fill="none" aria-hidden="true">
           <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 6" />
@@ -88,7 +88,7 @@ function LoginInner() {
               <motion.span key={w} className={`block ${i === 2 ? "relative inline-block text-[#f3c987]" : ""}`} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>
                 {w}
                 {i === 2 && (
-                  <svg className="absolute -bottom-1 left-0 h-3 w-full text-[#e3a94f]" viewBox="0 0 220 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                  <svg className="absolute -bottom-1 left-0 h-3 w-full text-[#F2BE55]" viewBox="0 0 220 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M3 9C50 3 150 2 217 7" stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
                   </svg>
                 )}
@@ -158,7 +158,7 @@ function LoginInner() {
       <main className="relative flex min-h-screen flex-col overflow-hidden bg-bg">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#1769E0]/12 blur-3xl animate-blob" />
-          <div className="absolute right-0 bottom-1/4 h-80 w-80 rounded-full bg-[#e3a94f]/10 blur-3xl animate-blob" style={{ animationDelay: "-5s" }} />
+          <div className="absolute right-0 bottom-1/4 h-80 w-80 rounded-full bg-[#F2BE55]/10 blur-3xl animate-blob" style={{ animationDelay: "-5s" }} />
           <div className="absolute inset-0 bg-grid opacity-40" />
           <div className="absolute inset-0 bg-dots opacity-35" />
         </div>
@@ -166,7 +166,7 @@ function LoginInner() {
         {/* Mobile / tablet header band */}
         <div className="dash-hero relative overflow-hidden px-5 pb-16 pt-5 text-white lg:hidden">
           <div className="pointer-events-none absolute inset-0 bg-dots opacity-25" aria-hidden="true" />
-          <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-[#e3a94f]/30 blur-2xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-[#F2BE55]/30 blur-2xl" aria-hidden="true" />
           <div className="pointer-events-none absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
           <div className="relative flex items-center justify-between gap-3">
             <Link href="/" className="flex items-center gap-2.5" aria-label="SMIT BOOTCAMP home">

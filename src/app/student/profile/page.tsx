@@ -216,7 +216,7 @@ export default function StudentProfile() {
       <div className="card overflow-hidden">
         <div className="relative h-24 bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0]">
           <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
-          <div className="absolute -right-6 -top-10 h-32 w-32 rounded-full bg-[#e3a94f]/30 blur-2xl" aria-hidden="true" />
+          <div className="absolute -right-6 -top-10 h-32 w-32 rounded-full bg-[#F2BE55]/30 blur-2xl" aria-hidden="true" />
         </div>
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
@@ -225,7 +225,7 @@ export default function StudentProfile() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="Profile photo" className="h-24 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-card" />
               ) : (
-                <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e3a94f] to-[#edbd6c] font-display text-2xl font-extrabold text-[#0B1F3A] shadow-xl ring-4 ring-card">{initials}</span>
+                <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F2BE55] to-[#edbd6c] font-display text-2xl font-extrabold text-[#0B1F3A] shadow-xl ring-4 ring-card">{initials}</span>
               )}
               <button type="button" onClick={() => fileRef.current?.click()} disabled={uploadPct != null} aria-label="Upload profile photo" className="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-royal-dark shadow-lg transition hover:bg-light-blue dark:text-royal">
                 {uploadPct != null ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}

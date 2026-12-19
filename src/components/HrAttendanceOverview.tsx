@@ -6,7 +6,7 @@ import { CalendarCheck, Users, UserCheck, UserX, Clock3, Palmtree, Hourglass, Pe
 const KPI_TONES = {
   blue: "bg-[#1769E0]/10 text-[#1256B8]",
   green: "bg-[#16A36A]/12 text-[#16A36A]",
-  amber: "bg-[#e3a94f]/18 text-[#a8701f]",
+  amber: "bg-[#F2BE55]/18 text-[#a8701f]",
   red: "bg-[#c94747]/12 text-[#c94747]",
   violet: "bg-[#7c6bb8]/14 text-[#5f4fa0]",
   teal: "bg-[#0ea5a4]/12 text-[#0e7c7b]",
@@ -89,7 +89,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
     if (!c || total === 0) return key === today ? "border-royal/50 bg-light-blue/70" : "border-border bg-bg/40";
     const rate = (c.present + c.late + c.halfDay) / total;
     if (rate >= 0.8) return "border-[#16A36A]/40 bg-[#16A36A]/15";
-    if (rate >= 0.5) return "border-[#e3a94f]/50 bg-[#e3a94f]/20";
+    if (rate >= 0.5) return "border-[#F2BE55]/50 bg-[#F2BE55]/20";
     return "border-[#c94747]/40 bg-[#c94747]/12";
   };
 
@@ -171,7 +171,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
                 <AreaChart data={data.trend} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="gPresent" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#16A36A" stopOpacity={0.35} /><stop offset="100%" stopColor="#16A36A" stopOpacity={0.02} /></linearGradient>
-                    <linearGradient id="gLate" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#e3a94f" stopOpacity={0.35} /><stop offset="100%" stopColor="#e3a94f" stopOpacity={0.02} /></linearGradient>
+                    <linearGradient id="gLate" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F2BE55" stopOpacity={0.35} /><stop offset="100%" stopColor="#F2BE55" stopOpacity={0.02} /></linearGradient>
                     <linearGradient id="gAbsent" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c94747" stopOpacity={0.28} /><stop offset="100%" stopColor="#c94747" stopOpacity={0.02} /></linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
@@ -179,7 +179,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12, fontSize: 12 }} />
                   <Area type="monotone" dataKey="present" stroke="#16A36A" fill="url(#gPresent)" strokeWidth={2} name="Present" />
-                  <Area type="monotone" dataKey="late" stroke="#e3a94f" fill="url(#gLate)" strokeWidth={2} name="Late" />
+                  <Area type="monotone" dataKey="late" stroke="#F2BE55" fill="url(#gLate)" strokeWidth={2} name="Late" />
                   <Area type="monotone" dataKey="absent" stroke="#c94747" fill="url(#gAbsent)" strokeWidth={2} name="Absent" />
                 </AreaChart>
               </ResponsiveContainer>
@@ -187,7 +187,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
           </div>
           <div className="mt-2 flex flex-wrap justify-center gap-4 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#16A36A]" /> Present</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#e3a94f]" /> Late</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F2BE55]" /> Late</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#c94747]" /> Absent</span>
           </div>
         </div>
@@ -226,7 +226,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-[10.5px] text-muted">
             <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#16A36A]/30" /> High (80%+)</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#e3a94f]/40" /> Medium</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#F2BE55]/40" /> Medium</span>
             <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#c94747]/30" /> Low (&lt;50%)</span>
           </div>
         </div>

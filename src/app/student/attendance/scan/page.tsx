@@ -60,7 +60,7 @@ function ScanAttendancePageInner() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center px-3 py-8 sm:px-4 sm:py-10">
         <div className="card relative w-full max-w-md overflow-hidden p-6 text-center sm:p-8">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0B1F3A] via-[#1769E0] to-[#e3a94f]" aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0B1F3A] via-[#1769E0] to-[#F2BE55]" aria-hidden="true" />
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg">
             <QrCode className="h-6 w-6" />
           </span>
@@ -90,7 +90,7 @@ function ScanAttendancePageInner() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-3 py-8 sm:px-4 sm:py-10">
       <div className="card relative w-full max-w-md overflow-hidden p-6 text-center sm:p-8">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0B1F3A] via-[#1769E0] to-[#e3a94f]" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0B1F3A] via-[#1769E0] to-[#F2BE55]" aria-hidden="true" />
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#c94747]/12 text-[#a83a3a]">
           <AlertCircle className="h-6 w-6" />
         </div>

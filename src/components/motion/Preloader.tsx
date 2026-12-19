@@ -81,7 +81,7 @@ export function Preloader() {
         >
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#1769E0]/20 blur-3xl animate-blob" />
-            <div className="absolute -right-16 bottom-6 h-80 w-80 rounded-full bg-[#e3a94f]/20 blur-3xl animate-blob" style={{ animationDelay: "-5s" }} />
+            <div className="absolute -right-16 bottom-6 h-80 w-80 rounded-full bg-[#F2BE55]/20 blur-3xl animate-blob" style={{ animationDelay: "-5s" }} />
             <div className="absolute inset-0 bg-grid opacity-70" />
           </div>
 
@@ -127,7 +127,7 @@ export function Preloader() {
 
           <div className="relative mt-9 w-56 sm:w-64">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1256B8]/12">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#e3a94f]" style={{ width: `${progress}%` }} animate={{ width: `${progress}%` }} transition={{ duration: 0.45, ease: "easeOut" }} />
+              <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#F2BE55]" style={{ width: `${progress}%` }} animate={{ width: `${progress}%` }} transition={{ duration: 0.45, ease: "easeOut" }} />
             </div>
             <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-muted">
               <span>{progress < 68 ? "Preparing your campus…" : progress < 100 ? "Loading fonts and assets…" : "Ready"}</span>

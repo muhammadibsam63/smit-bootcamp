@@ -11,7 +11,7 @@ export function HeroIllustration() {
     <div className="relative mx-auto w-full max-w-[540px]" aria-hidden="true">
       {/* Soft backdrop shapes */}
       <div className="absolute -left-8 -top-6 h-40 w-40 rounded-full bg-[#1769E0]/20 blur-2xl animate-blob" />
-      <div className="absolute -bottom-8 -right-4 h-48 w-48 rounded-full bg-[#e3a94f]/25 blur-2xl animate-blob" style={{ animationDelay: "-6s" }} />
+      <div className="absolute -bottom-8 -right-4 h-48 w-48 rounded-full bg-[#F2BE55]/25 blur-2xl animate-blob" style={{ animationDelay: "-6s" }} />
       <svg className="absolute -right-6 -top-10 h-36 w-36 text-[#1769E0]/35 animate-spin-slow" viewBox="0 0 100 100" fill="none">
         <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7" />
       </svg>
@@ -20,7 +20,7 @@ export function HeroIllustration() {
       <motion.div className="relative rounded-[1.75rem] border border-white/70 bg-card/90 p-4 shadow-[0_32px_70px_-30px_rgba(40,104,168,0.55)] backdrop-blur sm:p-5 dark:border-border" initial={reduce ? false : { opacity: 0, y: 26, rotate: -1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#e57373]" /><span className="h-2.5 w-2.5 rounded-full bg-[#e3a94f]" /><span className="h-2.5 w-2.5 rounded-full bg-[#16A36A]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#e57373]" /><span className="h-2.5 w-2.5 rounded-full bg-[#F2BE55]" /><span className="h-2.5 w-2.5 rounded-full bg-[#16A36A]" />
           </div>
           <span className="rounded-full bg-light-blue px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-royal-dark dark:text-royal">Learning Workspace</span>
         </div>
@@ -94,7 +94,7 @@ export function HeroIllustration() {
       <motion.div className="absolute -top-5 right-8 hidden rounded-2xl border border-border bg-card/95 px-3 py-2.5 shadow-xl shadow-[#0B1F3A]/10 backdrop-blur sm:block" {...float(0.6, 8)}>
         <p className="text-[11px] font-semibold text-muted">Mentor feedback</p>
         <div className="mt-1 flex items-center gap-1">
-          {[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 w-5 rounded-full ${i < 4 ? "bg-[#e3a94f]" : "bg-border"}`} />)}
+          {[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 w-5 rounded-full ${i < 4 ? "bg-[#F2BE55]" : "bg-border"}`} />)}
         </div>
       </motion.div>
     </div>

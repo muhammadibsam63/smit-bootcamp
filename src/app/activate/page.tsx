@@ -81,7 +81,7 @@ function VerifyOtp({ vid }: { vid: string }) {
       <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-card)]">
         {done ? (
           <div className="text-center">
-            <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${done.emailSent ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-[#e3a94f]/18 text-[#a8701f]"}`}>
+            <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${done.emailSent ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-[#F2BE55]/18 text-[#a8701f]"}`}>
               {done.emailSent ? <CheckCircle2 className="h-7 w-7" /> : <AlertCircle className="h-7 w-7" />}
             </span>
             <h1 className="mt-4 font-display text-2xl font-extrabold text-primary">Email verified</h1>

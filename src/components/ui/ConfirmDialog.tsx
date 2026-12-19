@@ -43,8 +43,8 @@ export function ConfirmDialog({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, busy, onClose]);
 
-  const toneBtn = tone === "danger" ? "bg-[#c94747] text-white hover:brightness-105" : tone === "warning" ? "bg-[#e3a94f] text-[#0B1F3A] hover:brightness-105" : "btn-primary";
-  const toneIcon = tone === "danger" ? "bg-[#c94747]/12 text-[#c94747]" : tone === "warning" ? "bg-[#e3a94f]/18 text-[#a8701f]" : "bg-light-blue text-royal";
+  const toneBtn = tone === "danger" ? "bg-[#c94747] text-white hover:brightness-105" : tone === "warning" ? "bg-[#F2BE55] text-[#0B1F3A] hover:brightness-105" : "btn-primary";
+  const toneIcon = tone === "danger" ? "bg-[#c94747]/12 text-[#c94747]" : tone === "warning" ? "bg-[#F2BE55]/18 text-[#a8701f]" : "bg-light-blue text-royal";
   const locked = !!requireText && typed.trim() !== requireText.trim();
 
   const submit = async () => {

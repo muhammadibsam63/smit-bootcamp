@@ -57,7 +57,7 @@ const heroHighlights = [
 const cardGradients = [
   "from-[#0B1F3A] via-[#1256B8] to-[#1769E0]",
   "from-[#1256B8] via-[#1769E0] to-[#5aa0dc]",
-  "from-[#123c78] via-[#1256B8] to-[#e3a94f]",
+  "from-[#123c78] via-[#1256B8] to-[#F2BE55]",
 ];
 
 function bootcampIcon(name: string) {
@@ -107,7 +107,7 @@ export default function Home() {
       <section className="hero-glow relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-[#1769E0]/20 blur-3xl animate-blob" />
-          <div className="absolute right-0 top-0 h-[30rem] w-[30rem] rounded-full bg-[#e3a94f]/18 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
+          <div className="absolute right-0 top-0 h-[30rem] w-[30rem] rounded-full bg-[#F2BE55]/18 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
           <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#1256B8]/15 blur-3xl animate-blob" style={{ animationDelay: "-11s" }} />
         </div>
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true" />
@@ -360,7 +360,7 @@ export default function Home() {
 
       {/* ---------- TEACHING METHODOLOGY ---------- */}
       <section className="relative overflow-hidden border-y border-border/70 bg-light-blue/50">
-        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#e3a94f]/15 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#F2BE55]/15 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-royal/10 blur-3xl" aria-hidden="true" />
         <div className="container-page relative grid gap-12 py-16 md:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <Reveal>
@@ -376,7 +376,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-light-blue">
-                <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#e3a94f]" initial={reduce ? { width: "100%" } : { width: 0 }} whileInView={{ width: "100%" }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} />
+                <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#F2BE55]" initial={reduce ? { width: "100%" } : { width: 0 }} whileInView={{ width: "100%" }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} />
               </div>
             </div>
             <Link href="/about" className="btn btn-secondary mt-7">Our approach <ArrowRight className="h-4 w-4" /></Link>
@@ -594,7 +594,7 @@ export default function Home() {
       <section className="container-page pb-4 pt-16 md:pt-20">
         <Reveal>
           <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-14 text-center text-white shadow-[0_36px_80px_-36px_rgba(11,31,58,0.9)] md:px-14 md:py-16">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#e3a94f]/30 blur-3xl animate-blob" aria-hidden="true" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
             <svg className="pointer-events-none absolute -right-10 top-8 h-44 w-44 text-white/10 animate-spin-slow" viewBox="0 0 100 100" fill="none" aria-hidden="true">

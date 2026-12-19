@@ -7,7 +7,7 @@ const ORDER = ["proposed", "in_progress", "review", "completed"];
 const LABEL: Record<string, string> = { proposed: "Proposed", in_progress: "In progress", review: "In review", completed: "Completed" };
 const CHIP: Record<string, string> = {
   proposed: "bg-light-blue text-royal-dark dark:text-royal",
-  in_progress: "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]",
+  in_progress: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]",
   review: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]",
   completed: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]",
 };

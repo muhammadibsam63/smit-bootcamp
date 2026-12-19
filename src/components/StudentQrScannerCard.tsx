@@ -58,7 +58,7 @@ export function StudentQrScannerCard({
   const statusTone = checkedOut
     ? "bg-[#16A36A]/20 text-[#b9f3dd]"
     : checkedIn
-      ? "bg-[#e3a94f]/25 text-[#fbe2b5]"
+      ? "bg-[#F2BE55]/25 text-[#fbe2b5]"
       : "bg-white/12 text-white/80";
 
   const handleSuccess = (result: QrScanResult) => {
@@ -75,7 +75,7 @@ export function StudentQrScannerCard({
     >
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
       <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#1769E0]/40 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#e3a94f]/25 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#F2BE55]/25 blur-3xl" aria-hidden="true" />
 
       <div className="relative grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
         {/* Left: scanner call to action */}

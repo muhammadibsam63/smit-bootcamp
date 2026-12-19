@@ -168,7 +168,7 @@ export default function StudentAssignments() {
                         ) : sub ? (
                           <span className="badge bg-light-blue text-royal-dark dark:text-royal"><CheckCircle2 className="h-3 w-3" /> Submitted</span>
                         ) : (
-                          <span className={`badge ${meta.overdue ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : meta.urgent ? "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.text}</span>
+                          <span className={`badge ${meta.overdue ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : meta.urgent ? "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.text}</span>
                         )}
                       </div>
                       {a.description && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{a.description}</p>}

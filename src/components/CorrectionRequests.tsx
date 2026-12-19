@@ -134,7 +134,7 @@ export function CorrectionRequests({ mode, onReviewed }: { mode: Mode; onReviewe
                       <button onClick={() => review(c._id, "rejected")} disabled={busyId === c._id} className="btn btn-secondary btn-sm"><XCircle className="h-3.5 w-3.5" /> Reject</button>
                     </>
                   ) : (
-                    <span className={`badge ${c.status === "approved" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : c.status === "rejected" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#e3a94f]/20 text-[#96641c] dark:text-[#edc283]"}`}>{c.status}</span>
+                    <span className={`badge ${c.status === "approved" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : c.status === "rejected" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]"}`}>{c.status}</span>
                   )}
                 </div>
               </div>

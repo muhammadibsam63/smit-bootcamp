@@ -446,7 +446,7 @@ export function StudentScannerModal({
             disabled={!canTorch || !active || submitting}
             aria-pressed={torchOn}
             aria-label={torchOn ? "Turn flashlight off" : "Turn flashlight on"}
-            className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-35 ${torchOn ? "bg-[#e3a94f] text-[#0B1F3A]" : "bg-white/10 text-white hover:bg-white/20"}`}
+            className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-35 ${torchOn ? "bg-[#F2BE55] text-[#0B1F3A]" : "bg-white/10 text-white hover:bg-white/20"}`}
           >
             {torchOn ? <Zap className="h-4.5 w-4.5" /> : <ZapOff className="h-4.5 w-4.5" />}
             {canTorch ? (torchOn ? "Light on" : "Flashlight") : "No flashlight"}

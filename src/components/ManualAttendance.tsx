@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 const STATUSES = [
   { key: "present", label: "Present", active: "bg-[#16A36A] text-white border-[#16A36A]", dot: "bg-[#16A36A]" },
-  { key: "late", label: "Late", active: "bg-[#e3a94f] text-[#0B1F3A] border-[#e3a94f]", dot: "bg-[#e3a94f]" },
+  { key: "late", label: "Late", active: "bg-[#F2BE55] text-[#0B1F3A] border-[#F2BE55]", dot: "bg-[#F2BE55]" },
   { key: "absent", label: "Absent", active: "bg-[#c94747] text-white border-[#c94747]", dot: "bg-[#c94747]" },
   { key: "leave", label: "Leave", active: "bg-[#7c6bb8] text-white border-[#7c6bb8]", dot: "bg-[#7c6bb8]" },
   { key: "half_day", label: "Half day", active: "bg-[#0ea5a4] text-white border-[#0ea5a4]", dot: "bg-[#0ea5a4]" },

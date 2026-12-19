@@ -113,7 +113,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
   return (
     <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-5 text-white shadow-[0_28px_60px_-28px_rgba(40,104,168,0.85)] sm:p-6">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
-      <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#e3a94f]/30 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#F2BE55]/30 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-white/10 blur-3xl" aria-hidden="true" />
 
       <div className="relative flex flex-wrap items-start justify-between gap-3">
@@ -195,7 +195,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
         ) : checkedIn ? (
           <motion.button
             onClick={() => act("check-out")} disabled={busy} whileTap={reduce ? undefined : { scale: 0.985 }}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#e3a94f] to-[#eec27d] text-[15px] font-bold text-[#0B1F3A] shadow-lg shadow-black/10 transition hover:brightness-[1.04] disabled:opacity-70"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F2BE55] to-[#eec27d] text-[15px] font-bold text-[#0B1F3A] shadow-lg shadow-black/10 transition hover:brightness-[1.04] disabled:opacity-70"
           >
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {phase === "locating" ? "Getting location…" : "Saving check-out…"}</> : <><LogOut className="h-4.5 w-4.5" /> Check Out</>}
           </motion.button>

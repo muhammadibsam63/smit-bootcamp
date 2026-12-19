@@ -1,7 +1,7 @@
 /* SMIT BOOTCAMP service worker.
    Only public static assets and the offline page are cached.
    Never cache /api, dashboards, notifications or uploaded files. */
-const CACHE = "smit-static-v1";
+const CACHE = "smit-static-v2";
 const PRIVATE = ["/api/", "/hr", "/staff", "/mentor", "/student", "/notifications", "/uploads/", "/login", "/apply"];
 const PRECACHE = ["/offline", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 

@@ -24,7 +24,7 @@ export default function MentorOverview() {
   const cards = [
     { label: "My batches", value: batches.length, icon: Layers, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/mentor/batches" },
     { label: "Enrollments", value: enrollments.length, icon: Users, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/mentor/students" },
-    { label: "Assignments", value: assignments.length, icon: ClipboardList, tone: "bg-[#e3a94f]/18 text-[#a8701f] dark:text-[#edc283]", href: "/mentor/assignments" },
+    { label: "Assignments", value: assignments.length, icon: ClipboardList, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/mentor/assignments" },
     { label: "Active batches", value: batches.filter((b) => b.status === "active").length, icon: CalendarCheck, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/mentor/batches" },
   ];
   const actions = [

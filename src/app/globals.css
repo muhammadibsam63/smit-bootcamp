@@ -7,8 +7,8 @@
   --color-royal: #1769E0;
   --color-royal-dark: #1256B8;
   --color-primary: #0B1F3A;
-  --color-accent: #e3a94f;
-  --color-accent-dark: #c98f36;
+  --color-accent: #F2BE55;
+  --color-accent-dark: #D9A84A;
   --color-light-blue: #EAF2FF;
   --color-success: #16A36A;
   --color-bg: #F4F6FA;
@@ -132,7 +132,7 @@ h1, h2, h3, h4, h5, .font-display {
   .btn-danger:hover:not(:disabled) { filter: brightness(1.05); }
   .btn-ghost { background: transparent; color: var(--color-primary); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-light-blue); }
-  .btn-accent { background: linear-gradient(135deg, #e3a94f, #f2c97d); color: #0B1F3A; box-shadow: 0 12px 24px -12px rgba(201, 143, 54, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .btn-accent { background: linear-gradient(135deg, #F2BE55, #f2c97d); color: #0B1F3A; box-shadow: 0 12px 24px -12px rgba(201, 143, 54, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
   .btn-accent:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); box-shadow: 0 16px 30px -12px rgba(201, 143, 54, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
   .btn-white { background: #fff; color: #1256B8; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35); }
   .btn-white:hover:not(:disabled) { background: #f2f7fd; transform: translateY(-1px); }

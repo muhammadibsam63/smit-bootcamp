@@ -115,7 +115,7 @@ export function MyQrCard({ onChanged }: { onChanged?: () => void }) {
         </AnimatePresence>
 
         {checkoutLocked && (
-          <p role="status" className="mt-4 flex w-full items-start gap-2 rounded-xl bg-[#e3a94f]/15 px-3.5 py-2.5 text-xs font-medium text-[#8a5a16] dark:text-[#edc283]">
+          <p role="status" className="mt-4 flex w-full items-start gap-2 rounded-xl bg-[#F2BE55]/15 px-3.5 py-2.5 text-xs font-medium text-[#8a5a16] dark:text-[#edc283]">
             <Timer className="mt-0.5 h-4 w-4 shrink-0" />
             <span>Your checkout becomes available after completing {minHours} hour{minHours === 1 ? "" : "s"}.{checkout?.eligibleAt ? ` Available at ${new Date(checkout.eligibleAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true })}.` : ""}</span>
           </p>

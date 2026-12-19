@@ -346,7 +346,7 @@ export default function BatchesPage() {
             </p>
           )}
 
-          {drawerBatch?.status === "archived" && <p className="rounded-xl bg-[#e3a94f]/15 px-3.5 py-2.5 text-xs text-[#8a5a16]"><Ban className="mr-1 inline h-3.5 w-3.5" /> This batch is archived. Restore it from Edit to change enrollment.</p>}
+          {drawerBatch?.status === "archived" && <p className="rounded-xl bg-[#F2BE55]/15 px-3.5 py-2.5 text-xs text-[#8a5a16]"><Ban className="mr-1 inline h-3.5 w-3.5" /> This batch is archived. Restore it from Edit to change enrollment.</p>}
 
           {rosterLoading ? <Spinner /> : rosterError ? <p role="alert" className="text-sm text-[#a83a3a]">{rosterError}</p> : rows.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">
@@ -375,7 +375,7 @@ export default function BatchesPage() {
                       <p className="truncate text-sm font-semibold text-primary">{st.name}</p>
                       <p className="truncate text-xs text-muted">{st.email}</p>
                     </div>
-                    {st.currentBatchId && drawerTab === "add" && <span className="shrink-0 rounded-full bg-[#e3a94f]/20 px-2 py-0.5 text-[10.5px] font-semibold text-[#8a5a16]">In another batch</span>}
+                    {st.currentBatchId && drawerTab === "add" && <span className="shrink-0 rounded-full bg-[#F2BE55]/20 px-2 py-0.5 text-[10.5px] font-semibold text-[#8a5a16]">In another batch</span>}
                     <Badge status={st.status || "active"}>{st.status === "active" ? "Active" : st.status || "—"}</Badge>
                   </label>
                 ))}

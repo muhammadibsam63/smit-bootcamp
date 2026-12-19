@@ -230,7 +230,7 @@ export function QrScannerPanel() {
                     <p className="truncate text-xs text-muted">{result.user.email}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                       <span className="chip capitalize">{result.user.role}</span>
-                      <span className={`badge ${result.action === "check_in" ? "bg-[#1769E0]/12 text-royal-dark" : "bg-[#e3a94f]/20 text-[#a8701f]"}`}>
+                      <span className={`badge ${result.action === "check_in" ? "bg-[#1769E0]/12 text-royal-dark" : "bg-[#F2BE55]/20 text-[#a8701f]"}`}>
                         {result.action === "check_in" ? "Checked in" : "Checked out"} · {result.status.replace(/_/g, " ")}
                       </span>
                       <span className="inline-flex items-center gap-1 text-muted">
