@@ -12,6 +12,8 @@ export interface IAttendanceSettings extends Document {
   geofenceEnabled: boolean;
   /** When true, QR and self check-in/out are rejected outside the configured shift window. */
   enforceShiftWindow: boolean;
+  /** When true, students may use the portal Check In / Check Out buttons as an alternative to QR. */
+  manualAttendanceEnabled: boolean;
   campusId?: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -26,6 +28,7 @@ const AttendanceSettingsSchema = new Schema<IAttendanceSettings>(
     minWorkedMinutes: { type: Number, default: 120, min: 0, max: 720 },
     geofenceEnabled: { type: Boolean, default: false },
     enforceShiftWindow: { type: Boolean, default: false },
+    manualAttendanceEnabled: { type: Boolean, default: true },
     campusId: { type: Schema.Types.ObjectId, ref: "Campus" },
   },
   { timestamps: true }

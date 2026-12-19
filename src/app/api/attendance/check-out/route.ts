@@ -31,6 +31,10 @@ export async function POST(req: NextRequest) {
       return fail(`Check-out is open during the shift only (${shift.startLabel} – ${shift.endLabel}).`, 409);
     }
 
+    if (s.role === "student" && !policy.manualAttendanceEnabled) {
+      return fail("Manual attendance is disabled by HR. Scan the attendance QR code instead.", 403);
+    }
+
     const existing = await Attendance.findOne({ studentId: s.id, date });
     const check = canCheckOut(existing, now, policy.minWorkedMinutes);
     if (!check.ok) return fail(check.reason || "You cannot check out now.", 400);

@@ -25,6 +25,7 @@ const schema = z.object({
   minWorkedMinutes: z.number().int().min(0).max(720).optional(),
   geofenceEnabled: z.boolean(),
   enforceShiftWindow: z.boolean().optional(),
+  manualAttendanceEnabled: z.boolean().optional(),
   campus: z.object({
     name: z.string().min(2).max(120),
     city: z.string().max(80).optional(),
@@ -68,6 +69,7 @@ export async function PATCH(req: NextRequest) {
     if (data.minWorkedMinutes !== undefined) settingsDoc.minWorkedMinutes = data.minWorkedMinutes;
     settingsDoc.geofenceEnabled = data.geofenceEnabled;
     if (data.enforceShiftWindow !== undefined) settingsDoc.enforceShiftWindow = data.enforceShiftWindow;
+    if (data.manualAttendanceEnabled !== undefined) settingsDoc.manualAttendanceEnabled = data.manualAttendanceEnabled;
     settingsDoc.campusId = campusId;
     await settingsDoc.save();
 

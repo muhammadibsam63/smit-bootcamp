@@ -21,6 +21,7 @@ export interface Policy {
   minWorkedMinutes: number;
   geofenceEnabled: boolean;
   enforceShiftWindow: boolean;
+  manualAttendanceEnabled: boolean;
   campus: PolicyCampus | null;
 }
 
@@ -45,6 +46,7 @@ export async function getPolicy(): Promise<{ settingsDoc: any; policy: Policy }>
       minWorkedMinutes: settingsDoc.minWorkedMinutes ?? DEFAULT_MIN_WORKED_MINUTES,
       geofenceEnabled: !!settingsDoc.geofenceEnabled,
       enforceShiftWindow: !!settingsDoc.enforceShiftWindow,
+      manualAttendanceEnabled: settingsDoc.manualAttendanceEnabled !== false,
       campus,
     },
   };

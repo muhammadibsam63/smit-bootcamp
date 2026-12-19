@@ -19,6 +19,7 @@ let student1: SessionUser;
 let student2: SessionUser;
 let student3: SessionUser;
 let unenrolled: SessionUser;
+let studentNoBatch: SessionUser;
 let batchId: string;
 let hrUser: SessionUser;
 
@@ -49,6 +50,7 @@ beforeAll(async () => {
   student2 = await mkUser("qa-s2@smit.test", "Bilal Student", "student");
   student3 = await mkUser("qa-s3@smit.test", "Sana Student", "student");
   unenrolled = await mkUser("qa-s4@smit.test", "Unenrolled Student", "student");
+  studentNoBatch = await mkUser("qa-s5@smit.test", "Inactive Batch Student", "student");
 
   const bootcamp = await Bootcamp.create({ name: "QA Bootcamp", slug: `qa-bootcamp-${Date.now()}`, status: "published" });
   const batch = await Batch.create({ bootcampId: bootcamp._id, name: "QA Batch", code: `QA-${Date.now()}`, status: "active" });
@@ -56,6 +58,8 @@ beforeAll(async () => {
   for (const s of [student1, student2, student3]) {
     await Enrollment.create({ studentId: s.id, batchId: batch._id, status: "active" });
   }
+  const archivedBatch = await Batch.create({ bootcampId: bootcamp._id, name: "QA Archived Batch", code: `QAA-${Date.now()}`, status: "archived" });
+  await Enrollment.create({ studentId: studentNoBatch.id, batchId: archivedBatch._id, status: "active" });
 });
 
 afterAll(async () => {
@@ -96,6 +100,18 @@ describe("automatic attendance QR rotation", () => {
     expect(activeAfter?._id.toString()).toBe(activeBefore!._id.toString());
   });
 
+  it("rejects a student whose batch is not active without rotating the QR", async () => {
+    const activeBefore = await AttendanceQrSession.findOne({ issuedBy: hrId, status: "active" }).lean();
+    const res = await scan(studentNoBatch, activeBefore!.token);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.status).toBe(403);
+      expect(res.message).toMatch(/no active batch/i);
+    }
+    const activeAfter = await AttendanceQrSession.findOne({ issuedBy: hrId, status: "active" }).lean();
+    expect(activeAfter?._id.toString()).toBe(activeBefore!._id.toString());
+  });
+
   it("records check-in, consumes the token, and rotates the QR automatically", async () => {
     const session = await AttendanceQrSession.findOne({ issuedBy: hrId, status: "active" }).lean();
     const res = await scan(student1, session!.token);
@@ -104,6 +120,12 @@ describe("automatic attendance QR rotation", () => {
     expect(res.data.action).toBe("check_in");
     expect(["present", "late"]).toContain(res.data.status);
     expect(res.data.nextAction).toBe("check_out");
+    expect(res.data.student?.name).toBe("Ayesha Student");
+    expect(res.data.student?.studentId).toMatch(/^SMIT-[A-Z0-9]{6}$/);
+    expect(res.data.batch?.name).toBe("QA Batch");
+    expect(res.data.bootcamp?.name).toBe("QA Bootcamp");
+    expect(res.data.method).toBe("qr");
+    expect(res.data.timezone).toBe("Asia/Karachi");
 
     const old = await AttendanceQrSession.findById(session!._id).lean();
     expect(old?.status).toBe("consumed");
@@ -129,6 +151,9 @@ describe("automatic attendance QR rotation", () => {
     expect(state.session?.id).toBe(res.data.nextSessionId);
     expect(state.session?.url).toContain("/student/attendance/scan?token=");
     expect(state.recent[0]?.name).toBe("Ayesha Student");
+    expect(state.recent[0]?.studentId).toMatch(/^SMIT-[A-Z0-9]{6}$/);
+    expect(state.recent[0]?.batch).toBe("QA Batch");
+    expect(state.recent[0]?.method).toBe("qr");
     expect(state.recent[0]?.action).toBe("check_in");
     expect(state.today.checkIns).toBeGreaterThanOrEqual(1);
   });

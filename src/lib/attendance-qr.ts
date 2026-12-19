@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { connectDB } from "@/lib/db";
 import { Attendance } from "@/lib/models/Attendance";
 import { AttendanceEvent, AttendanceQrSession } from "@/lib/models/AttendanceEvents";
-import { Enrollment } from "@/lib/models/Academic";
+import { Enrollment, Batch, Bootcamp } from "@/lib/models/Academic";
 import { User } from "@/lib/models/User";
 import { SecurityEvent } from "@/lib/models/AuditLog";
 import type { SessionUser } from "@/lib/auth/session";
@@ -45,6 +45,11 @@ export function generateQrToken(): string {
 
 export function isValidQrToken(token: unknown): boolean {
   return typeof token === "string" && TOKEN_RE.test(token);
+}
+
+/** Stable public student number derived from the account id. Never contains personal data. */
+export function studentCode(id: string): string {
+  return `SMIT-${String(id || "").replace(/[^a-zA-Z0-9]/g, "").slice(-6).toUpperCase()}`;
 }
 
 export function buildScanUrl(baseUrl: string, token: string): string {
@@ -129,6 +134,7 @@ export async function getQrState(input: { issuedBy: string; baseUrl: string; iss
       .sort({ createdAt: -1 })
       .limit(8)
       .populate("userId", "name role")
+      .populate("batchId", "name code")
       .lean(),
     Attendance.find({ date }).select("status checkInAt checkOutAt").lean(),
   ]);
@@ -143,10 +149,14 @@ export async function getQrState(input: { issuedBy: string; baseUrl: string; iss
     const prev = e.previous || {};
     const next = e.next || {};
     const checkedInNow = e.type === "check_in" || (e.type === "qr_scan" && next.checkInAt && next.checkInAt !== prev.checkInAt && !next.checkOutAt);
+    const batchRef = e.batchId && typeof e.batchId === "object" ? (e.batchId as any) : null;
     return {
       id: String(e._id),
       name: e.userId?.name || "Student",
       role: e.userId?.role || "student",
+      studentId: e.userId?._id ? studentCode(String(e.userId._id)) : "—",
+      batch: batchRef?.name || null,
+      method: "qr",
       action: checkedInNow ? "check_in" : "check_out",
       status: next.status || null,
       at: e.createdAt ? new Date(e.createdAt).toISOString() : now.toISOString(),
@@ -199,6 +209,12 @@ export interface QrConsumeResult {
   nextSessionId: string;
   message: string;
   at: string;
+  date: string;
+  method: "qr";
+  timezone: string;
+  student: { name: string; studentId: string };
+  batch: { name: string; code?: string };
+  bootcamp: { name: string };
 }
 
 /**
@@ -259,14 +275,32 @@ export async function consumeQrToken(input: { user: SessionUser; rawToken: strin
   }
 
   const student = await User.findById(user.id).select("role status deletedAt batchId name").lean();
-  if (!student || student.role !== "student" || student.status !== "active" || student.deletedAt) {
-    throw await failWith("Your account is not active. Attendance cannot be recorded.", 403);
+  if (!student || student.role !== "student" || student.deletedAt) {
+    throw await failWith("Your student account is not active. Attendance cannot be recorded.", 403);
+  }
+  if (student.status === "suspended") {
+    throw await failWith("Your student account is suspended. Contact HR or your mentor.", 403);
+  }
+  if (student.status !== "active") {
+    throw await failWith("Your student account is not active. Attendance cannot be recorded.", 403);
   }
 
-  const enrollment = await Enrollment.findOne({ studentId: user.id, status: "active" }).sort({ createdAt: -1 }).lean();
+  const enrollment: any = await Enrollment.findOne({ studentId: user.id, status: "active" })
+    .sort({ createdAt: -1 })
+    .populate("batchId")
+    .lean();
   if (!enrollment) {
     throw await failWith("No active enrollment found. Contact your mentor or staff.", 403);
   }
+  const batch: any = enrollment.batchId && typeof enrollment.batchId === "object"
+    ? enrollment.batchId
+    : enrollment.batchId
+      ? await Batch.findById(enrollment.batchId).lean()
+      : null;
+  if (!batch || batch.status !== "active") {
+    throw await failWith("No active batch assigned. Contact your mentor or staff.", 403);
+  }
+  const bootcamp: any = batch.bootcampId ? await Bootcamp.findById(batch.bootcampId).select("name").lean() : null;
 
   const existing = await Attendance.findOne({ studentId: user.id, date });
   const action = nextQrAction(existing);
@@ -294,7 +328,7 @@ export async function consumeQrToken(input: { user: SessionUser; rawToken: strin
     throw await failWith("This QR code was already used or expired. Scan the new QR code shown by HR.", 409);
   }
 
-  const batchId = enrollment.batchId || student.batchId || (existing as any)?.batchId || undefined;
+  const batchId = batch._id || student.batchId || (existing as any)?.batchId || undefined;
   let item: any = null;
   let status = "";
 
@@ -407,6 +441,12 @@ export async function consumeQrToken(input: { user: SessionUser; rawToken: strin
         ? `Checked in${status === "late" ? " (late)" : ""}. Your next scan will record check-out after the minimum working time.`
         : "Checked out successfully. Attendance is complete for today.",
     at: now.toISOString(),
+    date: date.toISOString(),
+    method: "qr",
+    timezone: policy.timezone,
+    student: { name: student.name || user.name, studentId: studentCode(user.id) },
+    batch: { name: batch.name, code: batch.code },
+    bootcamp: { name: bootcamp?.name || "" },
   };
 }
 

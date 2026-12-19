@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
 
     let batchId: any = undefined;
     if (s.role === "student") {
+      if (!policy.manualAttendanceEnabled) return fail("Manual attendance is disabled by HR. Scan the attendance QR code instead.", 403);
       const enrollment = await Enrollment.findOne({ studentId: s.id, status: "active" }).sort({ createdAt: -1 });
       if (!enrollment) return fail("No active enrollment found. Contact your mentor or staff.", 400);
       batchId = enrollment.batchId;

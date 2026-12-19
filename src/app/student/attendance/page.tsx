@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarCheck, CheckCircle2, XCircle, Clock, Percent, History, Wrench } from "lucide-react";
 import { CheckInCard } from "@/components/CheckInCard";
@@ -9,6 +10,7 @@ import { CorrectionRequests } from "@/components/CorrectionRequests";
 import { formatTime, durationBetween, formatMinutes } from "@/lib/attendance";
 
 export default function StudentAttendance() {
+  const [manualEnabled, setManualEnabled] = useState(true);
   const [items, setItems] = useState<any[]>([]);
   const [timezone, setTimezone] = useState("Asia/Karachi");
   const [loading, setLoading] = useState(true);
@@ -25,7 +27,7 @@ export default function StudentAttendance() {
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
-    fetch("/api/attendance/settings", { credentials: "include" }).then((r) => r.json()).then((j) => { if (j.data?.policy?.timezone) setTimezone(j.data.policy.timezone); }).catch(() => {});
+    fetch("/api/attendance/settings", { credentials: "include" }).then((r) => r.json()).then((j) => { if (j.data?.policy?.timezone) setTimezone(j.data.policy.timezone); setManualEnabled(j.data?.policy?.manualAttendanceEnabled !== false); }).catch(() => {});
   }, []);
 
   const onUpdate = useCallback(() => { setRefreshKey((k) => k + 1); load(); }, [load]);
@@ -58,13 +60,14 @@ export default function StudentAttendance() {
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white"><QrCode className="h-5 w-5" /></span>
           <div>
             <p className="font-display text-base font-bold text-primary">Scan HR&apos;s attendance QR</p>
-            <p className="mt-0.5 text-sm text-muted">When HR shows the attendance QR code, open your phone camera and scan it. The portal opens and marks your check-in or check-out automatically.</p>
+            <p className="mt-0.5 text-sm text-muted">Open the QR Scanner on your dashboard, point your camera at the code shown by HR, and attendance is recorded automatically.</p>
           </div>
         </div>
+        <Link href="/student#attendance-scanner" className="btn btn-primary btn-sm shrink-0">Open QR Scanner</Link>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <CheckInCard key={refreshKey} onUpdate={onUpdate} />
+        {manualEnabled && <CheckInCard key={refreshKey} onUpdate={onUpdate} />}
         <MyQrCard onChanged={onUpdate} />
       </div>
 

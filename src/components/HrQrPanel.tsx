@@ -20,6 +20,9 @@ type RecentScan = {
   id: string;
   name: string;
   role: string;
+  studentId?: string;
+  batch?: string | null;
+  method?: string;
   action: "check_in" | "check_out";
   status?: string | null;
   at: string;
@@ -53,6 +56,11 @@ function initials(name: string) {
 function fmtTime(value?: string | null) {
   if (!value) return "—";
   return new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true });
+}
+
+function fmtExact(value?: string | null) {
+  if (!value) return "—";
+  return new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
 }
 
 export function HrQrPanel() {
@@ -428,8 +436,12 @@ export function HrQrPanel() {
                         r.action === "check_in" ? "bg-[#1769E0]/12 text-[#1256B8] dark:text-[#7bb3e6]" : "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]"
                       }`}>{initials(r.name)}</span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-primary">{r.name}</p>
-                        <p className="text-[11px] text-muted">{fmtTime(r.at)}{r.status === "late" ? " · late" : ""}</p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <p className="truncate text-sm font-semibold text-primary">{r.name}</p>
+                          <span className="rounded-full bg-bg px-1.5 py-0.5 text-[10px] font-bold text-muted ring-1 ring-border">{r.method === "qr" ? "QR" : r.method || "QR"}</span>
+                        </div>
+                        <p className="truncate text-[11px] text-muted">{r.studentId || "—"}{r.batch ? ` · ${r.batch}` : ""}</p>
+                        <p className="text-[11px] tabular-nums text-muted">{fmtExact(r.at)}{r.status === "late" ? " · late" : ""}</p>
                       </div>
                       <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                         r.action === "check_in" ? "bg-[#1769E0]/10 text-[#1256B8] dark:text-[#7bb3e6]" : "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]"

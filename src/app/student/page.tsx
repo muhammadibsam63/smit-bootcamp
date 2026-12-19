@@ -7,6 +7,7 @@ import {
   FolderKanban, TrendingUp, GraduationCap, Sparkles, AlertCircle,
 } from "lucide-react";
 import { CheckInCard } from "@/components/CheckInCard";
+import { StudentQrScannerCard } from "@/components/StudentQrScannerCard";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
@@ -171,9 +172,18 @@ export default function StudentOverview() {
       </StaggerGroup>
 
       {/* Attendance + bootcamp */}
+      <StudentQrScannerCard
+        batch={batch}
+        bootcamp={bootcamp}
+        today={attendance?.today || null}
+        policy={policy}
+        manualEnabled={policy.manualAttendanceEnabled !== false}
+        onUpdated={load}
+      />
+
       <div className="grid gap-6 lg:grid-cols-[1.02fr_0.98fr]">
         <div className="space-y-4">
-          <CheckInCard onUpdate={load} />
+          {policy.manualAttendanceEnabled !== false && <CheckInCard onUpdate={load} />}
           {/* Today's class */}
           <div className="card p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
