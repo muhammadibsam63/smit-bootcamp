@@ -66,8 +66,8 @@ export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" }) {
   return (
     <>
       {variant === "nav" ? (
-        <button type="button" onClick={click} className="hidden items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-light-blue hover:text-primary xl:inline-flex" title="Install the SMIT BOOTCAMP app">
-          <Download className="h-4 w-4" /> <span>Install App</span>
+        <button type="button" onClick={click} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-light-blue hover:text-primary" title="Install the SMIT BOOTCAMP app">
+          <Download className="h-4 w-4" /> <span className="hidden xl:inline">Install App</span>
         </button>
       ) : (
         <button type="button" onClick={click} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-light-blue hover:text-primary">

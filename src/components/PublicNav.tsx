@@ -88,6 +88,7 @@ export function PublicNav() {
                 ))}
               </nav>
               <div className="mt-2 flex flex-col gap-2 border-t border-border px-1 pt-3">
+                <InstallApp variant="menu" />
                 <Link href="/login" onClick={() => setOpen(false)} className="btn btn-secondary w-full">Login to Portal</Link>
                 <Link href="/apply" onClick={() => setOpen(false)} className="btn btn-primary w-full">Apply Now</Link>
               </div>
