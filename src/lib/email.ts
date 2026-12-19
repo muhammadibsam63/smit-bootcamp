@@ -14,6 +14,8 @@ export interface SendEmailResult {
   ok: boolean;
   id?: string;
   error?: string;
+  errorCode?: string;
+  responseCode?: number;
 }
 
 function appUrl() {
@@ -55,6 +57,60 @@ export function isEmailConfigured(env: Record<string, string | undefined> = proc
   return !!parseEmailFrom(env.EMAIL_FROM) && (!!apiKey?.startsWith("xkeysib-") || (!!smtpKey && !!smtpLogin));
 }
 
+export const OTP_EXPIRY_MINUTES = 10;
+
+function domainOf(value: string | undefined): string | null {
+  if (!value) return null;
+  const at = value.lastIndexOf("@");
+  return at >= 0 ? value.slice(at + 1).toLowerCase() : null;
+}
+
+/** Safe, credential-free view of the email configuration for HR diagnostics. */
+export function emailDiagnostics(env: Record<string, string | undefined> = process.env) {
+  const apiKey = env.BREVO_API_KEY?.trim();
+  const smtpKey = env.BREVO_SMTP_KEY?.trim() || (apiKey?.startsWith("xsmtpsib-") ? apiKey : undefined);
+  const smtpLogin = env.BREVO_SMTP_LOGIN?.trim();
+  const sender = parseEmailFrom(env.EMAIL_FROM);
+  const transport = apiKey?.startsWith("xkeysib-") ? "brevo_api" : smtpKey && smtpLogin ? "brevo_smtp" : "none";
+  return {
+    configured: isEmailConfigured(env),
+    transport,
+    host: transport === "brevo_smtp" ? "smtp-relay.brevo.com" : transport === "brevo_api" ? "api.brevo.com" : null,
+    port: transport === "brevo_smtp" ? 587 : null,
+    sender: sender?.email ?? null,
+    senderDomain: domainOf(sender?.email),
+    loginDomain: domainOf(smtpLogin),
+    env: {
+      BREVO_API_KEY: !!apiKey,
+      BREVO_API_KEY_IS_XKEYSIB: !!apiKey?.startsWith("xkeysib-"),
+      BREVO_SMTP_KEY: !!smtpKey,
+      BREVO_SMTP_KEY_IS_XSMTP: !!smtpKey?.startsWith("xsmtpsib-"),
+      BREVO_SMTP_LOGIN: !!smtpLogin,
+      EMAIL_FROM: !!sender,
+    },
+  };
+}
+
+/** Structured, credential-free failure log so production logs show the real SMTP/API error. */
+function logEmailFailure(input: SendEmailInput, transport: string, e: unknown, extra: Record<string, unknown> = {}) {
+  const err = e as { code?: string; responseCode?: number; response?: string; message?: string } | null;
+  const d = emailDiagnostics();
+  console.error(JSON.stringify({
+    event: "email_delivery_failed",
+    transport,
+    host: d.host,
+    port: d.port,
+    loginDomain: d.loginDomain,
+    senderDomain: d.senderDomain,
+    recipientDomain: domainOf(input.to),
+    kind: input.kind,
+    errorCode: err?.code ?? null,
+    responseCode: err?.responseCode ?? null,
+    response: err?.response ? String(err.response).replace(/[\r\n]+/g, " ").slice(0, 200) : null,
+    ...extra,
+  }));
+}
+
 function smtpErrorMessage(e: unknown): string {
   const err = e as { code?: string; responseCode?: number; response?: string; message?: string } | null;
   const detail = `${err?.response || ""} ${err?.message || ""}`;
@@ -86,6 +142,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
 
   if (!sender) {
     const error = "EMAIL_FROM is not configured correctly. Set it to a Brevo-verified sender, e.g. SMIT BOOTCAMP <no-reply@yourdomain.com>.";
+    logEmailFailure(input, "none", null, { reason: "email_from_missing_or_invalid" });
     await logDelivery(input, "failed", undefined, error);
     return { ok: false, error };
   }
@@ -95,6 +152,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   const error = smtpKey && !smtpLogin
     ? "Email service is not fully configured. Set BREVO_SMTP_LOGIN to the SMTP login shown in Brevo under SMTP & API > SMTP (it may be a @smtp-brevo.com address), or set BREVO_API_KEY to a Brevo HTTP API key starting with xkeysib-."
     : "Email service is not configured. Set BREVO_API_KEY (a Brevo HTTP API key starting with xkeysib-), or BREVO_SMTP_KEY (xsmtpsib- SMTP key) together with BREVO_SMTP_LOGIN, on the server.";
+  logEmailFailure(input, "none", null, { reason: "transport_not_configured" });
   await logDelivery(input, "failed", undefined, error);
   return { ok: false, error };
 }
@@ -123,8 +181,10 @@ async function sendViaBrevoSmtp(input: SendEmailInput, login: string, key: strin
     return { ok: true, id };
   } catch (e) {
     const error = smtpErrorMessage(e);
+    logEmailFailure(input, "brevo_smtp", e);
     await logDelivery(input, "failed", undefined, error);
-    return { ok: false, error };
+    const err = e as { code?: string; responseCode?: number };
+    return { ok: false, error, errorCode: err?.code, responseCode: err?.responseCode };
   } finally {
     transport.close?.();
   }
@@ -153,8 +213,9 @@ async function sendViaBrevoApi(input: SendEmailInput, apiKey: string, sender: Br
     const body = await response.json().catch(() => null) as { messageId?: string } | null;
     if (!response.ok) {
       const error = brevoErrorMessage(response.status, body);
+      logEmailFailure(input, "brevo_api", null, { responseCode: response.status });
       await logDelivery(input, "failed", undefined, error);
-      return { ok: false, error };
+      return { ok: false, error, responseCode: response.status };
     }
     await logDelivery(input, "sent", body?.messageId);
     return { ok: true, id: body?.messageId };
@@ -162,6 +223,7 @@ async function sendViaBrevoApi(input: SendEmailInput, apiKey: string, sender: Br
     const error = e instanceof Error && e.name === "AbortError"
       ? "Brevo did not respond in time. The account stays pending; please resend the email."
       : "Could not reach Brevo to deliver the email. Please try again later.";
+    logEmailFailure(input, "brevo_api", e);
     await logDelivery(input, "failed", undefined, error);
     return { ok: false, error };
   } finally {
@@ -208,11 +270,11 @@ export function otpEmail(name: string, otp: string, role: string, link: string) 
     `<p>Hello <strong>${escapeHtml(name)}</strong>,</p>
      <p>HR created a <strong>${escapeHtml(role)}</strong> account for you on SMIT BOOTCAMP. Enter this one-time code to verify your email address:</p>
      <div style="margin:18px 0;padding:16px;border-radius:14px;background:#EAF2FF;text-align:center;font-size:30px;font-weight:800;letter-spacing:.35em;color:#0B1F3A">${otp}</div>
-     <p>This code expires in <strong>5 minutes</strong>. You can also open the verification page:</p>
+     <p>This code expires in <strong>10 minutes</strong>. You can also open the verification page:</p>
      ${button(link, "Verify email")}
      <p style="color:#5A6B82;font-size:13px">If you did not expect this, ignore this email and tell your HR administrator.</p>`
   );
-  return { subject: "Your SMIT BOOTCAMP verification code", html, text: `Your SMIT BOOTCAMP verification code is ${otp}. It expires in 5 minutes. Verify at ${link}` };
+  return { subject: "Your SMIT BOOTCAMP verification code", html, text: `Your SMIT BOOTCAMP verification code is ${otp}. It expires in 10 minutes. Verify at ${link}` };
 }
 
 export function invitationEmail(name: string, role: string, link: string) {

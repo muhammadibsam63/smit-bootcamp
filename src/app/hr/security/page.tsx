@@ -13,6 +13,30 @@ export default function SecurityCenterPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [diag, setDiag] = useState<any>(null);
+  const [testBusy, setTestBusy] = useState(false);
+  const [testResult, setTestResult] = useState<any>(null);
+
+  const loadDiag = useCallback(async () => {
+    try {
+      const res = await fetch("/api/hr/email-diagnostics", { credentials: "include" });
+      const json = await res.json();
+      if (res.ok) setDiag(json.data);
+    } catch { /* diagnostics are best-effort */ }
+  }, []);
+  useEffect(() => { loadDiag(); }, [loadDiag]);
+
+  const sendTestEmail = async () => {
+    setTestBusy(true); setTestResult(null);
+    try {
+      const res = await fetch("/api/hr/email-diagnostics", { method: "POST", credentials: "include" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Test failed");
+      setDiag(json.data.diagnostics);
+      setTestResult(json.data.test);
+    } catch (e: any) { setTestResult({ ok: false, error: e.message }); }
+    setTestBusy(false);
+  };
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -85,6 +109,23 @@ export default function SecurityCenterPage() {
           </div>
           <p className={`mt-2 font-display text-lg font-extrabold ${data?.emailProvider?.configured ? "text-[#16A36A]" : "text-[#a8701f]"}`}>{data?.emailProvider?.configured ? "Configured" : "Not configured"}</p>
           <p className="mt-1 text-xs text-muted">From: {data?.emailProvider?.from}</p>
+          {diag && (
+            <div className="mt-2 space-y-1 rounded-lg bg-bg/60 px-2.5 py-2 font-mono text-[11px] text-muted">
+              <p>Transport: <span className="font-bold text-primary">{diag.transport}</span>{diag.host ? ` · ${diag.host}${diag.port ? `:${diag.port}` : ""}` : ""}</p>
+              <p>SMTP login domain: <span className="font-bold text-primary">{diag.loginDomain || "—"}</span></p>
+              <p>Env: {Object.entries(diag.env || {}).map(([k, v]) => `${k}=${v ? "set" : "missing"}`).join(" · ")}</p>
+            </div>
+          )}
+          <button onClick={sendTestEmail} disabled={testBusy} className="btn btn-secondary btn-sm mt-3 w-full">
+            {testBusy ? "Sending test email…" : "Send test email to me"}
+          </button>
+          {testResult && (
+            <p role="status" className={`mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-relaxed ${testResult.ok ? "bg-[#16A36A]/10 text-[#0f7a4c]" : "bg-[#c94747]/8 text-[#a83a3a]"}`}>
+              {testResult.ok
+                ? `Test email accepted for ${testResult.sentTo}. Check your inbox (and spam).${testResult.messageId ? ` Message ID: ${testResult.messageId}` : ""}`
+                : `Test failed${testResult.responseCode ? ` (${testResult.responseCode})` : ""}${testResult.errorCode ? ` [${testResult.errorCode}]` : ""}: ${testResult.error}`}
+            </p>
+          )}
           {!data?.emailProvider?.configured && <p className="mt-2 rounded-lg bg-[#c94747]/8 px-2.5 py-1.5 text-[11px] text-[#a83a3a]">Set BREVO_API_KEY (Brevo HTTP API key, starts with xkeysib-) or BREVO_SMTP_KEY + BREVO_SMTP_LOGIN (Brevo SMTP relay), plus EMAIL_FROM (Brevo-verified sender). Verification and reset emails cannot be sent without them.</p>}
         </div>
         <div className="card p-5">

@@ -14,7 +14,7 @@ vi.mock("@/lib/models/Identity", () => ({
 const smtp = vi.hoisted(() => ({ sendMail: vi.fn(), createTransport: vi.fn() }));
 vi.mock("nodemailer", () => ({ default: { createTransport: smtp.createTransport } }));
 
-import { isEmailConfigured, parseEmailFrom, sendEmail } from "@/lib/email";
+import { emailDiagnostics, isEmailConfigured, otpEmail, parseEmailFrom, sendEmail } from "@/lib/email";
 
 const input = { to: "student@example.com", subject: "Code", html: "<p>hi</p>", text: "hi", kind: "email_verification" };
 const fetchMock = vi.fn();
@@ -202,5 +202,54 @@ describe("isEmailConfigured", () => {
     expect(isEmailConfigured({ ...base })).toBe(false);
     expect(isEmailConfigured({ ...base, BREVO_SMTP_KEY: "xsmtpsib-x" })).toBe(false);
     expect(isEmailConfigured({ BREVO_API_KEY: "xkeysib-x" })).toBe(false);
+  });
+});
+
+describe("emailDiagnostics", () => {
+  it("reports SMTP transport with domains only, never credential values", () => {
+    const d = emailDiagnostics({
+      EMAIL_FROM: "SMIT BOOTCAMP <sender@gmail.com>",
+      BREVO_SMTP_KEY: "xsmtpsib-secret-value",
+      BREVO_SMTP_LOGIN: "abc123@smtp-brevo.com",
+    });
+    expect(d.transport).toBe("brevo_smtp");
+    expect(d.host).toBe("smtp-relay.brevo.com");
+    expect(d.port).toBe(587);
+    expect(d.loginDomain).toBe("smtp-brevo.com");
+    expect(d.senderDomain).toBe("gmail.com");
+    expect(JSON.stringify(d)).not.toContain("secret-value");
+    expect(JSON.stringify(d)).not.toContain("abc123");
+  });
+  it("flags a Gmail login domain so the mismatch is visible", () => {
+    const d = emailDiagnostics({
+      EMAIL_FROM: "SMIT BOOTCAMP <sender@gmail.com>",
+      BREVO_SMTP_KEY: "xsmtpsib-x",
+      BREVO_SMTP_LOGIN: "someone@gmail.com",
+    });
+    expect(d.loginDomain).toBe("gmail.com");
+    expect(d.env.BREVO_API_KEY).toBe(false);
+  });
+  it("logs a structured credential-free failure on SMTP 535", async () => {
+    delete process.env.BREVO_API_KEY;
+    process.env.BREVO_SMTP_KEY = "xsmtpsib-secret-value";
+    process.env.BREVO_SMTP_LOGIN = "someone@gmail.com";
+    smtp.sendMail.mockRejectedValue(Object.assign(new Error("535 Authentication failed"), { code: "EAUTH", responseCode: 535, response: "535 5.7.8 Authentication failed" }));
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await sendEmail(input);
+    expect(result.ok).toBe(false);
+    expect(result.errorCode).toBe("EAUTH");
+    expect(result.responseCode).toBe(535);
+    const logged = spy.mock.calls.map((c) => String(c[0])).join("\n");
+    expect(logged).toContain("email_delivery_failed");
+    expect(logged).toContain("brevo_smtp");
+    expect(logged).toContain("gmail.com");
+    expect(logged).not.toContain("secret-value");
+    expect(logged).not.toContain("student@example.com");
+    spy.mockRestore();
+  });
+  it("OTP email states the 10 minute expiry", () => {
+    const tpl = otpEmail("Test", "123456", "student", "https://example.com/activate?vid=x");
+    expect(tpl.text).toContain("10 minutes");
+    expect(tpl.html).toContain("10 minutes");
   });
 });

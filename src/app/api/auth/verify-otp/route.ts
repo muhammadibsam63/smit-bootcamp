@@ -96,9 +96,11 @@ export async function POST(req: NextRequest) {
     return ok({
       verified: true,
       emailSent: sent.ok,
-      message: sent.ok
-        ? "Email verified. We sent an activation link to your inbox."
-        : "Email verified, but the activation email could not be delivered. Contact your HR administrator.",
+      // The OTP already proved inbox ownership, so hand the single-use
+      // activation token straight to this session: code -> set password,
+      // without depending on a second email arriving.
+      activationPath: `/activate?token=${token}`,
+      message: "Email verified. Now create your password to finish activating your account.",
     });
   } catch (e) {
     return handleApiError(e);

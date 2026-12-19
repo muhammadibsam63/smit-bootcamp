@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ShieldCheck, MailCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
@@ -44,6 +44,7 @@ function VerifyOtp({ vid }: { vid: string }) {
   const [busy, setBusy] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   const toast = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -58,6 +59,7 @@ function VerifyOtp({ vid }: { vid: string }) {
       const res = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid, otp }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Verification failed");
+      if (json.data?.activationPath) { router.replace(json.data.activationPath); return; }
       setDone({ verified: true, emailSent: !!json.data?.emailSent, message: json.data?.message || "Email verified." });
     } catch (err: any) { setError(err.message); }
     setBusy(false);
@@ -97,7 +99,7 @@ function VerifyOtp({ vid }: { vid: string }) {
           <form onSubmit={submit}>
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-light-blue text-royal"><MailCheck className="h-6 w-6" /></span>
             <h1 className="mt-4 font-display text-2xl font-extrabold text-primary">Enter your verification code</h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">We sent a 6-digit code to the email address HR registered for you. The code expires in 5 minutes.</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">We sent a 6-digit code to the email address HR registered for you. The code expires in 10 minutes.</p>
             <label className="label mt-5" htmlFor="otp">6-digit code</label>
             <input
               id="otp" className="input text-center font-mono text-2xl font-extrabold tracking-[0.5em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6}

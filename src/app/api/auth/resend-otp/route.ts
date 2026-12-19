@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     }
     const otp = generateOtp();
     verification.otpHash = hashOtp(otp);
-    verification.expiresAt = new Date(Date.now() + 5 * 60_000);
+    verification.expiresAt = new Date(Date.now() + 10 * 60_000);
     verification.attempts = 0;
     verification.lastSentAt = new Date();
     verification.deliveryStatus = "pending";

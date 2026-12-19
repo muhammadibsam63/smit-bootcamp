@@ -55,7 +55,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         email: user.email,
         role: user.role,
         otpHash: hashOtp(otp),
-        expiresAt: new Date(Date.now() + 5 * 60_000),
+        expiresAt: new Date(Date.now() + 10 * 60_000),
         lastSentAt: new Date(),
         deliveryStatus: "pending",
         createdBy: s.id,
