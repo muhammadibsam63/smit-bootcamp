@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models/User";
 import { Session } from "@/lib/models/Session";
 import { Attendance } from "@/lib/models/Attendance";
+import { Enrollment } from "@/lib/models/Academic";
 import { AuditLog, SecurityEvent } from "@/lib/models/AuditLog";
 import { getSession, revokeUserSessions } from "@/lib/auth/session";
 import { hasPermission, sanitizePermissions } from "@/lib/auth/permissions";
@@ -178,6 +179,26 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (d.role !== undefined && d.role !== before.role) revokeSessions = true;
 
     await user.save();
+    // Keep the Enrollment record in sync when HR assigns/changes a student's batch.
+    // (Root cause of "No active enrollment found": batch was set on User only.)
+    if (user.role === "student" && d.batchId !== undefined) {
+      if (user.batchId) {
+        await Enrollment.updateMany(
+          { studentId: user._id, batchId: { $ne: user.batchId }, status: "active" },
+          { $set: { status: "withdrawn" }, $push: { history: { status: "withdrawn", at: new Date(), by: s.id, note: "Batch changed by HR" } } }
+        );
+        await Enrollment.updateOne(
+          { studentId: user._id, batchId: user.batchId },
+          { $set: { status: "active" }, $setOnInsert: { enrolledAt: new Date() }, $push: { history: { status: "active", at: new Date(), by: s.id, note: "Assigned by HR" } } },
+          { upsert: true }
+        );
+      } else {
+        await Enrollment.updateMany(
+          { studentId: user._id, status: "active" },
+          { $set: { status: "withdrawn" }, $push: { history: { status: "withdrawn", at: new Date(), by: s.id, note: "Batch removed by HR" } } }
+        );
+      }
+    }
     if (revokeSessions) await revokeUserSessions(id);
 
     await audit(

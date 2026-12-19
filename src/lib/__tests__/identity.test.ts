@@ -53,8 +53,11 @@ describe("central permission service", () => {
     expect(hasPermission(student, "attendance.mark")).toBe(false);
   });
   it("expands legacy permissions to explicit keys", () => {
-    expect(expandPermissions(["attendance.manage"]).has("attendance.qr.scan")).toBe(true);
-    expect(hasPermission(staff, "attendance.qr.scan")).toBe(true);
+    // Personal-QR scanning is HR-only: legacy attendance.manage no longer expands to it.
+    expect(expandPermissions(["attendance.manage"]).has("attendance.qr.scan")).toBe(false);
+    expect(hasPermission(staff, "attendance.qr.scan")).toBe(false);
+    expect(hasPermission({ ...staff, permissions: ["attendance.qr.scan"] }, "attendance.qr.scan")).toBe(false);
+    expect(hasPermission(hr, "attendance.qr.scan")).toBe(true);
     expect(hasPermission(staff, "attendance.approve")).toBe(true);
     expect(hasPermission(staff, "users.read")).toBe(true);
     expect(hasPermission(staff, "users.create")).toBe(false);

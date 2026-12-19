@@ -4,10 +4,9 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   CalendarCheck, ClipboardList, Award, Bell, ArrowRight, BookOpen, Users, Clock, MapPin,
-  FolderKanban, TrendingUp, GraduationCap, Sparkles, AlertCircle,
+  FolderKanban, TrendingUp, GraduationCap, Sparkles, AlertCircle, QrCode, ShieldCheck,
 } from "lucide-react";
 import { CheckInCard } from "@/components/CheckInCard";
-import { StudentQrScannerCard } from "@/components/StudentQrScannerCard";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
@@ -201,15 +200,30 @@ export default function StudentOverview() {
         ))}
       </StaggerGroup>
 
-      {/* Attendance + bootcamp */}
-      <StudentQrScannerCard
-        batch={batch}
-        bootcamp={bootcamp}
-        today={attendance?.today || null}
-        policy={policy}
-        manualEnabled={policy.manualAttendanceEnabled !== false}
-        onUpdated={load}
-      />
+      {/* Personal attendance QR: the student shows it, only HR scans it. */}
+      <Link
+        href="/student/attendance#my-qr"
+        className="group relative flex flex-col gap-4 overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#0B1F3A] via-[#0e2c52] to-[#1769E0] p-5 text-white shadow-[0_24px_50px_-24px_rgba(23,105,224,0.8)] transition motion-safe:hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        aria-label="Open my attendance QR code"
+      >
+        <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
+        <span className="relative flex items-start gap-3.5">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#0B1F3A] shadow-sm">
+            <QrCode className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <span>
+            <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-white/65">My Attendance QR</span>
+            <span className="mt-0.5 block font-display text-lg font-extrabold tracking-tight">Show your QR to HR</span>
+            <span className="mt-1 flex items-center gap-1.5 text-xs leading-relaxed text-white/75">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Only HR can scan it. Open it when you arrive and when you leave.
+            </span>
+          </span>
+        </span>
+        <span className="relative inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#0B1F3A] transition group-hover:gap-2.5 sm:self-center">
+          Open my QR <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </Link>
 
       <div className="grid gap-6 lg:grid-cols-[1.02fr_0.98fr]">
         <div className="space-y-4">

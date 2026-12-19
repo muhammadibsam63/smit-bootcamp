@@ -9,7 +9,7 @@ import { dayStartInTz, shiftInfo } from "@/lib/attendance";
 import { checkLocation, getPolicy } from "@/lib/attendance-server";
 import { attendanceSnapshot } from "@/lib/attendance-service";
 import { canCheckOut, computeWorkedMinutes, isWithinShiftWindow } from "@/lib/attendance-rules";
-import { QR_EARLY_MINUTES, QR_LATE_GRACE_MINUTES } from "@/lib/attendance-qr";
+import { QR_EARLY_MINUTES, QR_LATE_GRACE_MINUTES } from "@/lib/attendance-rules";
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,8 +19,8 @@ export async function POST(req: NextRequest) {
     let body: any = {};
     try { body = await req.json(); } catch { /* empty body is fine */ }
 
-    // HR QR codes are validated and consumed only through /api/attendance/qr-token/scan.
-    if (body?.token) return fail("Scan the QR code shown by HR with your phone camera to mark QR attendance.", 400);
+    // Personal QR attendance is recorded only by HR via /api/attendance/qr/confirm.
+    if (body?.token) return fail("Show your personal QR code to HR. Only HR can scan it to mark attendance.", 400);
 
     const { policy } = await getPolicy();
     const now = new Date();
