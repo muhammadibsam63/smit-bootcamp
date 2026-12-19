@@ -5,7 +5,7 @@ import {
   chatRequestSchema,
   EMPTY_CONTEXT,
   fallbackAnswer,
-  parseGeminiReply,
+  parseGroqReply,
   type SiteContext,
 } from "@/lib/ai-chat";
 import { consumeRateLimit, resetRateLimit } from "@/lib/rate-limit";
@@ -78,13 +78,13 @@ describe("fallback answers", () => {
   });
 });
 
-describe("Gemini integration", () => {
-  it("parses a Gemini response payload", () => {
+describe("Groq integration", () => {
+  it("parses a Groq (OpenAI-compatible) response payload", () => {
     expect(
-      parseGeminiReply({ candidates: [{ content: { parts: [{ text: "Hello " }, { text: "there" }] } }] }),
+      parseGroqReply({ choices: [{ message: { role: "assistant", content: " Hello there " } }] }),
     ).toBe("Hello there");
-    expect(parseGeminiReply({ candidates: [] })).toBeNull();
-    expect(parseGeminiReply(null)).toBeNull();
+    expect(parseGroqReply({ choices: [] })).toBeNull();
+    expect(parseGroqReply(null)).toBeNull();
   });
 
   it("uses fallback when no key is configured", async () => {
@@ -95,11 +95,11 @@ describe("Gemini integration", () => {
 
   it("returns the model reply and sends key only in the header", async () => {
     const fetchFn = vi.fn(async (_url: string, init?: RequestInit) => {
-      expect((init?.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key");
+      expect((init?.headers as Record<string, string>)["Authorization"]).toBe("Bearer test-key");
       expect(String(init?.body)).not.toContain("test-key");
       return {
         ok: true,
-        json: async () => ({ candidates: [{ content: { parts: [{ text: "Admission Apply page se hoga." }] } }] }),
+        json: async () => ({ choices: [{ message: { role: "assistant", content: "Admission Apply page se hoga." } }] }),
       } as Response;
     });
     const res = await answerChat({
@@ -110,10 +110,10 @@ describe("Gemini integration", () => {
       fetchFn: fetchFn as unknown as typeof fetch,
     });
     expect(res).toEqual({ reply: "Admission Apply page se hoga.", fallback: false });
-    expect(fetchFn.mock.calls[0][0]).toContain("generativelanguage.googleapis.com");
+    expect(fetchFn.mock.calls[0][0]).toContain("api.groq.com/openai/v1/chat/completions");
   });
 
-  it("falls back gracefully when Gemini fails", async () => {
+  it("falls back gracefully when Groq fails", async () => {
     const fetchFn = vi.fn(async () => ({ ok: false, status: 429, json: async () => ({}) }) as Response);
     const res = await answerChat({
       message: "How do I apply?",

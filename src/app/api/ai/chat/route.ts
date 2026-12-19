@@ -9,7 +9,7 @@ import { answerChat, chatRequestSchema, EMPTY_CONTEXT, type SiteContext } from "
 
 /**
  * Public AI assistant. Anyone can ask; answers are grounded in live site data
- * via Gemini when GEMINI_API_KEY is set, with a grounded fallback otherwise.
+ * via Groq when GROQ_API_KEY is set, with a grounded fallback otherwise.
  * The key never leaves the server and user messages are never logged.
  */
 
@@ -79,8 +79,8 @@ export async function POST(req: NextRequest) {
     message: parsed.data.message,
     history: parsed.data.history,
     context,
-    apiKey: process.env.GEMINI_API_KEY,
-    model: process.env.GEMINI_MODEL,
+    apiKey: process.env.GROQ_API_KEY,
+    model: process.env.GROQ_MODEL,
   });
   return ok({ reply, fallback });
 }

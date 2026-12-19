@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 /**
- * AI assistant for SMIT BOOTCAMP (Google Gemini, free tier).
- * The API key lives only on the server (GEMINI_API_KEY). When the key is
- * missing or Gemini fails, a grounded fallback answer is returned instead of
+ * AI assistant for SMIT BOOTCAMP (Groq free tier, OpenAI-compatible API).
+ * The API key lives only on the server (GROQ_API_KEY). When the key is
+ * missing or Groq fails, a grounded fallback answer is returned instead of
  * an error, so the chat widget always replies with something useful.
  */
 
@@ -120,7 +120,7 @@ export function looksRomanUrdu(message: string): boolean {
   return ROMAN_URDU_HINTS.some((w) => m.includes(w));
 }
 
-/** Grounded fallback used when Gemini is unavailable. Never invents numbers. */
+/** Grounded fallback used when Groq is unavailable. Never invents numbers. */
 export function fallbackAnswer(message: string, ctx: SiteContext): string {
   const m = message.toLowerCase();
   const urdu = looksRomanUrdu(message);
@@ -177,23 +177,19 @@ export function fallbackAnswer(message: string, ctx: SiteContext): string {
     : "I can help with SMIT BOOTCAMP questions — admissions, bootcamps, fees, timings or certificates. To apply, use the Apply page (/apply).";
 }
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.0-flash";
+export const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
 
 type FetchFn = typeof fetch;
 
-export function parseGeminiReply(payload: unknown): string | null {
-  const candidates = (payload as { candidates?: unknown })?.candidates;
-  if (!Array.isArray(candidates) || candidates.length === 0) return null;
-  const parts = (candidates[0] as { content?: { parts?: unknown } })?.content?.parts;
-  if (!Array.isArray(parts)) return null;
-  const text = parts
-    .map((p) => (typeof (p as { text?: unknown })?.text === "string" ? (p as { text: string }).text : ""))
-    .join("")
-    .trim();
-  return text || null;
+export function parseGroqReply(payload: unknown): string | null {
+  const choices = (payload as { choices?: unknown })?.choices;
+  if (!Array.isArray(choices) || choices.length === 0) return null;
+  const content = (choices[0] as { message?: { content?: unknown } })?.message?.content;
+  if (typeof content !== "string") return null;
+  return content.trim() || null;
 }
 
-export async function askGemini(opts: {
+export async function askGroq(opts: {
   message: string;
   history: ChatHistoryItem[];
   systemPrompt: string;
@@ -202,33 +198,29 @@ export async function askGemini(opts: {
   fetchFn?: FetchFn;
   timeoutMs?: number;
 }): Promise<string> {
-  const model = opts.model || DEFAULT_GEMINI_MODEL;
+  const model = opts.model || DEFAULT_GROQ_MODEL;
   const fetchFn = opts.fetchFn ?? fetch;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 20_000);
   try {
-    const res = await fetchFn(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": opts.apiKey },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: opts.systemPrompt }] },
-          contents: [
-            ...opts.history.map((h) => ({
-              role: h.role === "assistant" ? "model" : "user",
-              parts: [{ text: h.content }],
-            })),
-            { role: "user", parts: [{ text: opts.message }] },
-          ],
-          generationConfig: { temperature: 0.4, maxOutputTokens: 600 },
-        }),
-      },
-    );
-    if (!res.ok) throw new Error(`Gemini request failed with status ${res.status}`);
-    const reply = parseGeminiReply(await res.json());
-    if (!reply) throw new Error("Gemini returned an empty reply");
+    const res = await fetchFn("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${opts.apiKey}` },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: opts.systemPrompt },
+          ...opts.history.map((h) => ({ role: h.role, content: h.content })),
+          { role: "user", content: opts.message },
+        ],
+        temperature: 0.4,
+        max_tokens: 600,
+      }),
+    });
+    if (!res.ok) throw new Error(`Groq request failed with status ${res.status}`);
+    const reply = parseGroqReply(await res.json());
+    if (!reply) throw new Error("Groq returned an empty reply");
     return reply;
   } finally {
     clearTimeout(timer);
@@ -246,7 +238,7 @@ export async function answerChat(opts: {
   const key = opts.apiKey?.trim();
   if (!key) return { reply: fallbackAnswer(opts.message, opts.context), fallback: true };
   try {
-    const reply = await askGemini({
+    const reply = await askGroq({
       message: opts.message,
       history: opts.history,
       systemPrompt: buildSystemPrompt(opts.context),
@@ -257,7 +249,7 @@ export async function answerChat(opts: {
     return { reply, fallback: false };
   } catch {
     // Safe diagnostic only: no key, no user message content.
-    console.error(JSON.stringify({ event: "ai_chat_gemini_failed", model: opts.model || DEFAULT_GEMINI_MODEL }));
+    console.error(JSON.stringify({ event: "ai_chat_groq_failed", model: opts.model || DEFAULT_GROQ_MODEL }));
     return { reply: fallbackAnswer(opts.message, opts.context), fallback: true };
   }
 }
