@@ -8,10 +8,21 @@ import { User } from "@/lib/models/User";
 import { SecurityEvent } from "@/lib/models/AuditLog";
 import type { SessionUser } from "@/lib/auth/session";
 import { generateChallenge, hashToken, parseSessionQrPayload, safeEqualHex, signSessionQr } from "@/lib/auth/tokens";
-import { dayStartInTz } from "@/lib/attendance";
+import { dayStartInTz, formatHHMM, minutesOfDayInTz, parseHHMM } from "@/lib/attendance";
+import { AttendanceCorrection } from "@/lib/models/AttendancePolicy";
 import { getPolicy } from "@/lib/attendance-server";
 import { attendanceSnapshot } from "@/lib/attendance-service";
-import { computeWorkedMinutes, evaluateCheckInStatus } from "@/lib/attendance-rules";
+import { checkoutEligibleAt, computeWorkedMinutes, isOvernightShift } from "@/lib/attendance-rules";
+import { AttendancePolicyDoc } from "@/lib/models/AttendanceEnterprise";
+import { Notification } from "@/lib/models/Communication";
+import {
+  attendanceDateKeyForInstant,
+  classifyAttendance,
+  nextAction,
+  policySnapshotOf,
+  resolvePolicy,
+  type PolicyResolution,
+} from "@/lib/attendance-policy-engine";
 import { audit, newCorrelationId } from "@/lib/audit";
 import { notifyUser } from "@/lib/notify";
 import {
@@ -267,6 +278,37 @@ export async function controlAttendanceSession(
   return serializeSession(session, null, now);
 }
 
+
+export type CurrentAttendanceState = "NOT_STARTED" | "CHECKED_IN" | "COMPLETED" | "MISSING_CHECKOUT";
+
+/**
+ * Pure personal-dashboard state. A past-day check-in without check-out is
+ * reported separately as a warning; it only becomes the current state when
+ * today has not started, so it never hides a live check-in.
+ */
+export function deriveCurrentState(
+  today: { checkInAt?: Date | string | null; checkOutAt?: Date | string | null } | null | undefined,
+  hasMissingCheckout = false
+): CurrentAttendanceState {
+  if (today?.checkInAt && today?.checkOutAt) return "COMPLETED";
+  if (today?.checkInAt) return "CHECKED_IN";
+  if (hasMissingCheckout) return "MISSING_CHECKOUT";
+  return "NOT_STARTED";
+}
+
+/** Minutes checked in after shift start + grace (0 when on time / overnight tail). */
+export function lateMinutesFor(
+  checkInAt: Date | string | null | undefined,
+  policy: { timezone: string; shiftStart: string; shiftEnd: string; graceMinutes: number }
+): number {
+  if (!checkInAt) return 0;
+  const mins = minutesOfDayInTz(new Date(checkInAt), policy.timezone);
+  const start = parseHHMM(policy.shiftStart);
+  const end = parseHHMM(policy.shiftEnd);
+  if (isOvernightShift(policy) && mins <= end) return 0; // after-midnight part of the shift
+  return Math.max(0, mins - (start + (policy.graceMinutes ?? 0)));
+}
+
 /** Personal attendance page data for Student/Mentor/Staff (no personal QR). */
 export async function myAttendanceData(session: SessionUser, opts?: { now?: Date }) {
   await connectDB();
@@ -277,17 +319,90 @@ export async function myAttendanceData(session: SessionUser, opts?: { now?: Date
   const { policy } = await getPolicy();
   const date = dayStartInTz(now, policy.timezone);
   const existing = await Attendance.findOne({ studentId: user._id, date });
-  const historyDocs = await Attendance.find({ studentId: user._id }).sort({ date: -1 }).limit(15).lean();
   const [y, m] = new Date(now.toLocaleString("en-US", { timeZone: policy.timezone })).toISOString().slice(0, 7).split("-").map(Number);
-  const monthDocs = await Attendance.find({
-    studentId: user._id,
-    date: { $gte: new Date(Date.UTC(y, m - 1, 1)), $lt: new Date(Date.UTC(y, m, 1)) },
-  }).select("status").lean();
+  const [historyDocs, monthDocs, missingDoc, latestCorrection, lastScanDoc] = await Promise.all([
+    Attendance.find({ studentId: user._id }).sort({ date: -1 }).limit(15).lean(),
+    Attendance.find({
+      studentId: user._id,
+      date: { $gte: new Date(Date.UTC(y, m - 1, 1)), $lt: new Date(Date.UTC(y, m, 1)) },
+    }).select("status").lean(),
+    // Most recent past day with a check-in but no check-out.
+    Attendance.findOne({
+      studentId: user._id,
+      date: { $lt: date },
+      checkInAt: { $exists: true, $ne: null },
+      $or: [{ checkOutAt: { $exists: false } }, { checkOutAt: null }],
+    }).sort({ date: -1 }).lean().catch(() => null),
+    AttendanceCorrection.findOne({ userId: user._id }).sort({ createdAt: -1 }).lean().catch(() => null),
+    AttendanceScanLog.findOne({ userId: user._id, action: { $ne: "rejected" } }).sort({ at: -1 }).lean().catch(() => null),
+  ]);
   const attended = monthDocs.filter((r: any) => ["present", "late"].includes(r.status)).length;
+  const monthlyPercentage = monthDocs.length ? Math.round((attended / monthDocs.length) * 100) : 0;
+  const missingCheckoutWarning = missingDoc
+    ? {
+        date: new Date((missingDoc as any).date).toISOString().slice(0, 10),
+        checkInAt: (missingDoc as any).checkInAt ? new Date((missingDoc as any).checkInAt).toISOString() : null,
+        message: "You checked in on a previous day but did not check out. Please ask HR to correct it.",
+      }
+    : null;
+  const currentState = deriveCurrentState(existing, !!missingCheckoutWarning);
+  const lateMinutes = lateMinutesFor(existing?.checkInAt, policy);
+  const campusName = assignment.campus?.name ?? policy.campus?.name ?? null;
+  const policySummary = {
+    shiftStart: policy.shiftStart,
+    shiftEnd: policy.shiftEnd,
+    graceMinutes: policy.graceMinutes,
+    minWorkedMinutes: policy.minWorkedMinutes,
+    timezone: policy.timezone,
+  };
+  const eligibleAt = existing?.checkInAt && !existing?.checkOutAt
+    ? checkoutEligibleAt(existing.checkInAt, policy.minWorkedMinutes)
+    : null;
   return {
     profile: profileOf(user, assignment),
     eligibility: { eligible: !assignment.error, error: assignment.error },
-    today: { ...todayOf(existing, now, policy), timezone: policy.timezone },
+    // Additive personal-dashboard fields (existing fields unchanged).
+    scheduledShift: {
+      ...policySummary,
+      label: `${formatHHMM(policy.shiftStart)} – ${formatHHMM(policy.shiftEnd)}`,
+    },
+    currentState,
+    lateMinutes,
+    campusName,
+    campus: assignment.campus
+      ? { id: String(assignment.campus._id), name: assignment.campus.name }
+      : policy.campus
+        ? { id: policy.campus._id ?? null, name: policy.campus.name }
+        : null,
+    policy: policySummary,
+    monthlyPercentage,
+    missingCheckoutWarning,
+    correctionStatus: latestCorrection
+      ? {
+          status: (latestCorrection as any).status,
+          kind: (latestCorrection as any).kind,
+          date: new Date((latestCorrection as any).date).toISOString().slice(0, 10),
+          createdAt: (latestCorrection as any).createdAt ? new Date((latestCorrection as any).createdAt).toISOString() : null,
+          reviewedAt: (latestCorrection as any).reviewedAt ? new Date((latestCorrection as any).reviewedAt).toISOString() : null,
+          reviewNote: (latestCorrection as any).reviewNote ?? null,
+        }
+      : null,
+    lastScan: lastScanDoc
+      ? {
+          action: (lastScanDoc as any).action,
+          status: (lastScanDoc as any).status ?? null,
+          at: new Date((lastScanDoc as any).at).toISOString(),
+          confirmationRef: (lastScanDoc as any).confirmationRef ?? null,
+        }
+      : null,
+    today: {
+      ...todayOf(existing, now, policy),
+      timezone: policy.timezone,
+      currentState,
+      lateMinutes,
+      checkoutEligibleAt: eligibleAt ? eligibleAt.toISOString() : null,
+      checkoutAvailable: eligibleAt ? now.getTime() >= eligibleAt.getTime() : false,
+    },
     history: historyDocs.map((r: any) => ({
       id: String(r._id),
       date: new Date(r.date).toISOString().slice(0, 10),
@@ -302,9 +417,69 @@ export async function myAttendanceData(session: SessionUser, opts?: { now?: Date
       late: monthDocs.filter((r: any) => r.status === "late").length,
       absent: monthDocs.filter((r: any) => r.status === "absent").length,
       total: monthDocs.length,
-      percentage: monthDocs.length ? Math.round((attended / monthDocs.length) * 100) : 0,
+      percentage: monthlyPercentage,
     },
   };
+}
+
+
+/**
+ * Best-effort HR notification for attendance events (check-in / check-out /
+ * late / rejected scan). In-app only (no email), name + role + time only —
+ * never tokens, geo or other private data. Identical rejected-scan notices
+ * are de-duplicated for 10 minutes so a stuck scanner cannot spam HR.
+ */
+async function notifyHrAttendance(type: string, title: string, body: string, now: Date) {
+  try {
+    if (type === "attendance_rejected") {
+      const recent = await Notification.findOne({
+        type,
+        body,
+        createdAt: { $gte: new Date(now.getTime() - 10 * 60_000) },
+      }).select("_id").lean();
+      if (recent) return;
+    }
+    const hrs = await User.find({ role: "hr", status: "active", deletedAt: { $exists: false } })
+      .select("_id")
+      .lean();
+    if (!hrs.length) return;
+    await Notification.insertMany(
+      hrs.map((h: any) => ({ userId: h._id, title, body, type, link: "/hr/attendance", read: false }))
+    );
+  } catch {
+    // Notifications must never break a scan.
+  }
+}
+
+/**
+ * Resolve the enterprise policy for this scanner: org default from the
+ * AttendanceSettings singleton, overridden field-by-field by scoped
+ * AttendancePolicyDoc documents (user > role > batch > bootcamp > campus > org).
+ */
+async function resolveScanPolicy(
+  user: any,
+  assignment: { batchId?: any; bootcamp?: any; campus?: any },
+  orgPolicy: { timezone: string; shiftStart: string; shiftEnd: string; graceMinutes: number; minWorkedMinutes: number }
+): Promise<PolicyResolution> {
+  const ctx = {
+    userId: String(user._id),
+    role: user.role as string,
+    batchId: assignment.batchId ? String(assignment.batchId) : null,
+    bootcampId: assignment.bootcamp ? String(assignment.bootcamp._id) : user.bootcampId ? String(user.bootcampId) : null,
+    campusId: assignment.campus ? String(assignment.campus._id) : user.campusId ? String(user.campusId) : null,
+  };
+  const scopeOr: Record<string, unknown>[] = [{ scopeType: "org" }, { scopeType: "role", scopeId: ctx.role }, { scopeType: "user", scopeId: ctx.userId }];
+  if (ctx.batchId) scopeOr.push({ scopeType: "batch", scopeId: ctx.batchId });
+  if (ctx.bootcampId) scopeOr.push({ scopeType: "bootcamp", scopeId: ctx.bootcampId });
+  if (ctx.campusId) scopeOr.push({ scopeType: "campus", scopeId: ctx.campusId });
+  const docs = await AttendancePolicyDoc.find({ active: true, $or: scopeOr }).lean().catch(() => []);
+  return resolvePolicy(docs as any, ctx, {
+    timezone: orgPolicy.timezone,
+    shiftStart: orgPolicy.shiftStart,
+    shiftEnd: orgPolicy.shiftEnd,
+    graceMinutes: orgPolicy.graceMinutes,
+    minDurationMinutes: orgPolicy.minWorkedMinutes,
+  });
 }
 
 async function logRejected(userId: string, requestId: string, reason: string, now: Date, sessionId?: any, ip?: string) {
@@ -346,9 +521,21 @@ export async function scanAttendanceSession(
     };
   }
 
-  const fail = async (message: string, status: number, code: string, sessionId?: any): Promise<never> => {
+  const fail = async (
+    message: string,
+    status: number,
+    code: string,
+    sessionId?: any,
+    data?: Record<string, unknown>
+  ): Promise<never> => {
     await logRejected(sessionUser.id, requestId, message, now, sessionId, opts?.ip);
-    throw new AttendanceSessionError(message, status, code);
+    await notifyHrAttendance(
+      "attendance_rejected",
+      "Attendance scan rejected",
+      `${sessionUser.name} (${sessionUser.role}): ${message}`,
+      now
+    );
+    throw new AttendanceSessionError(message, status, code, data);
   };
 
   const parsed = parseSessionQrPayload(payload);
@@ -378,18 +565,39 @@ export async function scanAttendanceSession(
   if (scopeError) return fail(scopeError, 403, "SESSION_SCOPE", session._id);
 
   const { policy } = await getPolicy();
-  const date = dayStartInTz(now, policy.timezone);
+  const resolution = await resolveScanPolicy(user, assignment, policy);
+  const resolved = resolution.policy;
+  // Overnight shifts: after-midnight scans belong to the shift-start date.
+  const dateKey = attendanceDateKeyForInstant(now, resolved);
+  const date = new Date(`${dateKey}T00:00:00.000Z`);
   const existing = await Attendance.findOne({ studentId: user._id, date });
-  const state = personalQrState(existing, now, policy.minWorkedMinutes, policy.timezone);
-  if (state.checkoutTooEarly) return fail(state.message, 409, "CHECKOUT_TOO_EARLY", session._id);
+  const state = personalQrState(existing, now, resolved.minDurationMinutes, resolved.timezone);
+  if (state.action === "check_out") {
+    const gate = nextAction(existing, resolved, now, dateKey);
+    if (!gate.checkoutAvailable) {
+      const availableAt = gate.checkoutAvailableAt;
+      const timeLabel = availableAt
+        ? availableAt.toLocaleTimeString("en-GB", { timeZone: resolved.timezone, hour: "2-digit", minute: "2-digit", hour12: true })
+        : null;
+      return fail(
+        timeLabel ? `Checkout is not available yet. It becomes available at ${timeLabel}.` : gate.message,
+        409,
+        "CHECKOUT_NOT_YET_AVAILABLE",
+        session._id,
+        { checkoutAvailableAt: availableAt ? availableAt.toISOString() : null }
+      );
+    }
+  }
 
   const reference = confirmationReference(String(existing?._id || session._id), now);
   const action = state.action;
   let item: any = existing;
   let status: string | null = existing?.status ?? null;
 
+  let classification: ReturnType<typeof classifyAttendance> | null = null;
   if (action === "check_in") {
-    status = evaluateCheckInStatus(now, policy) as typeof status;
+    classification = classifyAttendance({ dateKey, checkInAt: now }, resolved, now);
+    status = (classification.isLate ? "late" : "present") as typeof status;
     const fields = {
       status: status as "present" | "late",
       checkInAt: now,
@@ -398,7 +606,7 @@ export async function scanAttendanceSession(
       sessionId: session._id,
       scannerStation: "HR QR Session",
       confirmationRef: reference,
-      policySnapshot: { timezone: policy.timezone, shiftStart: policy.shiftStart, shiftEnd: policy.shiftEnd, minWorkedMinutes: policy.minWorkedMinutes },
+      policySnapshot: policySnapshotOf(resolution, classification),
       checkInGeo: { verified: true, method: "hr_session_qr", issuedBy: String(session.createdBy), at: now },
       ...(assignment.batchId ? { batchId: assignment.batchId } : {}),
       ...(assignment.bootcamp ? { bootcampId: assignment.bootcamp._id } : {}),
@@ -421,6 +629,11 @@ export async function scanAttendanceSession(
     }
   } else if (action === "check_out") {
     const workedMinutes = computeWorkedMinutes(existing!.checkInAt!, now);
+    classification = classifyAttendance(
+      { dateKey, checkInAt: existing!.checkInAt, checkOutAt: now, status: existing!.status },
+      resolved,
+      now
+    );
     item = await Attendance.findOneAndUpdate(
       {
         _id: existing!._id,
@@ -436,6 +649,7 @@ export async function scanAttendanceSession(
           sessionId: session._id,
           scannerStation: "HR QR Session",
           confirmationRef: reference,
+          policySnapshot: policySnapshotOf(resolution, classification),
           checkOutGeo: { verified: true, method: "hr_session_qr", issuedBy: String(session.createdBy), at: now },
         },
       },
@@ -472,7 +686,17 @@ export async function scanAttendanceSession(
       correlationId,
       sourceModule: "qr",
     }).catch(() => {});
-    const timeLabel = now.toLocaleTimeString("en-GB", { timeZone: policy.timezone, hour: "2-digit", minute: "2-digit" });
+    const timeLabel = now.toLocaleTimeString("en-GB", { timeZone: resolved.timezone, hour: "2-digit", minute: "2-digit" });
+    await notifyHrAttendance(
+      action === "check_in" ? (status === "late" ? "attendance_late" : "attendance_check_in") : "attendance_check_out",
+      action === "check_in" ? (status === "late" ? "Late check-in" : "Check-in") : "Check-out",
+      `${user.name} (${user.role}) ${action === "check_in" ? "checked in" : "checked out"} at ${timeLabel}${
+        action === "check_in" && classification && classification.lateMinutes > 0
+          ? ` (${classification.lateMinutes} min late)`
+          : ""
+      }.`,
+      now
+    );
     await notifyUser(String(user._id), {
       title: action === "check_in" ? "Attendance marked: checked in" : "Attendance marked: checked out",
       body: action === "check_in" ? `You checked in at ${timeLabel}${status === "late" ? " (late)" : ""}.` : `You checked out at ${timeLabel}.`,
@@ -491,6 +715,8 @@ export async function scanAttendanceSession(
     workedMinutes: item?.workedMinutes ?? null,
     at: now.toISOString(),
     campus: assignment.campus ? { id: String(assignment.campus._id), name: assignment.campus.name } : null,
+    classification: classification?.classification ?? null,
+    lateMinutes: classification?.lateMinutes ?? null,
     confirmationRef: reference,
     message:
       action === "complete"

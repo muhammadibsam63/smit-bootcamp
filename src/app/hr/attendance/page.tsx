@@ -1,42 +1,36 @@
 "use client";
-import { Suspense, useCallback, useState } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  BarChart3, CalendarCheck, ClipboardCheck, History, LayoutDashboard, ScanLine, Settings2, Wrench,
-} from "@/components/icons";
-import { HrAttendanceOverview } from "@/components/HrAttendanceOverview";
-import { ManualAttendance } from "@/components/ManualAttendance";
-import { HrQrCommandCenter } from "@/components/HrQrCommandCenter";
-import { HrAttendanceHistory } from "@/components/HrAttendanceHistory";
-import { HrAttendanceReports } from "@/components/HrAttendanceReports";
-import { AttendancePolicyPanel } from "@/components/AttendancePolicyPanel";
-import { CorrectionRequests } from "@/components/CorrectionRequests";
+import { CalendarCheck } from "@/components/icons";
+import { EnterpriseAttendance, type EnterpriseSection } from "@/components/EnterpriseAttendance";
 
-const TABS = [
-  { key: "overview", label: "Overview", icon: LayoutDashboard },
-  { key: "qr-display", label: "QR Display", icon: ScanLine },
-  { key: "manual", label: "Manual Attendance", icon: ClipboardCheck },
-  { key: "history", label: "Attendance History", icon: History },
-  { key: "corrections", label: "Corrections", icon: Wrench },
-  { key: "policy", label: "Policy & GPS", icon: Settings2 },
-  { key: "reports", label: "Reports", icon: BarChart3 },
-] as const;
+/** Old ?tab= links keep working: they land on the matching enterprise section. */
+const LEGACY_TABS: Record<string, EnterpriseSection> = {
+  overview: "overview",
+  "qr-display": "qr",
+  qr: "qr",
+  scanner: "qr",
+  manual: "manual",
+  history: "history",
+  corrections: "corrections",
+  policy: "policies",
+  reports: "analytics",
+};
 
-type TabKey = (typeof TABS)[number]["key"];
-
-/** Old links (?tab=qr) land on the scanner instead of a removed tab. */
-const LEGACY_TABS: Record<string, TabKey> = { qr: "qr-display", scanner: "qr-display" };
+const SECTIONS: EnterpriseSection[] = [
+  "overview", "qr", "live", "manual", "history", "corrections", "policies",
+  "campus", "shifts", "holidays", "notifications", "analytics", "security", "devices",
+];
 
 function Inner() {
   const sp = useSearchParams();
-  const urlTab = sp.get("tab");
-  const initialTab: TabKey =
-    urlTab && TABS.some((x) => x.key === urlTab) ? (urlTab as TabKey)
-    : urlTab && LEGACY_TABS[urlTab] ? LEGACY_TABS[urlTab]
-    : "overview";
-  const [tab, setTab] = useState<TabKey>(initialTab);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const reload = useCallback(() => setRefreshKey((k) => k + 1), []);
+  const requested = sp.get("section") ?? sp.get("tab");
+  const initialSection: EnterpriseSection =
+    requested && SECTIONS.includes(requested as EnterpriseSection)
+      ? (requested as EnterpriseSection)
+      : requested && LEGACY_TABS[requested]
+        ? LEGACY_TABS[requested]
+        : "overview";
 
   return (
     <div className="space-y-6">
@@ -50,45 +44,7 @@ function Inner() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm" role="tablist" aria-label="Attendance sections">
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const active = tab === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(t.key)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${active ? "bg-[#075B49] text-white shadow" : "text-muted hover:bg-light-blue hover:text-primary"}`}
-            >
-              <Icon className="h-4 w-4" /> {t.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {tab === "overview" && (
-        <HrAttendanceOverview key={`overview-${refreshKey}`} onOpenManual={() => setTab("manual")} />
-      )}
-      {tab === "qr-display" && <HrQrCommandCenter onChanged={reload} />}
-      {tab === "manual" && <ManualAttendance />}
-      {tab === "history" && <HrAttendanceHistory refreshKey={refreshKey} />}
-      {tab === "corrections" && (
-        <div className="card p-5 sm:p-6">
-          <div className="flex items-center gap-2.5">
-            <span className="icon-tile h-10 w-10 rounded-xl"><Wrench className="h-5 w-5" /></span>
-            <div>
-              <h3 className="font-display text-[16px] font-bold text-primary">Correction requests</h3>
-              <p className="text-xs text-muted">Approve or reject user requests. Original records are preserved in the attendance history.</p>
-            </div>
-          </div>
-          <div className="mt-4"><CorrectionRequests mode="hr" onReviewed={reload} /></div>
-        </div>
-      )}
-      {tab === "policy" && <div className="max-w-3xl"><AttendancePolicyPanel key={refreshKey} onSaved={reload} /></div>}
-      {tab === "reports" && <HrAttendanceReports refreshKey={refreshKey} />}
+      <EnterpriseAttendance key={initialSection} initialSection={initialSection} />
     </div>
   );
 }

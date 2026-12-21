@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateChallenge, parseSessionQrPayload, signSessionQr, hashToken, safeEqualHex } from "@/lib/auth/tokens";
-import { sessionScopeError, SESSION_TOKEN_TTL_SECONDS, SCANNER_ROLES } from "@/lib/attendance-session";
+import { deriveCurrentState, lateMinutesFor, sessionScopeError, SESSION_TOKEN_TTL_SECONDS, SCANNER_ROLES } from "@/lib/attendance-session";
 
 const now = new Date("2026-12-21T04:00:00Z");
 const active = { status: "active", eligibleRoles: ["student", "mentor", "staff"] };
@@ -51,5 +51,26 @@ describe("session scope eligibility", () => {
     expect(sessionScopeError({ ...active, eligibleBootcampIds: ["bc1"] }, { role: "student", bootcampId: "bc2" }, now)).toMatch(/bootcamp is not eligible/i);
     expect(sessionScopeError({ ...active, eligibleBatchIds: ["b1"] }, { role: "mentor", batchId: "b2" }, now)).toMatch(/batch is not eligible/i);
     expect(sessionScopeError({ ...active, eligibleRoles: ["student"] }, { role: "staff" }, now)).toMatch(/role is not eligible/i);
+  });
+});
+
+describe("personal dashboard state (my attendance)", () => {
+  const policy = { timezone: "Asia/Karachi", shiftStart: "17:00", shiftEnd: "23:00", graceMinutes: 15 };
+  it("derives current state, with past missing checkout only before today starts", () => {
+    expect(deriveCurrentState(null)).toBe("NOT_STARTED");
+    expect(deriveCurrentState(null, true)).toBe("MISSING_CHECKOUT");
+    expect(deriveCurrentState({ checkInAt: now }, true)).toBe("CHECKED_IN");
+    expect(deriveCurrentState({ checkInAt: now, checkOutAt: now }, true)).toBe("COMPLETED");
+  });
+  it("late minutes count only after shift start + grace (Karachi)", () => {
+    // 17:10 PKT = 12:10Z, inside grace; 17:40 PKT = 12:40Z, 25 min past grace.
+    expect(lateMinutesFor(new Date("2026-12-21T12:10:00Z"), policy)).toBe(0);
+    expect(lateMinutesFor(new Date("2026-12-21T12:40:00Z"), policy)).toBe(25);
+    expect(lateMinutesFor(null, policy)).toBe(0);
+  });
+  it("overnight shift after-midnight check-in is not late", () => {
+    const night = { timezone: "Asia/Karachi", shiftStart: "22:00", shiftEnd: "06:00", graceMinutes: 15 };
+    expect(lateMinutesFor(new Date("2026-12-21T20:00:00Z"), night)).toBe(0); // 01:00 PKT
+    expect(lateMinutesFor(new Date("2026-12-21T17:40:00Z"), night)).toBe(25); // 22:40 PKT
   });
 });
