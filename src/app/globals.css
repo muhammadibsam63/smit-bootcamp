@@ -420,7 +420,7 @@ h1, h2, h3, h4, h5, .font-display {
 .shine-sweep:hover::after { transform: translateX(120%); }
 
 .text-gold-gradient {
-  background: linear-gradient(100deg, #FBE3A6 0%, #F5C45E 38%, #fff3d1 55%, #F5C45E 75%, #E0A63C 100%);
+  background: linear-gradient(100deg, #F2D58A 0%, #E5B94F 38%, #fff7e6 55%, #E5B94F 75%, #C9A24A 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: gradient-pan 7s ease-in-out infinite;

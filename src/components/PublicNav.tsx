@@ -62,7 +62,7 @@ export function PublicNav() {
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           <InstallApp variant="nav" />
-          <Link href="/login" className="btn btn-secondary btn-sm hidden md:inline-flex">Login</Link>
+          <Link href="/login" className="btn btn-secondary btn-sm hidden md:inline-flex">Portal Login</Link>
           <Link href="/apply" className="btn btn-primary btn-sm group hidden sm:inline-flex">
             Apply Now <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
@@ -89,7 +89,7 @@ export function PublicNav() {
               </nav>
               <div className="mt-2 flex flex-col gap-2 border-t border-border px-1 pt-3">
                 <InstallApp variant="menu" />
-                <Link href="/login" onClick={() => setOpen(false)} className="btn btn-secondary w-full">Login to Portal</Link>
+                <Link href="/login" onClick={() => setOpen(false)} className="btn btn-secondary w-full">Portal Login</Link>
                 <Link href="/apply" onClick={() => setOpen(false)} className="btn btn-primary w-full">Apply Now</Link>
               </div>
             </motion.div>

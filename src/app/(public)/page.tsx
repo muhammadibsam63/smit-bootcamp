@@ -67,9 +67,9 @@ const marqueeItems = [
 ];
 
 const cardGradients = [
-  "from-[#075B49] via-[#08745B] to-[#0B896B]",
-  "from-[#0B896B] via-[#0f9c7c] to-[#075B49]",
-  "from-[#075B49] via-[#0B896B] to-[#c9963a]",
+  "from-[#075443] via-[#126B50] to-[#087A60]",
+  "from-[#087A60] via-[#0f9c7c] to-[#075443]",
+  "from-[#075443] via-[#087A60] to-[#E5B94F]",
 ];
 
 function bootcampIcon(name: string) {
@@ -116,11 +116,11 @@ export default function Home() {
     <>
       {/* ---------- HERO ---------- */}
       <section className="relative px-3 pt-3 sm:px-5 sm:pt-4">
-        <div className="panel-brand relative mx-auto max-w-[1240px] overflow-hidden rounded-[2rem] text-white shadow-[0_60px_130px_-50px_rgba(7,91,73,0.85)] sm:rounded-[2.75rem]">
+        <div className="panel-brand relative mx-auto max-w-[1240px] overflow-hidden rounded-[2rem] text-white shadow-[0_60px_130px_-50px_rgba(7,84,67,0.85)] sm:rounded-[2.75rem]">
           <div className="pointer-events-none absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
-          <div className="pointer-events-none absolute -left-24 -top-24 h-[26rem] w-[26rem] rounded-full bg-[#B9E5D5]/25 blur-3xl animate-blob" aria-hidden="true" />
-          <div className="pointer-events-none absolute -right-16 top-10 h-[24rem] w-[24rem] rounded-full bg-[#F5C45E]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
-          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-80 w-80 rounded-full bg-[#0B896B]/60 blur-3xl animate-blob" style={{ animationDelay: "-10s" }} aria-hidden="true" />
+          <div className="pointer-events-none absolute -left-24 -top-24 h-[26rem] w-[26rem] rounded-full bg-[#DDEFE7]/25 blur-3xl animate-blob" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-16 top-10 h-[24rem] w-[24rem] rounded-full bg-[#E5B94F]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-80 w-80 rounded-full bg-[#087A60]/60 blur-3xl animate-blob" style={{ animationDelay: "-10s" }} aria-hidden="true" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#043127]/45 to-transparent" aria-hidden="true" />
 
           <div className="container-page relative grid items-center gap-14 pb-12 pt-12 md:pb-16 md:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:pb-20 lg:pt-20">
@@ -132,8 +132,8 @@ export default function Home() {
                 transition={{ duration: 0.5, ease: EASE }}
               >
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F5C45E] opacity-70" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F5C45E]" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E5B94F] opacity-70" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E5B94F]" />
                 </span>
                 Admissions open — apply for the next cohort
               </motion.span>
@@ -158,7 +158,7 @@ export default function Home() {
                   transition={{ duration: 0.7, delay: 0.3, ease: EASE }}
                 >
                   <span className="text-gold-gradient">Innovate.</span>
-                  <svg className="absolute -bottom-1 left-0 h-3 w-full text-[#F5C45E]" viewBox="0 0 220 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                  <svg className="absolute -bottom-1 left-0 h-3 w-full text-[#E5B94F]" viewBox="0 0 220 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M3 9C50 3 150 2 217 7" stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
                   </svg>
                 </motion.span>
@@ -185,6 +185,9 @@ export default function Home() {
                 <Link href="/bootcamps" className="btn btn-outline-light btn-lg">
                   Explore Bootcamps
                 </Link>
+                <Link href="/login" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/85 underline-offset-4 hover:text-[#F2D58A] hover:underline">
+                  Portal Login <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </motion.div>
 
               <motion.ul
@@ -196,9 +199,9 @@ export default function Home() {
                 {heroHighlights.map((h) => (
                   <li
                     key={h.label}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 backdrop-blur transition hover:-translate-y-0.5 hover:border-[#F5C45E]/50 hover:bg-white/15"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 backdrop-blur transition hover:-translate-y-0.5 hover:border-[#E5B94F]/50 hover:bg-white/15"
                   >
-                    <h.icon className="h-3.5 w-3.5 text-[#F5C45E]" /> {h.label}
+                    <h.icon className="h-3.5 w-3.5 text-[#E5B94F]" /> {h.label}
                   </li>
                 ))}
               </motion.ul>
@@ -224,7 +227,7 @@ export default function Home() {
               <div className="container-page grid grid-cols-2 gap-x-4 gap-y-5 py-7 sm:grid-cols-3 lg:grid-cols-5">
                 {statItems.map((s) => (
                   <div key={s.label} className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#F5C45E] ring-1 ring-white/15">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#E5B94F] ring-1 ring-white/15">
                       <s.icon className="h-5 w-5" />
                     </span>
                     <div>
@@ -281,7 +284,7 @@ export default function Home() {
                 <div
                   className={`group relative h-full overflow-hidden rounded-[1.5rem] p-6 transition-all duration-300 ${
                     featured
-                      ? "panel-brand border border-[#075B49] text-white shadow-[0_28px_60px_-30px_rgba(7,91,73,0.85)] hover:-translate-y-1.5"
+                      ? "panel-brand border border-[#075443] text-white shadow-[0_28px_60px_-30px_rgba(7,84,67,0.85)] hover:-translate-y-1.5"
                       : "card card-hover"
                   }`}
                 >
@@ -297,7 +300,7 @@ export default function Home() {
                   <span
                     className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm transition-all duration-300 group-hover:scale-105 ${
                       featured
-                        ? "bg-[#F5C45E] text-[#075B49] shadow-[0_10px_24px_-10px_rgba(245,196,94,0.8)]"
+                        ? "bg-[#E5B94F] text-[#075443] shadow-[0_10px_24px_-10px_rgba(245,196,94,0.8)]"
                         : "bg-gradient-to-br from-light-blue to-white text-royal-dark ring-1 ring-royal/10 group-hover:from-royal group-hover:to-royal-dark group-hover:text-white group-hover:shadow-lg group-hover:shadow-royal/25"
                     }`}
                   >
@@ -306,7 +309,7 @@ export default function Home() {
                   <h3 className={`mt-5 font-display text-[17px] font-bold ${featured ? "text-white" : "text-primary"}`}>{f.title}</h3>
                   <p className={`mt-2 text-sm leading-relaxed ${featured ? "text-white/75" : "text-muted"}`}>{f.desc}</p>
                   {featured && (
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#F5C45E]">
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#E5B94F]">
                       Start here <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
                   )}
@@ -362,7 +365,7 @@ export default function Home() {
                         <Icon className="absolute -bottom-3 right-3 h-24 w-24 text-white/10 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3" aria-hidden="true" />
                         <div className="relative flex h-full flex-col justify-between">
                           <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur">
-                            <Sparkles className="h-3 w-3 text-[#F5C45E]" /> Bootcamp
+                            <Sparkles className="h-3 w-3 text-[#E5B94F]" /> Bootcamp
                           </span>
                           <div className="flex items-center gap-3">
                             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20 shadow-inner backdrop-blur transition-transform duration-300 group-hover:scale-110">
@@ -394,10 +397,10 @@ export default function Home() {
       {/* ---------- APP (APK + PWA) ---------- */}
       <section className="container-page py-16 md:py-24">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2.25rem] border border-border bg-white px-6 py-10 shadow-[0_36px_80px_-48px_rgba(7,91,73,0.55)] md:px-12 md:py-14">
+          <div className="relative overflow-hidden rounded-[2.25rem] border border-border bg-white px-6 py-10 shadow-[0_36px_80px_-48px_rgba(7,84,67,0.55)] md:px-12 md:py-14">
             <div className="pointer-events-none absolute inset-0 bg-soft-gradient opacity-90" aria-hidden="true" />
-            <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#B9E5D5]/45 blur-3xl animate-blob" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-[#F5C45E]/20 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+            <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#DDEFE7]/45 blur-3xl animate-blob" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-[#E5B94F]/20 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
 
             <div className="relative grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr]">
               <div>
@@ -432,12 +435,12 @@ export default function Home() {
               </div>
 
               <div className="relative mx-auto w-full max-w-[270px]">
-                <div className="absolute -inset-6 rounded-[3rem] bg-[#B9E5D5]/50 blur-3xl" aria-hidden="true" />
+                <div className="absolute -inset-6 rounded-[3rem] bg-[#DDEFE7]/50 blur-3xl" aria-hidden="true" />
                 <motion.div
-                  className="relative rounded-[2.4rem] border border-white/60 bg-gradient-to-b from-[#0B896B] to-[#075B49] p-2.5 shadow-[0_36px_70px_-24px_rgba(7,91,73,0.75)]"
+                  className="relative rounded-[2.4rem] border border-white/60 bg-gradient-to-b from-[#087A60] to-[#075443] p-2.5 shadow-[0_36px_70px_-24px_rgba(7,84,67,0.75)]"
                   {...(reduce ? {} : { animate: { y: [0, -10, 0] }, transition: { duration: 6, repeat: Infinity, ease: "easeInOut" as const } })}
                 >
-                  <div className="rounded-[1.9rem] bg-gradient-to-b from-[#F7F7F2] to-[#E7F4ED] p-4 text-primary">
+                  <div className="rounded-[1.9rem] bg-gradient-to-b from-[#F7F7F2] to-[#EDF6F0] p-4 text-primary">
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2">
                         <LogoMark className="h-8 w-8" />
@@ -445,7 +448,7 @@ export default function Home() {
                       </span>
                       <span className="h-2 w-2 rounded-full bg-success" />
                     </div>
-                    <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#0B896B] to-[#075B49] p-4 text-white shadow-lg shadow-[#075B49]/25">
+                    <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#087A60] to-[#075443] p-4 text-white shadow-lg shadow-[#075443]/25">
                       <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/70">Today&apos;s Shift</p>
                       <p className="mt-1 font-display text-lg font-extrabold">5:00 PM – 11:00 PM</p>
                       <p className="mt-0.5 text-[10px] text-white/75">Daily check-in &amp; check-out</p>
@@ -457,7 +460,7 @@ export default function Home() {
                         <p className="text-[9.5px] text-muted">Submit &amp; track</p>
                       </div>
                       <div className="rounded-xl border border-border bg-white p-3">
-                        <Award className="h-4 w-4 text-[#b8862f]" />
+                        <Award className="h-4 w-4 text-[#B88A2F]" />
                         <p className="mt-1.5 text-[11px] font-bold">Certificate</p>
                         <p className="text-[9.5px] text-muted">Verify online</p>
                       </div>
@@ -472,6 +475,7 @@ export default function Home() {
                       </div>
                     </div>
                     <p className="mt-3 text-center text-[9px] font-semibold uppercase tracking-[0.18em] text-muted">Learn · Build · Innovate</p>
+                    <p className="mt-1 text-center text-[9px] font-medium text-muted/70">Sample dashboard — illustrative only</p>
                   </div>
                 </motion.div>
               </div>
@@ -493,10 +497,10 @@ export default function Home() {
             {journey.map((s) => (
               <StaggerItem key={s.step} className="h-full">
                 <div className="card card-hover group relative h-full p-6 pt-9 text-center">
-                  <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#F5C45E]/50 bg-[#FDF3E0] px-3.5 py-1 text-[10.5px] font-extrabold tracking-[0.18em] text-[#8a6520] shadow-sm">
+                  <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E5B94F]/50 bg-[#F2D58A] px-3.5 py-1 text-[10.5px] font-extrabold tracking-[0.18em] text-[#7A5A1A] shadow-sm">
                     STEP {s.step}
                   </span>
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B896B] to-[#075B49] text-white shadow-lg shadow-[#0B896B]/25 ring-4 ring-white transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#087A60] to-[#075443] text-white shadow-lg shadow-[#087A60]/25 ring-4 ring-white transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
                     <s.icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-4 font-display text-[16.5px] font-bold text-primary">{s.title}</h3>
@@ -510,7 +514,7 @@ export default function Home() {
 
       {/* ---------- TEACHING METHODOLOGY ---------- */}
       <section className="relative overflow-hidden border-y border-border/70 bg-light-blue/50">
-        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#F5C45E]/20 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#E5B94F]/20 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-royal/10 blur-3xl" aria-hidden="true" />
         <div className="container-page relative grid gap-12 py-16 md:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <Reveal>
@@ -529,7 +533,7 @@ export default function Home() {
               </div>
               <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-light-blue">
                 <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-[#075B49] via-[#0B896B] to-[#F5C45E]"
+                  className="h-full rounded-full bg-gradient-to-r from-[#075443] via-[#087A60] to-[#E5B94F]"
                   initial={reduce ? { width: "100%" } : { width: 0 }}
                   whileInView={{ width: "100%" }}
                   viewport={{ once: true }}
@@ -579,7 +583,7 @@ export default function Home() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={m.profile.avatarUrl} alt="" className="h-14 w-14 rounded-2xl object-cover ring-2 ring-light-blue" />
                     ) : (
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B896B] to-[#075B49] font-display text-lg font-extrabold text-white shadow-lg shadow-[#0B896B]/25">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#087A60] to-[#075443] font-display text-lg font-extrabold text-white shadow-lg shadow-[#087A60]/25">
                         {m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}
                       </span>
                     )}
@@ -622,7 +626,7 @@ export default function Home() {
                     <div className="flex items-start justify-between gap-3">
                       <span className="icon-tile"><Rocket className="h-5 w-5" /></span>
                       {typeof p.score === "number" && (
-                        <span className="rounded-full bg-[#0B896B]/10 px-3 py-1 text-xs font-bold text-success">Score {p.score}</span>
+                        <span className="rounded-full bg-[#087A60]/10 px-3 py-1 text-xs font-bold text-success">Score {p.score}</span>
                       )}
                     </div>
                     <h3 className="mt-4 font-display text-[16px] font-bold text-primary transition-colors group-hover:text-royal-dark">{p.title}</h3>
@@ -642,14 +646,14 @@ export default function Home() {
       {statItems.some((s) => s.value > 0) && (
         <section className="container-page py-16 md:py-24">
           <Reveal>
-            <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-12 text-white shadow-[0_44px_90px_-44px_rgba(7,91,73,0.85)] md:px-12 md:py-14">
+            <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-12 text-white shadow-[0_44px_90px_-44px_rgba(7,84,67,0.85)] md:px-12 md:py-14">
               <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
-              <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#F5C45E]/25 blur-3xl animate-blob" aria-hidden="true" />
-              <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-[#B9E5D5]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+              <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#E5B94F]/25 blur-3xl animate-blob" aria-hidden="true" />
+              <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-[#DDEFE7]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
 
               <div className="relative mx-auto max-w-2xl text-center">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur">
-                  <BadgeCheck className="h-3.5 w-3.5 text-[#F5C45E]" /> Verified Achievements
+                  <BadgeCheck className="h-3.5 w-3.5 text-[#E5B94F]" /> Verified Achievements
                 </span>
                 <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-[-0.03em] text-white md:text-[2.5rem]">Real numbers from the platform</h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-white/70">These counts come directly from the live database. Nothing is inflated.</p>
@@ -659,10 +663,10 @@ export default function Home() {
                 {statItems.map((s) => (
                   <StaggerItem key={s.label} className="h-full">
                     <div className="flex h-full flex-col items-center rounded-2xl border border-white/15 bg-white/10 p-6 text-center backdrop-blur transition hover:-translate-y-1 hover:bg-white/15">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5C45E]/20 text-[#F5C45E] ring-1 ring-[#F5C45E]/30">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E5B94F]/20 text-[#E5B94F] ring-1 ring-[#E5B94F]/30">
                         <s.icon className="h-5 w-5" />
                       </span>
-                      <p className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#FBE3A6]">
+                      <p className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#F2D58A]">
                         <CountUp value={s.value} />
                       </p>
                       <p className="mt-1 text-xs font-medium leading-snug text-white/70">{s.label}</p>
@@ -692,7 +696,7 @@ export default function Home() {
               {sponsors.slice(0, 6).map((sp) => (
                 <StaggerItem key={sp._id} className="h-full">
                   <div className="card card-hover flex h-full items-center gap-4 p-5">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B896B] to-[#075B49] font-display text-base font-extrabold text-white">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#087A60] to-[#075443] font-display text-base font-extrabold text-white">
                       {sp.name?.slice(0, 2).toUpperCase()}
                     </span>
                     <div className="min-w-0">
@@ -729,7 +733,7 @@ export default function Home() {
               return (
                 <StaggerItem key={ev._id} className="h-full">
                   <div className="card card-hover flex h-full items-start gap-5 p-6">
-                    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B896B] to-[#075B49] text-white shadow-lg shadow-[#0B896B]/25">
+                    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#087A60] to-[#075443] text-white shadow-lg shadow-[#087A60]/25">
                       <span className="font-display text-xl font-extrabold leading-none">{date.getDate()}</span>
                       <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                         {date.toLocaleString("en", { month: "short" })}
@@ -770,7 +774,7 @@ export default function Home() {
                   <div
                     key={f.q}
                     className={`overflow-hidden rounded-2xl border bg-white transition-all ${
-                      isOpen ? "border-royal/35 shadow-[0_18px_44px_-28px_rgba(7,91,73,0.55)]" : "border-border hover:border-royal/25"
+                      isOpen ? "border-royal/35 shadow-[0_18px_44px_-28px_rgba(7,84,67,0.55)]" : "border-border hover:border-royal/25"
                     }`}
                   >
                     <button
@@ -814,19 +818,19 @@ export default function Home() {
       {/* ---------- CONTACT CTA ---------- */}
       <section className="container-page pb-4 pt-16 md:pt-20">
         <Reveal>
-          <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-14 text-center text-white shadow-[0_44px_96px_-40px_rgba(7,91,73,0.9)] md:px-14 md:py-16">
+          <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-14 text-center text-white shadow-[0_44px_96px_-40px_rgba(7,84,67,0.9)] md:px-14 md:py-16">
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#F5C45E]/30 blur-3xl animate-blob" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-[#B9E5D5]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#E5B94F]/30 blur-3xl animate-blob" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-[#DDEFE7]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
             <svg className="pointer-events-none absolute -right-10 top-8 h-44 w-44 text-white/10 animate-spin-slow" viewBox="0 0 100 100" fill="none" aria-hidden="true">
               <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7" />
             </svg>
-            <svg className="pointer-events-none absolute -left-12 bottom-4 h-40 w-40 text-[#F5C45E]/20 animate-spin-slow" viewBox="0 0 100 100" fill="none" aria-hidden="true" style={{ animationDirection: "reverse" }}>
+            <svg className="pointer-events-none absolute -left-12 bottom-4 h-40 w-40 text-[#E5B94F]/20 animate-spin-slow" viewBox="0 0 100 100" fill="none" aria-hidden="true" style={{ animationDirection: "reverse" }}>
               <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="2" strokeDasharray="3 9" />
             </svg>
 
             <span className="relative inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-[#F5C45E]" /> Your next chapter starts here
+              <Sparkles className="h-3.5 w-3.5 text-[#E5B94F]" /> Your next chapter starts here
             </span>
             <h2 className="relative mx-auto mt-5 max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight md:text-[2.75rem]">
               Ready to <span className="text-gold-gradient">learn, build</span> and innovate?
