@@ -97,7 +97,7 @@ export function CorrectionRequests({ mode, onReviewed }: { mode: Mode; onReviewe
 
       <AnimatePresence>
         {(error || message) && (
-          <motion.div role={error ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${error ? "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]"}`}>
+          <motion.div role={error ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${error ? "bg-[#DC4545]/10 text-[#B42323] dark:text-[#F3B4B4]" : "bg-[#16A36A]/10 text-[#064E3B] dark:text-[#A7DCCB]"}`}>
             {error ? <XCircle className="h-4 w-4 shrink-0" /> : <CheckCircle2 className="h-4 w-4 shrink-0" />} {error || message}
           </motion.div>
         )}
@@ -134,7 +134,7 @@ export function CorrectionRequests({ mode, onReviewed }: { mode: Mode; onReviewe
                       <button onClick={() => review(c._id, "rejected")} disabled={busyId === c._id} className="btn btn-secondary btn-sm"><XCircle className="h-3.5 w-3.5" /> Reject</button>
                     </>
                   ) : (
-                    <span className={`badge ${c.status === "approved" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : c.status === "rejected" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]"}`}>{c.status}</span>
+                    <span className={`badge ${c.status === "approved" ? "bg-[#16A36A]/12 text-[#064E3B] dark:text-[#A7DCCB]" : c.status === "rejected" ? "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]" : "bg-[#F5BD45]/20 text-[#96600F] dark:text-[#F8D488]"}`}>{c.status}</span>
                   )}
                 </div>
               </div>

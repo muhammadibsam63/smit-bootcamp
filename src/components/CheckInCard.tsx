@@ -117,9 +117,9 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
   const statusText = checkedOut ? "Checked Out" : checkedIn ? (record?.status === "late" ? "Checked In · Late" : "Checked In") : "Not Checked In";
 
   return (
-    <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-5 text-white shadow-[0_28px_60px_-28px_rgba(40,104,168,0.85)] sm:p-6">
+    <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#003D32] via-[#064E3B] to-[#064E3B] p-5 text-white shadow-[0_28px_60px_-28px_rgba(6,78,59,0.85)] sm:p-6">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
-      <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#F2BE55]/30 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#F5BD45]/30 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-white/10 blur-3xl" aria-hidden="true" />
 
       <div className="relative flex flex-wrap items-start justify-between gap-3">
@@ -129,7 +129,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
           <p className="mt-0.5 text-[13px] text-white/75">{dateLabel}</p>
         </div>
         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold backdrop-blur ${checkedOut ? "bg-emerald-300/25 text-emerald-50" : checkedIn ? "bg-white/20 text-white" : "bg-white/12 text-white/85"}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${checkedOut ? "bg-emerald-200" : checkedIn ? "bg-[#f3c987]" : "bg-white/60"}`} />
+          <span className={`h-1.5 w-1.5 rounded-full ${checkedOut ? "bg-emerald-200" : checkedIn ? "bg-[#F8D488]" : "bg-white/60"}`} />
           {statusText}
         </span>
       </div>
@@ -167,7 +167,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
 
       {/* GPS status line */}
       <div className="relative mt-4 flex items-start gap-2.5 rounded-2xl bg-white/10 px-3.5 py-2.5 text-[12px] leading-relaxed text-white/85 backdrop-blur">
-        {geofenceOn ? <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#f3c987]" /> : <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-white/70" />}
+        {geofenceOn ? <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#F8D488]" /> : <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-white/70" />}
         <span>
           {gps?.verified
             ? <><strong className="font-bold text-white">Location verified.</strong> {typeof gps.distanceMeters === "number" ? `${gps.distanceMeters} m` : "Within range"} from {policy?.campusName || "campus"}{typeof gps.accuracy === "number" ? ` · accuracy ±${gps.accuracy} m` : ""}.</>
@@ -201,14 +201,14 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
         ) : checkedIn ? (
           <motion.button
             onClick={() => act("check-out")} disabled={busy} whileTap={reduce ? undefined : { scale: 0.985 }}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F2BE55] to-[#eec27d] text-[15px] font-bold text-[#0B1F3A] shadow-lg shadow-black/10 transition hover:brightness-[1.04] disabled:opacity-70"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F5BD45] to-[#eec27d] text-[15px] font-bold text-[#003D32] shadow-lg shadow-black/10 transition hover:brightness-[1.04] disabled:opacity-70"
           >
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {phase === "locating" ? "Getting location…" : "Saving check-out…"}</> : <><LogOut className="h-4.5 w-4.5" /> Check Out</>}
           </motion.button>
         ) : (
           <motion.button
             onClick={() => act("check-in")} disabled={busy} whileTap={reduce ? undefined : { scale: 0.985 }}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[15px] font-bold text-[#1256B8] shadow-lg shadow-black/10 transition hover:bg-[#f2f7fd] disabled:opacity-70"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[15px] font-bold text-[#003D32] shadow-lg shadow-black/10 transition hover:bg-[#EFF6F1] disabled:opacity-70"
           >
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {phase === "locating" ? "Getting location…" : "Saving check-in…"}</> : <><LogIn className="h-4.5 w-4.5" /> Check In</>}
           </motion.button>

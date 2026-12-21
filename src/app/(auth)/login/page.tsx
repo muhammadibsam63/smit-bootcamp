@@ -66,15 +66,15 @@ function LoginInner() {
       <aside className="dash-hero relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-dots opacity-25" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-28 -left-16 h-96 w-96 rounded-full bg-[#1769E0]/35 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#F5BD45]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-28 -left-16 h-96 w-96 rounded-full bg-[#064E3B]/35 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <svg className="pointer-events-none absolute right-10 top-24 h-44 w-44 text-white/15 animate-spin-slow" viewBox="0 0 100 100" fill="none" aria-hidden="true">
           <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 6" />
           <circle cx="50" cy="50" r="32" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 5" />
         </svg>
 
         <Link href="/" className="relative flex w-fit items-center gap-3" aria-label="SMIT BOOTCAMP home">
-          <LogoMark className="h-11 w-11 shadow-xl shadow-[#0B1F3A]/30" />
+          <LogoMark className="h-11 w-11 shadow-xl shadow-[#003D32]/30" />
           <span className="leading-tight">
             <span className="block font-display text-[17px] font-extrabold tracking-tight">SMIT BOOTCAMP</span>
             <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-white/70">Learn · Build · Innovate</span>
@@ -85,10 +85,10 @@ function LoginInner() {
           <span className="dash-chip"><ShieldCheck className="h-3.5 w-3.5" /> Secure role-based portal</span>
           <motion.h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] xl:text-[3.5rem]" initial={reduce ? false : "hidden"} animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.12 } } }}>
             {["Learn.", "Build.", "Innovate."].map((w, i) => (
-              <motion.span key={w} className={`block ${i === 2 ? "relative inline-block text-[#f3c987]" : ""}`} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>
+              <motion.span key={w} className={`block ${i === 2 ? "relative inline-block text-[#F8D488]" : ""}`} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>
                 {w}
                 {i === 2 && (
-                  <svg className="absolute -bottom-1 left-0 h-3 w-full text-[#F2BE55]" viewBox="0 0 220 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                  <svg className="absolute -bottom-1 left-0 h-3 w-full text-[#F5BD45]" viewBox="0 0 220 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M3 9C50 3 150 2 217 7" stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
                   </svg>
                 )}
@@ -117,23 +117,23 @@ function LoginInner() {
               <div className="mt-4 grid grid-cols-4 gap-2">
                 {portals.map((p) => (
                   <div key={p.label} className="flex flex-col items-center gap-1.5 rounded-xl bg-white/10 px-1 py-2.5">
-                    <p.icon className="h-4 w-4 text-[#f3c987]" />
+                    <p.icon className="h-4 w-4 text-[#F8D488]" />
                     <span className="text-[10.5px] font-semibold text-white/85">{p.label}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <motion.div className="absolute -right-6 -top-7 hidden rounded-2xl border border-white/25 bg-white px-3.5 py-2.5 text-[#0B1F3A] shadow-2xl xl:block" animate={reduce ? undefined : { y: [0, -9, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
+            <motion.div className="absolute -right-6 -top-7 hidden rounded-2xl border border-white/25 bg-white px-3.5 py-2.5 text-[#003D32] shadow-2xl xl:block" animate={reduce ? undefined : { y: [0, -9, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
               <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#16A36A]/12 text-[#16A36A]"><CheckCircle2 className="h-4 w-4" /></span>
-                <div><p className="text-[12px] font-bold">Attendance saved</p><p className="text-[10px] text-[#5A6B82]">GPS evidence recorded</p></div>
+                <div><p className="text-[12px] font-bold">Attendance saved</p><p className="text-[10px] text-[#6B7280]">GPS evidence recorded</p></div>
               </div>
             </motion.div>
-            <motion.div className="absolute -bottom-8 -left-4 hidden rounded-2xl border border-white/25 bg-white px-3.5 py-2.5 text-[#0B1F3A] shadow-2xl xl:block" animate={reduce ? undefined : { y: [0, 8, 0] }} transition={{ duration: 5.6, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}>
+            <motion.div className="absolute -bottom-8 -left-4 hidden rounded-2xl border border-white/25 bg-white px-3.5 py-2.5 text-[#003D32] shadow-2xl xl:block" animate={reduce ? undefined : { y: [0, 8, 0] }} transition={{ duration: 5.6, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}>
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1769E0]/12 text-[#1256B8]"><Award className="h-4 w-4" /></span>
-                <div><p className="text-[12px] font-bold">Certificate verified</p><p className="text-[10px] text-[#5A6B82]">Unique ID check passed</p></div>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#064E3B]/12 text-[#003D32]"><Award className="h-4 w-4" /></span>
+                <div><p className="text-[12px] font-bold">Certificate verified</p><p className="text-[10px] text-[#6B7280]">Unique ID check passed</p></div>
               </div>
             </motion.div>
           </motion.div>
@@ -157,8 +157,8 @@ function LoginInner() {
       {/* ---------- Form panel ---------- */}
       <main className="relative flex min-h-screen flex-col overflow-hidden bg-bg">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#1769E0]/12 blur-3xl animate-blob" />
-          <div className="absolute right-0 bottom-1/4 h-80 w-80 rounded-full bg-[#F2BE55]/10 blur-3xl animate-blob" style={{ animationDelay: "-5s" }} />
+          <div className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#064E3B]/12 blur-3xl animate-blob" />
+          <div className="absolute right-0 bottom-1/4 h-80 w-80 rounded-full bg-[#F5BD45]/10 blur-3xl animate-blob" style={{ animationDelay: "-5s" }} />
           <div className="absolute inset-0 bg-grid opacity-40" />
           <div className="absolute inset-0 bg-dots opacity-35" />
         </div>
@@ -166,7 +166,7 @@ function LoginInner() {
         {/* Mobile / tablet header band */}
         <div className="dash-hero relative overflow-hidden px-5 pb-16 pt-5 text-white lg:hidden">
           <div className="pointer-events-none absolute inset-0 bg-dots opacity-25" aria-hidden="true" />
-          <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-[#F2BE55]/30 blur-2xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-[#F5BD45]/30 blur-2xl" aria-hidden="true" />
           <div className="pointer-events-none absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
           <div className="relative flex items-center justify-between gap-3">
             <Link href="/" className="flex items-center gap-2.5" aria-label="SMIT BOOTCAMP home">
@@ -184,7 +184,7 @@ function LoginInner() {
             <div className="mt-4 flex flex-wrap gap-1.5">
               {portals.map((p) => (
                 <span key={p.label} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/90 backdrop-blur">
-                  <p.icon className="h-3 w-3 text-[#f3c987]" /> {p.label}
+                  <p.icon className="h-3 w-3 text-[#F8D488]" /> {p.label}
                 </span>
               ))}
             </div>
@@ -198,7 +198,7 @@ function LoginInner() {
               <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-royal-dark"><ArrowLeft className="h-4 w-4" /> Back to website</Link>
             </div>
 
-            <motion.div className="relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-card/90 p-5 shadow-[0_40px_90px_-36px_rgba(40,104,168,0.6)] backdrop-blur sm:p-8" initial={reduce ? false : { opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.55, delay: 0.05, ease: EASE }}>
+            <motion.div className="relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-card/90 p-5 shadow-[0_40px_90px_-36px_rgba(6,78,59,0.6)] backdrop-blur sm:p-8" initial={reduce ? false : { opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.55, delay: 0.05, ease: EASE }}>
               <span className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-royal via-royal/50 to-accent" aria-hidden="true" />
               <div className="hidden lg:block">
                 <p className="eyebrow-pill"><Sparkles className="h-3.5 w-3.5" /> Secure Portal</p>
@@ -248,7 +248,7 @@ function LoginInner() {
                 <AnimatePresence>
                   {error && (
                     <motion.div role="alert" initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -6, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-                      <div className="flex items-start gap-2.5 rounded-xl border border-[#c94747]/25 bg-[#c94747]/8 px-3.5 py-3 text-sm text-[#a83a3a]">
+                      <div className="flex items-start gap-2.5 rounded-xl border border-[#DC4545]/25 bg-[#DC4545]/8 px-3.5 py-3 text-sm text-[#B42323]">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span>
                       </div>
                     </motion.div>

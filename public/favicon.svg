@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B1F3A"/>
-      <stop offset="0.5" stop-color="#1256B8"/>
-      <stop offset="1" stop-color="#1769E0"/>
+      <stop offset="0" stop-color="#003D32"/>
+      <stop offset="0.5" stop-color="#064E3B"/>
+      <stop offset="1" stop-color="#0B7A5C"/>
     </linearGradient>
     <radialGradient id="glass" cx="0.3" cy="0.22" r="0.75">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
@@ -15,7 +15,7 @@
   <g transform="scale(0.8)">
     <path d="M20 12.5c-2.6-1.9-5.9-2.6-9-2.2v16.2c3.1-.4 6.4.4 9 2.3V12.5Z" fill="#ffffff" fill-opacity="0.95"/>
     <path d="M20 12.5c2.6-1.9 5.9-2.6 9-2.2v16.2c-3.1-.4-6.4.4-9 2.3V12.5Z" fill="#ffffff" fill-opacity="0.75"/>
-    <circle cx="20" cy="8.2" r="2.4" fill="#F2BE55"/>
+    <circle cx="20" cy="8.2" r="2.4" fill="#F5BD45"/>
   </g>
   <path d="M0,0 H32 V13 Q16,17 0,11 Z" fill="#ffffff" fill-opacity="0.10"/>
 </svg>

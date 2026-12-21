@@ -55,9 +55,9 @@ const heroHighlights = [
 ];
 
 const cardGradients = [
-  "from-[#0B1F3A] via-[#1256B8] to-[#1769E0]",
-  "from-[#1256B8] via-[#1769E0] to-[#5aa0dc]",
-  "from-[#123c78] via-[#1256B8] to-[#F2BE55]",
+  "from-[#003D32] via-[#003D32] to-[#064E3B]",
+  "from-[#003D32] via-[#064E3B] to-[#0879D5]",
+  "from-[#003D32] via-[#003D32] to-[#F5BD45]",
 ];
 
 function bootcampIcon(name: string) {
@@ -104,26 +104,26 @@ export default function Home() {
   return (
     <>
       {/* ---------- HERO ---------- */}
-      <section className="hero-glow relative overflow-hidden">
+      <section className="hero-emerald relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-[#1769E0]/20 blur-3xl animate-blob" />
-          <div className="absolute right-0 top-0 h-[30rem] w-[30rem] rounded-full bg-[#F2BE55]/18 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
-          <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#1256B8]/15 blur-3xl animate-blob" style={{ animationDelay: "-11s" }} />
+          <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-[#A7DCCB]/15 blur-3xl animate-blob" />
+          <div className="absolute right-0 top-0 h-[30rem] w-[30rem] rounded-full bg-[#F5BD45]/20 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
+          <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#16A36A]/20 blur-3xl animate-blob" style={{ animationDelay: "-11s" }} />
         </div>
-        <div className="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-0 bg-dots opacity-50" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-grid opacity-25" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-dots opacity-30" aria-hidden="true" />
 
         <div className="container-page relative grid items-center gap-14 pb-20 pt-14 md:grid-cols-[1.05fr_0.95fr] md:pb-28 md:pt-20 lg:gap-10">
           <div>
             <motion.span
-              className="inline-flex items-center gap-2 rounded-full border border-royal/15 bg-card/85 px-4 py-1.5 text-xs font-semibold text-royal-dark shadow-sm backdrop-blur"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-[#A7DCCB] shadow-sm backdrop-blur"
               initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}
             >
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-accent" /></span>
               Admissions open — apply for the next cohort
             </motion.span>
 
-            <h1 className="mt-6 font-display text-[2.7rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-primary sm:text-6xl lg:text-[4.3rem]">
+            <h1 className="mt-6 font-display text-[2.7rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-white sm:text-6xl lg:text-[4.3rem]">
               {headlineWords.map((w, i) => (
                 <motion.span key={w} className="mr-3 inline-block" initial={reduce ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.08 + i * 0.1, ease: EASE }}>
                   {w}
@@ -131,29 +131,29 @@ export default function Home() {
               ))}
               <br />
               <motion.span className="relative inline-block pb-2" initial={reduce ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3, ease: EASE }}>
-                <span className="gradient-text-vivid">Innovate.</span>
+                <span className="text-[#F5BD45]">Innovate.</span>
                 <svg className="absolute -bottom-1 left-0 h-3 w-full text-accent" viewBox="0 0 220 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
                   <path d="M3 9C50 3 150 2 217 7" stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
                 </svg>
               </motion.span>
             </h1>
 
-            <motion.p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-[1.075rem]" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4, ease: EASE }}>
+            <motion.p className="mt-5 max-w-xl text-base leading-relaxed text-white/75 sm:text-[1.075rem]" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4, ease: EASE }}>
               SMIT BOOTCAMP brings the whole learning journey into one welcoming platform. Discover a program, apply online, attend daily classes, submit assignments, build projects and earn verifiable certificates.
             </motion.p>
 
             <motion.div className="mt-8 flex flex-wrap items-center gap-3" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5, ease: EASE }}>
-              <Link href="/apply" className="btn btn-primary btn-lg group">Apply Now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
-              <Link href="/bootcamps" className="btn btn-secondary btn-lg">Explore Bootcamps</Link>
-              <a href="/downloads/smit-bootcamp-android.apk" download className="btn btn-accent btn-lg">
+              <Link href="/apply" className="btn btn-accent btn-lg group">Apply Now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+              <Link href="/bootcamps" className="btn btn-outline-light btn-lg">Explore Bootcamps</Link>
+              <a href="/downloads/smit-bootcamp-android.apk" download className="btn btn-white btn-lg">
                 <Download className="h-4 w-4" /> Android App (.APK)
               </a>
             </motion.div>
 
             <motion.ul className="mt-8 flex flex-wrap gap-2.5" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.62, ease: EASE }}>
               {heroHighlights.map((h) => (
-                <li key={h.label} className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/75 px-3.5 py-2 text-xs font-semibold text-primary shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-royal/35 hover:bg-card">
-                  <h.icon className="h-3.5 w-3.5 text-royal" /> {h.label}
+                <li key={h.label} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-[#F5BD45]/50 hover:bg-white/15">
+                  <h.icon className="h-3.5 w-3.5 text-[#F5BD45]" /> {h.label}
                 </li>
               ))}
             </motion.ul>
@@ -254,7 +254,7 @@ export default function Home() {
       {/* ---------- APP (APK + PWA) ---------- */}
       <section className="container-page py-16 md:py-24">
         <Reveal>
-          <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-10 text-white shadow-[0_40px_90px_-40px_rgba(11,31,58,0.85)] md:px-12 md:py-14">
+          <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-10 text-white shadow-[0_40px_90px_-40px_rgba(0,61,50,0.85)] md:px-12 md:py-14">
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-10" aria-hidden="true" />
             <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/30 blur-3xl animate-blob" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-royal/40 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
@@ -265,7 +265,7 @@ export default function Home() {
                   <Smartphone className="h-3.5 w-3.5" /> SMIT BOOTCAMP App
                 </span>
                 <h2 className="mt-5 font-display text-3xl font-extrabold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">
-                  Take your bootcamp <span className="text-[#f3c987]">with you.</span>
+                  Take your bootcamp <span className="text-[#F8D488]">with you.</span>
                 </h2>
                 <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/75">
                   Use the same portal on your phone in a full-screen app. Download the Android app, or install the web app (PWA) without any download.
@@ -286,7 +286,7 @@ export default function Home() {
                     "Signed APK, verified app link",
                     "PWA installs in one tap",
                   ].map((t) => (
-                    <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#f3c987]" /> {t}</li>
+                    <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#F8D488]" /> {t}</li>
                   ))}
                 </ul>
               </div>
@@ -297,12 +297,12 @@ export default function Home() {
                   className="relative rounded-[2.4rem] border border-white/20 bg-white/10 p-2.5 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.7)] backdrop-blur"
                   {...(reduce ? {} : { animate: { y: [0, -10, 0] }, transition: { duration: 6, repeat: Infinity, ease: "easeInOut" as const } })}
                 >
-                  <div className="rounded-[1.9rem] bg-gradient-to-b from-[#F7FAFF] to-[#EAF2FF] p-4 text-primary">
+                  <div className="rounded-[1.9rem] bg-gradient-to-b from-[#F7F7F2] to-[#E4F3EC] p-4 text-primary">
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2"><LogoMark className="h-8 w-8" /><span className="text-[11px] font-extrabold tracking-tight">SMIT BOOTCAMP</span></span>
                       <span className="h-2 w-2 rounded-full bg-success" />
                     </div>
-                    <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] p-4 text-white shadow-lg shadow-royal/25">
+                    <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#003D32] to-[#064E3B] p-4 text-white shadow-lg shadow-royal/25">
                       <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/70">Today&apos;s Shift</p>
                       <p className="mt-1 font-display text-lg font-extrabold">5:00 PM – 11:00 PM</p>
                       <p className="mt-0.5 text-[10px] text-white/75">Daily check-in &amp; check-out</p>
@@ -314,7 +314,7 @@ export default function Home() {
                         <p className="text-[9.5px] text-muted">Submit &amp; track</p>
                       </div>
                       <div className="rounded-xl border border-border bg-white p-3">
-                        <Award className="h-4 w-4 text-[#c98f36]" />
+                        <Award className="h-4 w-4 text-[#E6A23C]" />
                         <p className="mt-1.5 text-[11px] font-bold">Certificate</p>
                         <p className="text-[9.5px] text-muted">Verify online</p>
                       </div>
@@ -346,7 +346,7 @@ export default function Home() {
               <StaggerItem key={s.step} className="h-full">
                 <div className="card card-hover group relative h-full p-6 pt-8 text-center">
                   <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-royal/15 bg-card px-3.5 py-1 text-[10.5px] font-extrabold tracking-[0.18em] text-royal-dark shadow-sm">STEP {s.step}</span>
-                  <span className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg shadow-[#1256B8]/25 ring-4 ring-white transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
+                  <span className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#003D32] to-[#064E3B] text-white shadow-lg shadow-[#003D32]/25 ring-4 ring-white transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
                     <s.icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-4 font-display text-[16.5px] font-bold text-primary">{s.title}</h3>
@@ -360,7 +360,7 @@ export default function Home() {
 
       {/* ---------- TEACHING METHODOLOGY ---------- */}
       <section className="relative overflow-hidden border-y border-border/70 bg-light-blue/50">
-        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#F2BE55]/15 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#F5BD45]/15 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-royal/10 blur-3xl" aria-hidden="true" />
         <div className="container-page relative grid gap-12 py-16 md:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <Reveal>
@@ -376,7 +376,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-light-blue">
-                <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#F2BE55]" initial={reduce ? { width: "100%" } : { width: 0 }} whileInView={{ width: "100%" }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} />
+                <motion.div className="h-full rounded-full bg-gradient-to-r from-[#003D32] via-[#064E3B] to-[#F5BD45]" initial={reduce ? { width: "100%" } : { width: 0 }} whileInView={{ width: "100%" }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} />
               </div>
             </div>
             <Link href="/about" className="btn btn-secondary mt-7">Our approach <ArrowRight className="h-4 w-4" /></Link>
@@ -415,7 +415,7 @@ export default function Home() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={m.profile.avatarUrl} alt="" className="h-14 w-14 rounded-2xl object-cover ring-2 ring-light-blue" />
                     ) : (
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] font-display text-lg font-extrabold text-white shadow-lg shadow-[#1256B8]/25">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#003D32] to-[#064E3B] font-display text-lg font-extrabold text-white shadow-lg shadow-[#003D32]/25">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
                     )}
                     <div className="min-w-0">
                       <h3 className="truncate font-display text-[16px] font-bold text-primary transition-colors group-hover:text-royal-dark">{m.name}</h3>
@@ -503,7 +503,7 @@ export default function Home() {
               {sponsors.slice(0, 6).map((sp) => (
                 <StaggerItem key={sp._id} className="h-full">
                   <div className="card card-hover flex h-full items-center gap-4 p-5">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] font-display text-base font-extrabold text-white">{sp.name?.slice(0, 2).toUpperCase()}</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#003D32] to-[#064E3B] font-display text-base font-extrabold text-white">{sp.name?.slice(0, 2).toUpperCase()}</span>
                     <div className="min-w-0">
                       <p className="truncate font-bold text-primary">{sp.name}</p>
                       {sp.tier && <p className="text-xs text-muted">{sp.tier} partner</p>}
@@ -534,7 +534,7 @@ export default function Home() {
               return (
                 <StaggerItem key={ev._id} className="h-full">
                   <div className="card card-hover flex h-full items-start gap-5 p-6">
-                    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white shadow-lg shadow-[#1256B8]/20">
+                    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#003D32] to-[#064E3B] text-white shadow-lg shadow-[#003D32]/20">
                       <span className="font-display text-xl font-extrabold leading-none">{date.getDate()}</span>
                       <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">{date.toLocaleString("en", { month: "short" })}</span>
                     </div>
@@ -568,7 +568,7 @@ export default function Home() {
               {faqs.map((f, i) => {
                 const isOpen = openFaq === i;
                 return (
-                  <div key={f.q} className={`overflow-hidden rounded-2xl border bg-card transition-all ${isOpen ? "border-royal/35 shadow-[0_16px_40px_-26px_rgba(40,104,168,0.55)]" : "border-border hover:border-royal/25"}`}>
+                  <div key={f.q} className={`overflow-hidden rounded-2xl border bg-card transition-all ${isOpen ? "border-royal/35 shadow-[0_16px_40px_-26px_rgba(6,78,59,0.55)]" : "border-border hover:border-royal/25"}`}>
                     <button className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left" onClick={() => setOpenFaq(isOpen ? null : i)} aria-expanded={isOpen} aria-controls={`faq-panel-${i}`}>
                       <span className="text-[15px] font-semibold text-primary">{f.q}</span>
                       <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.22 }} className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen ? "bg-royal text-white" : "bg-light-blue text-royal-dark"}`}>
@@ -593,8 +593,8 @@ export default function Home() {
       {/* ---------- CONTACT CTA ---------- */}
       <section className="container-page pb-4 pt-16 md:pt-20">
         <Reveal>
-          <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-14 text-center text-white shadow-[0_36px_80px_-36px_rgba(11,31,58,0.9)] md:px-14 md:py-16">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
+          <div className="panel-brand relative overflow-hidden rounded-[2.25rem] px-6 py-14 text-center text-white shadow-[0_36px_80px_-36px_rgba(0,61,50,0.9)] md:px-14 md:py-16">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#F5BD45]/30 blur-3xl animate-blob" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
             <svg className="pointer-events-none absolute -right-10 top-8 h-44 w-44 text-white/10 animate-spin-slow" viewBox="0 0 100 100" fill="none" aria-hidden="true">

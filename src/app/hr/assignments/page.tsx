@@ -172,9 +172,9 @@ export default function AssignmentsPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "Total", value: stats.total, tone: "bg-light-blue text-royal-dark" },
-          { label: "Published", value: stats.published, tone: "bg-[#16A36A]/12 text-[#1f755b]" },
-          { label: "Draft", value: stats.draft, tone: "bg-slate-100 text-slate-600" },
-          { label: "Closed", value: stats.closed, tone: "bg-slate-100 text-slate-600" },
+          { label: "Published", value: stats.published, tone: "bg-[#16A36A]/12 text-[#064E3B]" },
+          { label: "Draft", value: stats.draft, tone: "bg-gray-100 text-gray-600" },
+          { label: "Closed", value: stats.closed, tone: "bg-gray-100 text-gray-600" },
         ].map((s) => (
           <div key={s.label} className="card flex items-center justify-between p-4">
             <div>

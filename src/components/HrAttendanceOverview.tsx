@@ -4,12 +4,12 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianG
 import { CalendarCheck, Users, UserCheck, UserX, Clock3, Palmtree, Hourglass, Percent, ChevronLeft, ChevronRight, Filter, RefreshCw } from "lucide-react";
 
 const KPI_TONES = {
-  blue: "bg-[#1769E0]/10 text-[#1256B8]",
+  blue: "bg-[#064E3B]/10 text-[#003D32]",
   green: "bg-[#16A36A]/12 text-[#16A36A]",
-  amber: "bg-[#F2BE55]/18 text-[#a8701f]",
-  red: "bg-[#c94747]/12 text-[#c94747]",
-  violet: "bg-[#7c6bb8]/14 text-[#5f4fa0]",
-  teal: "bg-[#0ea5a4]/12 text-[#0e7c7b]",
+  amber: "bg-[#F5BD45]/18 text-[#96600F]",
+  red: "bg-[#DC4545]/12 text-[#DC4545]",
+  violet: "bg-[#0879D5]/14 text-[#065E9E]",
+  teal: "bg-[#16A36A]/12 text-[#064E3B]",
 };
 
 function localToday() {
@@ -89,8 +89,8 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
     if (!c || total === 0) return key === today ? "border-royal/50 bg-light-blue/70" : "border-border bg-bg/40";
     const rate = (c.present + c.late + c.halfDay) / total;
     if (rate >= 0.8) return "border-[#16A36A]/40 bg-[#16A36A]/15";
-    if (rate >= 0.5) return "border-[#F2BE55]/50 bg-[#F2BE55]/20";
-    return "border-[#c94747]/40 bg-[#c94747]/12";
+    if (rate >= 0.5) return "border-[#F5BD45]/50 bg-[#F5BD45]/20";
+    return "border-[#DC4545]/40 bg-[#DC4545]/12";
   };
 
   if (loading && !data) {
@@ -141,7 +141,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
           </div>
           <button onClick={load} className="btn btn-secondary btn-sm" type="button"><RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh</button>
         </div>
-        {error && <p role="alert" className="mt-3 rounded-xl bg-[#c94747]/10 px-3 py-2 text-sm text-[#a83a3a]">{error}</p>}
+        {error && <p role="alert" className="mt-3 rounded-xl bg-[#DC4545]/10 px-3 py-2 text-sm text-[#B42323]">{error}</p>}
       </div>
 
       {/* KPIs */}
@@ -171,24 +171,24 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
                 <AreaChart data={data.trend} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="gPresent" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#16A36A" stopOpacity={0.35} /><stop offset="100%" stopColor="#16A36A" stopOpacity={0.02} /></linearGradient>
-                    <linearGradient id="gLate" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F2BE55" stopOpacity={0.35} /><stop offset="100%" stopColor="#F2BE55" stopOpacity={0.02} /></linearGradient>
-                    <linearGradient id="gAbsent" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c94747" stopOpacity={0.28} /><stop offset="100%" stopColor="#c94747" stopOpacity={0.02} /></linearGradient>
+                    <linearGradient id="gLate" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F5BD45" stopOpacity={0.35} /><stop offset="100%" stopColor="#F5BD45" stopOpacity={0.02} /></linearGradient>
+                    <linearGradient id="gAbsent" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#DC4545" stopOpacity={0.28} /><stop offset="100%" stopColor="#DC4545" stopOpacity={0.02} /></linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
                   <XAxis dataKey="date" tickFormatter={(v) => String(v).slice(5)} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12, fontSize: 12 }} />
                   <Area type="monotone" dataKey="present" stroke="#16A36A" fill="url(#gPresent)" strokeWidth={2} name="Present" />
-                  <Area type="monotone" dataKey="late" stroke="#F2BE55" fill="url(#gLate)" strokeWidth={2} name="Late" />
-                  <Area type="monotone" dataKey="absent" stroke="#c94747" fill="url(#gAbsent)" strokeWidth={2} name="Absent" />
+                  <Area type="monotone" dataKey="late" stroke="#F5BD45" fill="url(#gLate)" strokeWidth={2} name="Late" />
+                  <Area type="monotone" dataKey="absent" stroke="#DC4545" fill="url(#gAbsent)" strokeWidth={2} name="Absent" />
                 </AreaChart>
               </ResponsiveContainer>
             )}
           </div>
           <div className="mt-2 flex flex-wrap justify-center gap-4 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#16A36A]" /> Present</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F2BE55]" /> Late</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#c94747]" /> Absent</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F5BD45]" /> Late</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#DC4545]" /> Absent</span>
           </div>
         </div>
 
@@ -214,7 +214,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
                 type="button"
                 disabled={!cell.key}
                 onClick={() => { if (cell.key) setDate(cell.key); }}
-                className={`flex aspect-square flex-col items-center justify-center rounded-xl border text-xs font-semibold transition ${cell.key ? dayCellClass(cell.key) : "border-transparent"} ${cell.key === date ? "ring-2 ring-[#1769E0] ring-offset-1" : ""} ${cell.key ? "hover:brightness-95" : ""}`}
+                className={`flex aspect-square flex-col items-center justify-center rounded-xl border text-xs font-semibold transition ${cell.key ? dayCellClass(cell.key) : "border-transparent"} ${cell.key === date ? "ring-2 ring-[#064E3B] ring-offset-1" : ""} ${cell.key ? "hover:brightness-95" : ""}`}
                 title={cell.key ? `${cell.key}: ${(calendar[cell.key]?.present || 0) + (calendar[cell.key]?.late || 0)} attended` : ""}
               >
                 {cell.day}
@@ -226,8 +226,8 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-[10.5px] text-muted">
             <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#16A36A]/30" /> High (80%+)</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#F2BE55]/40" /> Medium</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#c94747]/30" /> Low (&lt;50%)</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#F5BD45]/40" /> Medium</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#DC4545]/30" /> Low (&lt;50%)</span>
           </div>
         </div>
       </div>
@@ -259,7 +259,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
                     <span className="font-display text-lg font-extrabold text-primary">{b.rate}%</span>
                   </div>
                   <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-light-blue">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#0B1F3A] to-[#1769E0] transition-all" style={{ width: `${Math.min(100, b.rate)}%` }} />
+                    <div className="h-full rounded-full bg-gradient-to-r from-[#003D32] to-[#064E3B] transition-all" style={{ width: `${Math.min(100, b.rate)}%` }} />
                   </div>
                 </div>
               ))}

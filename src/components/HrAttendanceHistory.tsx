@@ -55,20 +55,20 @@ function fmtWorked(v: number | string) {
 
 const STATUS_TONES: Record<string, string> = {
   present: "bg-[#16A36A]/12 text-[#16A36A]",
-  late: "bg-[#F2BE55]/20 text-[#a8701f]",
-  absent: "bg-[#c94747]/12 text-[#c94747]",
-  leave: "bg-[#7c6bb8]/15 text-[#5f4fa0]",
-  half_day: "bg-[#0ea5a4]/12 text-[#0e7c7b]",
-  excused: "bg-[#1769E0]/12 text-[#1256B8]",
-  holiday: "bg-[#EAF2FF] text-[#1256B8]",
-  pending: "bg-[#F4F6FA] text-muted",
+  late: "bg-[#F5BD45]/20 text-[#96600F]",
+  absent: "bg-[#DC4545]/12 text-[#DC4545]",
+  leave: "bg-[#0879D5]/15 text-[#065E9E]",
+  half_day: "bg-[#16A36A]/12 text-[#064E3B]",
+  excused: "bg-[#064E3B]/12 text-[#003D32]",
+  holiday: "bg-[#E4F3EC] text-[#003D32]",
+  pending: "bg-[#F7F7F2] text-muted",
 };
 
 const ROLE_TONES: Record<string, string> = {
-  student: "bg-[#1769E0]/12 text-[#1256B8]",
-  staff: "bg-[#7c6bb8]/15 text-[#5f4fa0]",
-  mentor: "bg-[#0ea5a4]/12 text-[#0e7c7b]",
-  hr: "bg-[#0B1F3A]/10 text-[#0B1F3A]",
+  student: "bg-[#064E3B]/12 text-[#003D32]",
+  staff: "bg-[#0879D5]/15 text-[#065E9E]",
+  mentor: "bg-[#16A36A]/12 text-[#064E3B]",
+  hr: "bg-[#003D32]/10 text-[#003D32]",
 };
 
 function csvCell(v: unknown) {
@@ -234,7 +234,7 @@ export function HrAttendanceHistory({ refreshKey = 0 }: { refreshKey?: number })
           ? "Loading attendance records…"
           : `${filtered.length.toLocaleString()} of ${rows.length.toLocaleString()} records · ${fmtDate(from)} to ${fmtDate(to)}`}
         {hasFilters && !loading && (
-          <button type="button" onClick={clearFilters} className="inline-flex items-center gap-1 font-semibold text-[#1256B8] hover:underline">
+          <button type="button" onClick={clearFilters} className="inline-flex items-center gap-1 font-semibold text-[#003D32] hover:underline">
             <X className="h-3.5 w-3.5" /> Clear filters
           </button>
         )}
@@ -242,9 +242,9 @@ export function HrAttendanceHistory({ refreshKey = 0 }: { refreshKey?: number })
 
       <div className="p-5 pt-3 sm:p-6 sm:pt-3">
         {error ? (
-          <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-[#c94747]/25 bg-[#c94747]/[0.06] px-4 py-8 text-center">
-            <AlertCircle className="h-6 w-6 text-[#c94747]" />
-            <p className="max-w-md text-sm font-medium text-[#a83a3a]">{error}</p>
+          <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-[#DC4545]/25 bg-[#DC4545]/[0.06] px-4 py-8 text-center">
+            <AlertCircle className="h-6 w-6 text-[#DC4545]" />
+            <p className="max-w-md text-sm font-medium text-[#B42323]">{error}</p>
             <button type="button" onClick={() => void load()} className="btn btn-secondary btn-sm">
               <RefreshCw className="h-3.5 w-3.5" /> Try again
             </button>
@@ -292,10 +292,10 @@ export function HrAttendanceHistory({ refreshKey = 0 }: { refreshKey?: number })
                         <p className="font-semibold text-primary">{r.name || "—"}</p>
                         {r.email && <p className="text-xs text-muted">{r.email}</p>}
                       </td>
-                      <td><span className={`badge capitalize ${ROLE_TONES[r.role] || "bg-[#EAF2FF] text-[#1256B8]"}`}>{r.role || "—"}</span></td>
+                      <td><span className={`badge capitalize ${ROLE_TONES[r.role] || "bg-[#E4F3EC] text-[#003D32]"}`}>{r.role || "—"}</span></td>
                       <td className="text-muted">{r.batch || "—"}</td>
                       <td>
-                        <span className={`badge capitalize ${STATUS_TONES[r.status] || "bg-[#F4F6FA] text-muted"}`}>
+                        <span className={`badge capitalize ${STATUS_TONES[r.status] || "bg-[#F7F7F2] text-muted"}`}>
                           {(r.status || "—").replace(/_/g, " ")}
                         </span>
                       </td>

@@ -5,9 +5,9 @@ import { BookOpen, Clock, ArrowRight, Search, Code, Smartphone, BarChart3, Palet
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 
 const cardGradients = [
-  "from-[#0B1F3A] via-[#1256B8] to-[#1769E0]",
-  "from-[#1256B8] via-[#1769E0] to-[#5aa0dc]",
-  "from-[#123c78] via-[#1256B8] to-[#F2BE55]",
+  "from-[#003D32] via-[#003D32] to-[#064E3B]",
+  "from-[#003D32] via-[#064E3B] to-[#0879D5]",
+  "from-[#003D32] via-[#003D32] to-[#F5BD45]",
 ];
 
 function bootcampIcon(name: string) {

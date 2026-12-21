@@ -40,7 +40,7 @@ export default function Mentors() {
             {items.map((m) => (
               <StaggerItem key={m._id} className="h-full">
                 <Link href={`/mentors/${m._id}`} className="card card-hover group flex h-full flex-col overflow-hidden">
-                  <div className="relative h-28 overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#4a90cf]">
+                  <div className="relative h-28 overflow-hidden bg-gradient-to-br from-[#003D32] via-[#064E3B] to-[#4a90cf]">
                     <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
                     <div className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/10" aria-hidden="true" />
                     <span className="absolute bottom-3 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10.5px] font-semibold text-white backdrop-blur"><GraduationCap className="h-3.5 w-3.5" /> Mentor</span>
@@ -51,7 +51,7 @@ export default function Mentors() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={m.profile.avatarUrl} alt="" className="h-[4.5rem] w-[4.5rem] rounded-2xl object-cover shadow-lg ring-4 ring-card transition-transform duration-300 group-hover:scale-[1.04]" />
                       ) : (
-                        <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl bg-gradient-to-br from-[#F2BE55] to-[#edbd6c] font-display text-xl font-extrabold text-[#0B1F3A] shadow-lg ring-4 ring-card transition-transform duration-300 group-hover:scale-[1.04]">
+                        <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl bg-gradient-to-br from-[#F5BD45] to-[#F5BD45] font-display text-xl font-extrabold text-[#003D32] shadow-lg ring-4 ring-card transition-transform duration-300 group-hover:scale-[1.04]">
                           {m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}
                         </span>
                       )}

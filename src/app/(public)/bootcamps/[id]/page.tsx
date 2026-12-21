@@ -50,9 +50,9 @@ export default function BootcampDetail() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#003D32] via-[#064E3B] to-[#064E3B] text-white">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-[#F5BD45]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="container-page relative py-10 md:py-16">
           <Link href="/bootcamps" className="inline-flex items-center gap-1.5 text-sm text-white/80 transition hover:text-white"><ArrowLeft className="h-4 w-4" /> All bootcamps</Link>
           <div className="mt-7 grid gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">

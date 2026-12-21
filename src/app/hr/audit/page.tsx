@@ -35,7 +35,7 @@ export default function AuditPage() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#0B1F3A] via-[#123A78] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(11,31,58,0.7)] sm:p-8">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#003D32] via-[#003D32] to-[#064E3B] p-6 text-white shadow-[0_30px_70px_-30px_rgba(0,61,50,0.7)] sm:p-8">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" /> Tamper-evident audit trail</span>
@@ -45,7 +45,7 @@ export default function AuditPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold ${chain?.valid === false ? "border-[#c94747]/30 bg-[#c94747]/8 text-[#a83a3a]" : chain ? "border-[#16A36A]/30 bg-[#16A36A]/8 text-[#16A36A]" : "border-border bg-surface text-muted"}`}>
+        <div className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold ${chain?.valid === false ? "border-[#DC4545]/30 bg-[#DC4545]/8 text-[#B42323]" : chain ? "border-[#16A36A]/30 bg-[#16A36A]/8 text-[#16A36A]" : "border-border bg-surface text-muted"}`}>
           {chain?.valid === false ? <ShieldAlert className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
           {!chain ? (loading ? "Verifying hash chain…" : "Chain status unavailable") : chain.valid === false ? `Chain broken at seq ${chain.seq ?? "?"}` : `Hash chain intact · ${chain.checked ?? 0} entries verified`}
         </div>
@@ -55,7 +55,7 @@ export default function AuditPage() {
         </div>
       </div>
 
-      {error && <p role="alert" className="rounded-xl bg-[#c94747]/10 px-4 py-3 text-sm text-[#a83a3a]">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-[#DC4545]/10 px-4 py-3 text-sm text-[#B42323]">{error}</p>}
 
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6">

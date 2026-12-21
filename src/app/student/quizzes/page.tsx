@@ -59,14 +59,14 @@ export default function StudentQuizzes() {
         <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold tracking-[-0.03em] text-primary">Quizzes &amp; assessments</h2>
         <p className="mt-1 text-sm text-muted">Take assessments for your batch. Answers are scored on the server.</p>
       </div>
-      {message && <p role={message.type === "err" ? "alert" : "status"} className={`flex items-start gap-2 rounded-xl px-4 py-3 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b]" : "bg-[#c94747]/10 text-[#a83a3a]"}`}>{message.type === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />}{message.text}</p>}
+      {message && <p role={message.type === "err" ? "alert" : "status"} className={`flex items-start gap-2 rounded-xl px-4 py-3 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#064E3B]" : "bg-[#DC4545]/10 text-[#B42323]"}`}>{message.type === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />}{message.text}</p>}
 
       {active ? (
         <div className="card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div><h3 className="font-display text-lg font-extrabold text-primary">{active.title}</h3>{active.description && <p className="text-sm text-muted">{active.description}</p>}</div>
             <div className="flex items-center gap-2">
-              {remaining !== null && <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${remaining <= 60 ? "bg-[#c94747]/12 text-[#a83a3a]" : "bg-light-blue text-royal-dark"}`}><Timer className="h-3.5 w-3.5" /> {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</span>}
+              {remaining !== null && <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${remaining <= 60 ? "bg-[#DC4545]/12 text-[#B42323]" : "bg-light-blue text-royal-dark"}`}><Timer className="h-3.5 w-3.5" /> {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</span>}
               <button className="btn btn-ghost btn-sm" onClick={() => { setActive(null); setDeadline(null); }}>Cancel</button>
             </div>
           </div>
@@ -79,7 +79,7 @@ export default function StudentQuizzes() {
                   <div className="mt-2 space-y-1.5">
                     {(q.options || []).map((o: string, oi: number) => (
                       <label key={oi} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-light-blue/50">
-                        <input type="radio" name={`ans-${q._id}`} checked={answers[q._id]?.index === oi} onChange={() => setAnswers((a) => ({ ...a, [q._id]: { index: oi } }))} className="accent-[#1769E0]" /> {o}
+                        <input type="radio" name={`ans-${q._id}`} checked={answers[q._id]?.index === oi} onChange={() => setAnswers((a) => ({ ...a, [q._id]: { index: oi } }))} className="accent-[#064E3B]" /> {o}
                       </label>
                     ))}
                   </div>
@@ -87,7 +87,7 @@ export default function StudentQuizzes() {
               </fieldset>
             ))}
           </div>
-          {message?.type === "err" && <p role="alert" className="mt-3 text-sm text-[#a83a3a]">{message.text}</p>}
+          {message?.type === "err" && <p role="alert" className="mt-3 text-sm text-[#B42323]">{message.text}</p>}
           <button className="btn btn-primary mt-5" onClick={submit} disabled={submitting || (remaining !== null && remaining <= 0)}>{submitting ? "Submitting…" : remaining === 0 ? "Time is over" : "Submit assessment"}</button>
         </div>
       ) : items.length === 0 ? (
@@ -103,7 +103,7 @@ export default function StudentQuizzes() {
                 {q.timeLimitMinutes ? <span className="chip"><Clock className="h-3 w-3" /> {q.timeLimitMinutes} min</span> : null}
                 <span className="chip">Attempts left: {q.attemptsLeft}</span>
               </div>
-              {q.result && <p className="mt-3 rounded-xl bg-[#16A36A]/10 px-3 py-2 text-sm font-semibold text-[#1f755b]">Result: {q.result.score}/{q.result.maxScore}</p>}
+              {q.result && <p className="mt-3 rounded-xl bg-[#16A36A]/10 px-3 py-2 text-sm font-semibold text-[#064E3B]">Result: {q.result.score}/{q.result.maxScore}</p>}
               {q.status === "draft" && <p className="mt-2 text-xs text-muted">Available once published.</p>}
               {q.status === "published" && q.attemptsLeft <= 0 && <p className="mt-2 text-xs text-muted">No attempts left.</p>}
               <div className="mt-auto pt-4">

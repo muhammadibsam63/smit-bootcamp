@@ -43,8 +43,8 @@ export function ConfirmDialog({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, busy, onClose]);
 
-  const toneBtn = tone === "danger" ? "bg-[#c94747] text-white hover:brightness-105" : tone === "warning" ? "bg-[#F2BE55] text-[#0B1F3A] hover:brightness-105" : "btn-primary";
-  const toneIcon = tone === "danger" ? "bg-[#c94747]/12 text-[#c94747]" : tone === "warning" ? "bg-[#F2BE55]/18 text-[#a8701f]" : "bg-light-blue text-royal";
+  const toneBtn = tone === "danger" ? "bg-[#DC4545] text-white hover:brightness-105" : tone === "warning" ? "bg-[#F5BD45] text-[#003D32] hover:brightness-105" : "btn-primary";
+  const toneIcon = tone === "danger" ? "bg-[#DC4545]/12 text-[#DC4545]" : tone === "warning" ? "bg-[#F5BD45]/18 text-[#96600F]" : "bg-light-blue text-royal";
   const locked = !!requireText && typed.trim() !== requireText.trim();
 
   const submit = async () => {
@@ -64,7 +64,7 @@ export function ConfirmDialog({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-          <motion.div className="absolute inset-0 bg-[#0B1F3A]/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { if (!busy) onClose(); }} />
+          <motion.div className="absolute inset-0 bg-[#003D32]/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { if (!busy) onClose(); }} />
           <motion.div
             initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -87,7 +87,7 @@ export function ConfirmDialog({
                 <input id="confirm-text" className="input" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} disabled={busy} />
               </div>
             )}
-            {error && <p role="alert" className="mt-3 rounded-xl bg-[#c94747]/10 px-3 py-2 text-sm text-[#a83a3a]">{error}</p>}
+            {error && <p role="alert" className="mt-3 rounded-xl bg-[#DC4545]/10 px-3 py-2 text-sm text-[#B42323]">{error}</p>}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" className="btn btn-secondary" onClick={onClose} disabled={busy}>{cancelLabel}</button>
               <button type="button" className={`btn ${toneBtn}`} onClick={submit} disabled={busy || locked}>

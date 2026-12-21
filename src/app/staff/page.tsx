@@ -22,10 +22,10 @@ export default function StaffOverview() {
   const t = stats?.totals || {};
   const pending = apps.filter((a) => !["enrolled", "rejected", "accepted"].includes(a.status));
   const cards = [
-    { label: "Pending applications", value: pending.length, icon: Clock, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/staff/applications" },
-    { label: "Total applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/staff/applications" },
-    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/staff/students" },
-    { label: "Attendance rate", value: stats?.attendanceRate ?? 0, suffix: "%", icon: CalendarCheck, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/staff/attendance" },
+    { label: "Pending applications", value: pending.length, icon: Clock, tone: "bg-[#F5BD45]/18 text-[#96600F] dark:text-[#F8D488]", href: "/staff/applications" },
+    { label: "Total applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#003D32]/10 text-[#003D32] dark:text-[#7FC1EA]", href: "/staff/applications" },
+    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#16A36A]/12 text-[#064E3B] dark:text-[#A7DCCB]", href: "/staff/students" },
+    { label: "Attendance rate", value: stats?.attendanceRate ?? 0, suffix: "%", icon: CalendarCheck, tone: "bg-[#0879D5]/14 text-[#065E9E] dark:text-[#BFE0F5]", href: "/staff/attendance" },
   ];
   const tasks = [
     { href: "/staff/applications", label: "Process applications", desc: `${pending.length} waiting for a status update`, icon: ClipboardList },
@@ -37,7 +37,7 @@ export default function StaffOverview() {
   return (
     <div className="space-y-6 sm:space-y-7">
       <div className="dash-hero-staff relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-30px_rgba(16,120,84,0.65)] sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F5BD45]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />

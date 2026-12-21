@@ -26,7 +26,7 @@ export function MfaPanel() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not start MFA setup");
       const QRCode = (await import("qrcode")).default;
-      const qr = await QRCode.toDataURL(json.data.uri, { width: 220, margin: 2, color: { dark: "#0B1F3A", light: "#ffffff" } });
+      const qr = await QRCode.toDataURL(json.data.uri, { width: 220, margin: 2, color: { dark: "#003D32", light: "#ffffff" } });
       setSetup({ secret: json.data.secret, uri: json.data.uri, qr });
     } catch (e: any) { setMsg({ type: "err", text: e.message }); }
     setBusy(false);
@@ -98,7 +98,7 @@ export function MfaPanel() {
       )}
 
       {msg && (
-        <p role={msg.type === "err" ? "alert" : "status"} className={`mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs ${msg.type === "ok" ? "bg-[#16A36A]/10 text-[#16A36A]" : "bg-[#c94747]/10 text-[#a83a3a]"}`}>
+        <p role={msg.type === "err" ? "alert" : "status"} className={`mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs ${msg.type === "ok" ? "bg-[#16A36A]/10 text-[#16A36A]" : "bg-[#DC4545]/10 text-[#B42323]"}`}>
           {msg.type === "ok" ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />} {msg.text}
         </p>
       )}

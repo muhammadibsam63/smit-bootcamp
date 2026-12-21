@@ -44,7 +44,7 @@ export default function MentorProfile() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={mentor.profile.avatarUrl} alt="" className="h-28 w-28 shrink-0 rounded-[1.75rem] object-cover shadow-xl ring-4 ring-card" />
               ) : (
-                <span className="flex h-28 w-28 shrink-0 items-center justify-center rounded-[1.75rem] bg-gradient-to-br from-[#F2BE55] to-[#edbd6c] font-display text-3xl font-extrabold text-[#0B1F3A] shadow-xl ring-4 ring-card">{initials}</span>
+                <span className="flex h-28 w-28 shrink-0 items-center justify-center rounded-[1.75rem] bg-gradient-to-br from-[#F5BD45] to-[#F5BD45] font-display text-3xl font-extrabold text-[#003D32] shadow-xl ring-4 ring-card">{initials}</span>
               )}
               <div>
                 <span className="chip"><GraduationCap className="h-3.5 w-3.5" /> Mentor</span>

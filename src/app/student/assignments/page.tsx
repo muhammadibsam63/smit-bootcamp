@@ -157,18 +157,18 @@ export default function StudentAssignments() {
             const up = uploading[a._id];
             const msg = messages[a._id];
             return (
-              <div key={a._id} className={`card overflow-hidden transition ${isOpen ? "border-royal/35 shadow-[0_18px_44px_-26px_rgba(40,104,168,0.5)]" : ""}`}>
+              <div key={a._id} className={`card overflow-hidden transition ${isOpen ? "border-royal/35 shadow-[0_18px_44px_-26px_rgba(6,78,59,0.5)]" : ""}`}>
                 <div className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-display text-[17px] font-extrabold text-primary">{a.title}</h3>
                         {sub?.status === "graded" ? (
-                          <span className="badge bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]"><CheckCircle2 className="h-3 w-3" /> Graded{sub.score != null ? ` · ${sub.score}/${sub.maxScore || a.maxScore || 100}` : ""}</span>
+                          <span className="badge bg-[#16A36A]/12 text-[#064E3B] dark:text-[#A7DCCB]"><CheckCircle2 className="h-3 w-3" /> Graded{sub.score != null ? ` · ${sub.score}/${sub.maxScore || a.maxScore || 100}` : ""}</span>
                         ) : sub ? (
                           <span className="badge bg-light-blue text-royal-dark dark:text-royal"><CheckCircle2 className="h-3 w-3" /> Submitted</span>
                         ) : (
-                          <span className={`badge ${meta.overdue ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : meta.urgent ? "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.text}</span>
+                          <span className={`badge ${meta.overdue ? "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]" : meta.urgent ? "bg-[#F5BD45]/20 text-[#96600F] dark:text-[#F8D488]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.text}</span>
                         )}
                       </div>
                       {a.description && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{a.description}</p>}
@@ -198,7 +198,7 @@ export default function StudentAssignments() {
                       )}
                       {sub?.feedback && (
                         <div className="rounded-2xl border border-[#16A36A]/25 bg-[#16A36A]/6 p-4">
-                          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1f755b] dark:text-[#72cfb1]"><MessageSquare className="h-3.5 w-3.5" /> Mentor feedback</p>
+                          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#064E3B] dark:text-[#A7DCCB]"><MessageSquare className="h-3.5 w-3.5" /> Mentor feedback</p>
                           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-primary">{sub.feedback}</p>
                         </div>
                       )}
@@ -244,7 +244,7 @@ export default function StudentAssignments() {
 
                         <AnimatePresence>
                           {msg && (
-                            <motion.div role={msg.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${msg.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+                            <motion.div role={msg.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${msg.type === "ok" ? "bg-[#16A36A]/10 text-[#064E3B] dark:text-[#A7DCCB]" : "bg-[#DC4545]/10 text-[#B42323] dark:text-[#F3B4B4]"}`}>
                               {msg.type === "ok" ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />} {msg.text}
                             </motion.div>
                           )}

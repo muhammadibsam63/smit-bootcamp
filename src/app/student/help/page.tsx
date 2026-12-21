@@ -5,13 +5,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LifeBuoy, Send, Loader2, CheckCircle2, AlertCircle, MessageSquare, Clock, ArrowRight, Wrench, ShieldQuestion } from "lucide-react";
 
 const STATUS_STYLE: Record<string, string> = {
-  open: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]",
+  open: "bg-[#F5BD45]/20 text-[#96600F] dark:text-[#F8D488]",
   in_progress: "bg-light-blue text-royal-dark dark:text-royal",
-  resolved: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]",
+  resolved: "bg-[#16A36A]/12 text-[#064E3B] dark:text-[#A7DCCB]",
   closed: "bg-border text-muted",
 };
 const STATUS_LABEL: Record<string, string> = { open: "Open", in_progress: "In progress", resolved: "Resolved", closed: "Closed" };
-const PRIORITY_STYLE: Record<string, string> = { high: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", medium: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]", low: "bg-light-blue text-royal-dark dark:text-royal" };
+const PRIORITY_STYLE: Record<string, string> = { high: "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]", medium: "bg-[#F5BD45]/20 text-[#96600F] dark:text-[#F8D488]", low: "bg-light-blue text-royal-dark dark:text-royal" };
 
 export default function StudentHelp() {
   const [items, setItems] = useState<any[]>([]);
@@ -81,7 +81,7 @@ export default function StudentHelp() {
           </div>
           <AnimatePresence>
             {message && (
-              <motion.div role={message.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+              <motion.div role={message.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#064E3B] dark:text-[#A7DCCB]" : "bg-[#DC4545]/10 text-[#B42323] dark:text-[#F3B4B4]"}`}>
                 {message.type === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} <span>{message.text}</span>
               </motion.div>
             )}

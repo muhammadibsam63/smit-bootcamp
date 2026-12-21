@@ -101,10 +101,10 @@ function titleCase(value?: string | null) {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  present: "bg-[#16A36A]/12 text-[#0f7a4d] dark:text-[#72cfb1]",
-  late: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]",
-  absent: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]",
-  excused: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]",
+  present: "bg-[#16A36A]/12 text-[#064E3B] dark:text-[#A7DCCB]",
+  late: "bg-[#F5BD45]/20 text-[#96600F] dark:text-[#F8D488]",
+  absent: "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]",
+  excused: "bg-[#0879D5]/15 text-[#065E9E] dark:text-[#BFE0F5]",
 };
 
 export function MyQrCard({
@@ -144,7 +144,7 @@ export function MyQrCard({
       const QRCode = (await import("qrcode")).default;
       const image = await QRCode.toDataURL(next.payload, {
         width: 560, margin: 2, errorCorrectionLevel: "M",
-        color: { dark: "#0B1F3A", light: "#ffffff" },
+        color: { dark: "#003D32", light: "#ffffff" },
       });
       if (!mounted.current) return;
       setData(next);
@@ -229,7 +229,7 @@ export function MyQrCard({
   return (
     <section id="my-qr" aria-labelledby="my-qr-heading" className="card scroll-mt-24 overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-br from-[#0B1F3A] via-[#0e2c52] to-[#1769E0] p-5 text-white sm:p-6">
+      <div className="bg-gradient-to-br from-[#003D32] via-[#003D32] to-[#064E3B] p-5 text-white sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">
@@ -241,7 +241,7 @@ export function MyQrCard({
             <p className="mt-0.5 text-xs text-white/75">Only HR can scan it. You do not need to scan anything.</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[11px] font-bold ring-1 ring-white/20">
-            <span className={`h-1.5 w-1.5 rounded-full ${complete ? "bg-[#4ade80]" : today?.checkInAt ? "bg-[#4ade80]" : "bg-white/60"}`} aria-hidden="true" />
+            <span className={`h-1.5 w-1.5 rounded-full ${complete ? "bg-[#16A36A]" : today?.checkInAt ? "bg-[#16A36A]" : "bg-white/60"}`} aria-hidden="true" />
             {complete ? "Complete" : statusLabel}
           </span>
         </div>
@@ -256,7 +256,7 @@ export function MyQrCard({
               className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-2 ring-white/30"
             />
           ) : (
-            <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EAF2FF] font-display text-lg font-extrabold text-[#0B1F3A] ring-2 ring-white/30">
+            <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#E4F3EC] font-display text-lg font-extrabold text-[#003D32] ring-2 ring-white/30">
               {initials(profile?.name)}
             </span>
           )}
@@ -285,25 +285,25 @@ export function MyQrCard({
       <div className="p-5 sm:p-6">
         {/* Today summary */}
         <dl className="grid grid-cols-2 gap-2.5 text-center sm:grid-cols-4">
-          <div className="rounded-2xl bg-[#EAF2FF]/70 px-2 py-3 dark:bg-white/5">
+          <div className="rounded-2xl bg-[#E4F3EC]/70 px-2 py-3 dark:bg-white/5">
             <dt className="flex items-center justify-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
               <CalendarDays className="h-3 w-3" aria-hidden="true" /> Today
             </dt>
             <dd className="mt-1 text-[12.5px] font-bold leading-snug text-primary">{fmtDate(today?.date, tz)}</dd>
           </div>
-          <div className="rounded-2xl bg-[#EAF2FF]/70 px-2 py-3 dark:bg-white/5">
+          <div className="rounded-2xl bg-[#E4F3EC]/70 px-2 py-3 dark:bg-white/5">
             <dt className="flex items-center justify-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
               <LogIn className="h-3 w-3" aria-hidden="true" /> Check in
             </dt>
             <dd className="mt-1 font-display text-[15px] font-extrabold tabular-nums text-primary">{fmtTime(today?.checkInAt, tz)}</dd>
           </div>
-          <div className="rounded-2xl bg-[#EAF2FF]/70 px-2 py-3 dark:bg-white/5">
+          <div className="rounded-2xl bg-[#E4F3EC]/70 px-2 py-3 dark:bg-white/5">
             <dt className="flex items-center justify-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
               <LogOut className="h-3 w-3" aria-hidden="true" /> Check out
             </dt>
             <dd className="mt-1 font-display text-[15px] font-extrabold tabular-nums text-primary">{fmtTime(today?.checkOutAt, tz)}</dd>
           </div>
-          <div className="rounded-2xl bg-[#EAF2FF]/70 px-2 py-3 dark:bg-white/5">
+          <div className="rounded-2xl bg-[#E4F3EC]/70 px-2 py-3 dark:bg-white/5">
             <dt className="flex items-center justify-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
               <Clock3 className="h-3 w-3" aria-hidden="true" /> Duration
             </dt>
@@ -348,8 +348,8 @@ export function MyQrCard({
               </p>
             </motion.div>
           ) : error && !data ? (
-            <div className="flex w-full max-w-sm flex-col items-center rounded-3xl bg-[#c94747]/8 px-5 py-7 text-center" role="alert">
-              <AlertCircle className="h-9 w-9 text-[#c94747]" aria-hidden="true" />
+            <div className="flex w-full max-w-sm flex-col items-center rounded-3xl bg-[#DC4545]/8 px-5 py-7 text-center" role="alert">
+              <AlertCircle className="h-9 w-9 text-[#DC4545]" aria-hidden="true" />
               <p className="mt-2.5 text-sm font-bold leading-snug text-primary">{error}</p>
               {needsHr && (
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">
@@ -361,8 +361,8 @@ export function MyQrCard({
               )}
             </div>
           ) : expired ? (
-            <div className="flex h-60 w-60 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#c94747]/40 bg-[#c94747]/5 px-6 text-center" role="status">
-              <Timer className="h-9 w-9 text-[#c94747]" aria-hidden="true" />
+            <div className="flex h-60 w-60 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#DC4545]/40 bg-[#DC4545]/5 px-6 text-center" role="status">
+              <Timer className="h-9 w-9 text-[#DC4545]" aria-hidden="true" />
               <p className="font-display text-base font-extrabold text-primary">QR expired</p>
               <p className="text-xs leading-relaxed text-muted">This code is no longer valid. Press Refresh to get a new one.</p>
             </div>
@@ -374,11 +374,11 @@ export function MyQrCard({
               transition={reduce ? { duration: 0 } : { duration: 0.25 }}
               className="flex flex-col items-center"
             >
-              <p className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#EAF2FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#1256B8] dark:bg-white/10 dark:text-[#7bb3e6]">
+              <p className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#E4F3EC] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#003D32] dark:bg-white/10 dark:text-[#7FC1EA]">
                 {data.action === "check_out" ? <LogOut className="h-3 w-3" aria-hidden="true" /> : <LogIn className="h-3 w-3" aria-hidden="true" />}
                 {actionLabel}
               </p>
-              <div className="rounded-3xl border-2 border-[#1769E0]/25 bg-white p-3 shadow-[0_18px_40px_-20px_rgba(23,105,224,0.55)]">
+              <div className="rounded-3xl border-2 border-[#064E3B]/25 bg-white p-3 shadow-[0_18px_40px_-20px_rgba(6,78,59,0.55)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={qrImage}
@@ -395,9 +395,9 @@ export function MyQrCard({
                     {remaining}s
                   </span>
                 </p>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#EAF2FF] dark:bg-white/10" aria-hidden="true">
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E4F3EC] dark:bg-white/10" aria-hidden="true">
                   <div
-                    className={`h-full rounded-full motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear ${remaining <= 10 ? "bg-[#c94747]" : "bg-gradient-to-r from-[#1769E0] to-[#16A36A]"}`}
+                    className={`h-full rounded-full motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear ${remaining <= 10 ? "bg-[#DC4545]" : "bg-gradient-to-r from-[#064E3B] to-[#16A36A]"}`}
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -407,13 +407,13 @@ export function MyQrCard({
           ) : null}
 
           {error && data && !complete && (
-            <p role="alert" className="mt-4 flex w-full max-w-sm items-start gap-2 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-xs font-medium text-[#a83a3a] dark:text-[#f0a3a3]">
+            <p role="alert" className="mt-4 flex w-full max-w-sm items-start gap-2 rounded-xl bg-[#DC4545]/10 px-3.5 py-2.5 text-xs font-medium text-[#B42323] dark:text-[#F3B4B4]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{error}{needsHr ? " Please contact HR." : ""}</span>
             </p>
           )}
           {checkout?.message && !error && !complete && (
-            <p role="status" className="mt-4 flex w-full max-w-sm items-start gap-2 rounded-xl bg-[#EAF2FF] px-3.5 py-2.5 text-xs font-medium text-[#1256B8] dark:bg-white/5 dark:text-[#7bb3e6]">
+            <p role="status" className="mt-4 flex w-full max-w-sm items-start gap-2 rounded-xl bg-[#E4F3EC] px-3.5 py-2.5 text-xs font-medium text-[#003D32] dark:bg-white/5 dark:text-[#7FC1EA]">
               <Timer className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{checkout.message}{checkout.eligibleAt ? ` Available at ${fmtTime(checkout.eligibleAt, tz)}.` : ""}</span>
             </p>
@@ -434,7 +434,7 @@ export function MyQrCard({
             </button>
           )}
 
-          <p className="mt-4 flex w-full items-start gap-2 rounded-2xl bg-[#EAF2FF]/60 px-3.5 py-3 text-[12px] leading-relaxed text-muted dark:bg-white/5">
+          <p className="mt-4 flex w-full items-start gap-2 rounded-2xl bg-[#E4F3EC]/60 px-3.5 py-3 text-[12px] leading-relaxed text-muted dark:bg-white/5">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden="true" />
             <span>
               <strong className="font-semibold text-primary">Show this QR to HR. Only HR can scan it.</strong>{" "}
@@ -449,9 +449,9 @@ export function MyQrCard({
             <h4 className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">This month</h4>
             <dl className="mt-2 grid grid-cols-4 gap-2.5 text-center">
               {[
-                { label: "Present", value: monthly.present ?? 0, tone: "text-[#0f7a4d] dark:text-[#72cfb1]" },
-                { label: "Late", value: monthly.late ?? 0, tone: "text-[#96641c] dark:text-[#edc283]" },
-                { label: "Absent", value: monthly.absent ?? 0, tone: "text-[#a83a3a] dark:text-[#f0a3a3]" },
+                { label: "Present", value: monthly.present ?? 0, tone: "text-[#064E3B] dark:text-[#A7DCCB]" },
+                { label: "Late", value: monthly.late ?? 0, tone: "text-[#96600F] dark:text-[#F8D488]" },
+                { label: "Absent", value: monthly.absent ?? 0, tone: "text-[#B42323] dark:text-[#F3B4B4]" },
                 { label: "Total", value: monthly.total ?? 0, tone: "text-primary" },
               ].map((s) => (
                 <div key={s.label} className="rounded-2xl border border-border bg-bg/40 px-2 py-3">

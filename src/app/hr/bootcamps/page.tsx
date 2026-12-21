@@ -76,8 +76,8 @@ export default function BlockchainProgramPage() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#0B1F3A] via-[#123a72] to-[#1769E0] p-6 text-white sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F2BE55]/25 blur-3xl" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#003D32] via-[#123a72] to-[#064E3B] p-6 text-white sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F5BD45]/25 blur-3xl" aria-hidden="true" />
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold"><Lock className="h-3.5 w-3.5" /> Single program</span>
           <h2 className="mt-3 font-display text-[2rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">{bootcamp?.name || "Blockchain 8.0"}</h2>
@@ -85,7 +85,7 @@ export default function BlockchainProgramPage() {
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">SMIT BOOTCAMP runs this program only. Batches, students, mentors, attendance, assignments, projects and certificates all belong to Blockchain 8.0.</p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-white/10 px-3 py-1 font-semibold">Slug: {bootcamp?.slug}</span>
-            <span className={`rounded-full px-3 py-1 font-semibold ${form.status === "published" ? "bg-[#16A36A] text-white" : "bg-[#F2BE55] text-[#0B1F3A]"}`}>{form.status === "published" ? "Published on website" : form.status === "draft" ? "Draft (hidden from website)" : "Archived"}</span>
+            <span className={`rounded-full px-3 py-1 font-semibold ${form.status === "published" ? "bg-[#16A36A] text-white" : "bg-[#F5BD45] text-[#003D32]"}`}>{form.status === "published" ? "Published on website" : form.status === "draft" ? "Draft (hidden from website)" : "Archived"}</span>
             <Link href="/bootcamps/blockchain-8-0" target="_blank" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 font-semibold hover:bg-white/20"><ExternalLink className="h-3 w-3" /> View public page</Link>
           </div>
         </div>
@@ -135,14 +135,14 @@ export default function BlockchainProgramPage() {
         </div>
 
         {message && (
-          <p role={message.type === "err" ? "alert" : "status"} className={`mt-4 flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b]" : "bg-[#c94747]/10 text-[#a83a3a]"}`}>
+          <p role={message.type === "err" ? "alert" : "status"} className={`mt-4 flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#064E3B]" : "bg-[#DC4545]/10 text-[#B42323]"}`}>
             {message.type === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} {message.text}
           </p>
         )}
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button type="submit" className="btn btn-primary" disabled={saving || !dirty || !bootcamp}>{saving ? "Saving…" : <><Save className="h-4 w-4" /> Save program</>}</button>
-          {dirty && <span className="text-xs font-medium text-[#a8701f]">Unsaved changes</span>}
+          {dirty && <span className="text-xs font-medium text-[#96600F]">Unsaved changes</span>}
         </div>
       </form>
     </div>
