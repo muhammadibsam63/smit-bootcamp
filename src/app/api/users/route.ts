@@ -8,6 +8,8 @@ import { hasPermission, sanitizePermissions, ALL_PERMISSIONS } from "@/lib/auth/
 import { fail, ok, handleApiError } from "@/lib/api";
 import { audit, newCorrelationId } from "@/lib/audit";
 import { SecurityEvent } from "@/lib/models/AuditLog";
+import { Batch } from "@/lib/models/Academic";
+import { isValidObjectId } from "mongoose";
 import { generateOtp, hashOtp } from "@/lib/auth/tokens";
 import { sendEmail, otpEmail, appBaseUrl } from "@/lib/email";
 import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
@@ -133,6 +135,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Validate batch and sync bootcamp/campus from it (batch is source of truth).
+    let bootcampId = d.bootcampId || undefined;
+    let campusId = d.campusId || undefined;
+    if (d.batchId) {
+      if (!isValidObjectId(d.batchId)) return fail("Selected batch is not valid.", 400);
+      const batch = await Batch.findById(d.batchId).select("bootcampId campusId status").lean();
+      if (!batch) return fail("Selected batch does not exist. Create a batch first, then assign it.", 400);
+      if (["archived", "cancelled", "completed"].includes(batch.status)) return fail("This batch is not active. Choose a planned or active batch.", 400);
+      bootcampId = String(batch.bootcampId);
+      if (batch.campusId) campusId = String(batch.campusId);
+    }
     const permissions = d.role === "hr" ? [] : sanitizePermissions(d.role, d.permissions);
     let user;
     try {
@@ -146,9 +159,9 @@ export async function POST(req: NextRequest) {
         status: "pending_verification",
         emailVerified: false,
         profile: { phone: d.phone || undefined },
-        bootcampId: d.bootcampId || undefined,
+        bootcampId,
         batchId: d.batchId || undefined,
-        campusId: d.campusId || undefined,
+        campusId,
         createdBy: s.id,
       });
     } catch (err: any) {

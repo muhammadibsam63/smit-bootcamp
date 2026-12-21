@@ -12,6 +12,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/Spinner";
 import { PERMISSION_CATALOG } from "@/lib/permissions-catalog";
+import { batchLabel, eligibleBatches } from "@/lib/batch-options";
 
 type Row = any;
 
@@ -383,7 +384,7 @@ function CreateUserModal({
   useEffect(() => { if (open) { setForm(empty); setError(""); setResult(null); } }, [open]);
 
   const togglePerm = (p: string) => setForm((f) => ({ ...f, permissions: f.permissions.includes(p) ? f.permissions.filter((x) => x !== p) : [...f.permissions, p] }));
-  const filteredBatches = useMemo(() => (form.bootcampId ? batches.filter((b) => String(b.bootcampId?._id || b.bootcampId) === form.bootcampId) : batches), [batches, form.bootcampId]);
+  const { options: filteredBatches, fallback: batchFallback } = useMemo(() => eligibleBatches(batches, form.bootcampId, form.campusId), [batches, form.bootcampId, form.campusId]);
   const groups = useMemo(() => {
     const out: Record<string, typeof PERMISSION_CATALOG> = {};
     PERMISSION_CATALOG.forEach((p) => { (out[p.group] = out[p.group] || []).push(p); });
@@ -472,8 +473,10 @@ function CreateUserModal({
                 <label className="label" htmlFor="cu-batch"><Layers className="mr-1 inline h-3.5 w-3.5" /> Batch</label>
                 <select id="cu-batch" className="input" value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })}>
                   <option value="">— None —</option>
-                  {filteredBatches.map((b) => <option key={b._id} value={b._id}>{b.name} ({b.code})</option>)}
+                  {filteredBatches.map((b) => <option key={b._id} value={b._id}>{batchLabel(b)}</option>)}
                 </select>
+                {filteredBatches.length === 0 && <p className="mt-1 text-xs text-amber-600">No batch exists yet. <Link href="/hr/batches" className="font-semibold underline">Create a batch first</Link>, then assign it here.</p>}
+                {batchFallback && <p className="mt-1 text-xs text-muted">Showing all batches — none is linked to the selected bootcamp yet. Saving will link this user to the batch you choose.</p>}
               </div>
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="cu-campus"><MapPin className="mr-1 inline h-3.5 w-3.5" /> Campus</label>
@@ -590,7 +593,7 @@ function UserDrawer({
   };
 
   const togglePerm = (p: string) => setForm((f: any) => ({ ...f, permissions: f.permissions.includes(p) ? f.permissions.filter((x: string) => x !== p) : [...f.permissions, p] }));
-  const formBatches = useMemo(() => (form?.bootcampId ? batches.filter((b) => String(b.bootcampId?._id || b.bootcampId) === form.bootcampId) : batches), [batches, form]);
+  const { options: formBatches, fallback: formBatchFallback } = useMemo(() => eligibleBatches(batches, form?.bootcampId, form?.campusId), [batches, form]);
   const permGroups = useMemo(() => {
     const out: Record<string, typeof PERMISSION_CATALOG> = {};
     PERMISSION_CATALOG.forEach((p) => { (out[p.group] = out[p.group] || []).push(p); });
@@ -673,8 +676,10 @@ function UserDrawer({
                 </div>
                 <div><label className="label">Batch</label>
                   <select className="input" value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })}>
-                    <option value="">— None —</option>{formBatches.map((b) => <option key={b._id} value={b._id}>{b.name} ({b.code})</option>)}
+                    <option value="">— None —</option>{formBatches.map((b) => <option key={b._id} value={b._id}>{batchLabel(b)}</option>)}
                   </select>
+                  {formBatches.length === 0 && <p className="mt-1 text-xs text-amber-600">No batch exists for this bootcamp and campus. <Link href="/hr/batches" className="font-semibold underline">Create a batch first</Link>, then assign it here.</p>}
+                  {formBatchFallback && <p className="mt-1 text-xs text-muted">Showing all batches — none is linked to the selected bootcamp yet. Saving will link this user to the batch you choose and activate enrollment.</p>}
                 </div>
                 <div><label className="label">Phone</label><input className="input" value={form.profile.phone} onChange={(e) => setForm({ ...form, profile: { ...form.profile, phone: e.target.value } })} /></div>
                 <div><label className="label">Designation</label><input className="input" value={form.profile.designation} onChange={(e) => setForm({ ...form, profile: { ...form.profile, designation: e.target.value } })} /></div>

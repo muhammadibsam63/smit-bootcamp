@@ -4,7 +4,8 @@ import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models/User";
 import { Session } from "@/lib/models/Session";
 import { Attendance } from "@/lib/models/Attendance";
-import { Enrollment } from "@/lib/models/Academic";
+import { Batch, Enrollment } from "@/lib/models/Academic";
+import { isValidObjectId } from "mongoose";
 import { AuditLog, SecurityEvent } from "@/lib/models/AuditLog";
 import { getSession, revokeUserSessions } from "@/lib/auth/session";
 import { hasPermission, sanitizePermissions } from "@/lib/auth/permissions";
@@ -155,6 +156,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (d.bootcampId !== undefined) user.bootcampId = (d.bootcampId || null) as any;
     if (d.batchId !== undefined) user.batchId = (d.batchId || null) as any;
     if (d.campusId !== undefined) user.campusId = (d.campusId || null) as any;
+    // A chosen batch is the source of truth: validate it and sync the user's
+    // bootcamp/campus from it so dropdown, enrollment and QR always agree.
+    if (d.batchId) {
+      if (!isValidObjectId(d.batchId)) return fail("Selected batch is not valid.", 400);
+      const batch = await Batch.findById(d.batchId).select("bootcampId campusId status").lean();
+      if (!batch) return fail("Selected batch does not exist. Create a batch first, then assign it.", 400);
+      if (["archived", "cancelled", "completed"].includes(batch.status)) return fail("This batch is not active. Choose a planned or active batch.", 400);
+      user.bootcampId = batch.bootcampId as any;
+      if (batch.campusId) user.campusId = batch.campusId as any;
+    }
 
     if (d.status === "active" && !user.emailVerified && user.status !== "active") {
       return fail("This account has not verified its email yet, so it cannot be activated from Edit. Resend the verification code instead.", 409);
