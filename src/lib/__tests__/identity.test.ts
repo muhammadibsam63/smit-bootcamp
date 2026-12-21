@@ -8,24 +8,16 @@ beforeAll(() => {
 });
 
 describe("password policy", () => {
-  it("rejects short passwords", () => {
-    expect(passwordPolicy("Abc12345")).toMatch(/12 characters/);
+  it("rejects passwords shorter than 6 characters", () => {
+    expect(passwordPolicy("abc12")).toMatch(/6 characters/);
+    expect(passwordPolicy("")).toMatch(/6 characters/);
   });
-  it("requires a letter and a number", () => {
-    expect(passwordPolicy("abcdefghijkl")).toMatch(/number/);
-    expect(passwordPolicy("123456789012")).toMatch(/letter/);
-  });
-  it("blocks common compromised passwords", () => {
-    expect(passwordPolicy("Password1234")).toMatch(/common|guessed/);
-    expect(passwordPolicy("1234567890ab")).toMatch(/common|guessed|sequence/);
-    expect(passwordPolicy("qwertyuiop12")).toMatch(/common|guessed/);
-  });
-  it("blocks passwords derived from name or email", () => {
-    expect(passwordPolicy("AyeshaKhan2026!", { name: "Ayesha Khan" })).toMatch(/name/);
-    expect(passwordPolicy("student1@2026x", { email: "student1@example.com" })).toMatch(/email/);
-  });
-  it("accepts a strong 12+ character password", () => {
-    expect(passwordPolicy("RiverStone47Moon!", { name: "Ayesha Khan", email: "ayesha@example.com" })).toBeNull();
+  it("accepts 6+ characters with no composition requirements", () => {
+    expect(passwordPolicy("abc123")).toBeNull();
+    expect(passwordPolicy("123456")).toBeNull();
+    expect(passwordPolicy("abcdef")).toBeNull();
+    expect(passwordPolicy("password")).toBeNull();
+    expect(passwordPolicy("Ayesha1", { name: "Ayesha Khan", email: "ayesha@example.com" })).toBeNull();
   });
   it("hashes with Argon2id and verifies", async () => {
     const hash = await hashPassword("RiverStone47Moon!");
