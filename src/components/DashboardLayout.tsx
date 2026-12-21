@@ -83,12 +83,12 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
                 return (
                   <Link
                     key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={isActive ? "page" : undefined} title={collapsed ? n.label : undefined}
-                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${collapsed ? "justify-center px-2" : ""} ${isActive ? "font-bold text-[#075B49] shadow-[0_10px_22px_-10px_rgba(245,189,69,0.7)]" : "font-medium text-white/75 hover:bg-white/10 hover:text-white"}`}
+                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${collapsed ? "justify-center px-2" : ""} ${isActive ? "font-bold text-[#075B49] shadow-[0_10px_22px_-12px_rgba(253,235,200,0.55)]" : "font-medium text-white/75 hover:bg-white/10 hover:text-white"}`}
                   >
                     {isActive && (
-                      <motion.span layoutId="dash-active-pill" className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#F5C45E] to-[#F8D488]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />
+                      <motion.span layoutId="dash-active-pill" className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#FDEBC8] to-[#FFF6DE]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />
                     )}
-                    {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-white" aria-hidden="true" />}
+                    {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#0B896B]" aria-hidden="true" />}
                     <span className={`relative z-10 shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? "text-[#075B49]" : "text-[#B9E5D5]"}`}>{n.icon}</span>
                     {!collapsed && <span className="relative z-10 flex-1 truncate">{n.label}</span>}
                     {!collapsed && isActive && <ChevronRight className="relative z-10 h-3.5 w-3.5" />}
