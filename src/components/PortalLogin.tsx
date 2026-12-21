@@ -6,36 +6,33 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Eye, EyeOff, Mail, Lock, ShieldCheck, ArrowLeft, AlertCircle, KeyRound, Loader2, ArrowRight, GraduationCap, Briefcase } from "@/components/icons";
 import { useAuth } from "@/components/AuthContext";
 import { LogoMark } from "@/components/Logo";
-import { ROLE_HOME, type Portal } from "@/lib/portal";
+import { ROLE_HOME, resolvePortalTab, type Portal } from "@/lib/portal";
 
 const COPY = {
   student: {
-    title: "Student Login",
-    subtitle: "Sign in to your learning journey, attendance, projects and certificates.",
+    title: "Sign in",
+    subtitle: "Use your account email and password to continue.",
     emailLabel: "Student Email Address",
     emailPlaceholder: "Enter your registered student email",
     chip: "Student Portal",
-    otherHref: "/login/staff",
-    otherLabel: "HR, mentor or staff? Use the Staff Portal",
     icon: GraduationCap,
   },
   staff: {
-    title: "Staff Portal Login",
-    subtitle: "A secure workspace for HR, mentors and staff operations.",
+    title: "Sign in",
+    subtitle: "Use your account email and password to continue.",
     emailLabel: "Work Email Address",
     emailPlaceholder: "Enter your registered work email",
     chip: "HR · Mentor · Staff",
-    otherHref: "/login/student",
-    otherLabel: "Student? Use the Student Portal",
     icon: Briefcase,
   },
 } as const;
 
-function PortalLoginInner({ portal }: { portal: Portal }) {
+function PortalLoginInner({ initialPortal }: { initialPortal?: Portal }) {
+  const searchParams0 = useSearchParams();
+  const [portal, setPortal] = useState<Portal>(() => resolvePortalTab(searchParams0.get("portal"), initialPortal ?? "staff"));
   const copy = COPY[portal];
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const rawNext = searchParams.get("next");
+  const rawNext = searchParams0.get("next");
   const next = rawNext && /^\/(hr|staff|mentor|student)(\/|$)/.test(rawNext) ? rawNext : null;
   const { refresh, user, loading: authLoading } = useAuth();
   const reduce = useReducedMotion();
@@ -46,6 +43,12 @@ function PortalLoginInner({ portal }: { portal: Portal }) {
   const [showMfa, setShowMfa] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const switchPortal = (nextPortal: Portal) => {
+    if (nextPortal === portal) return;
+    setPortal(nextPortal);
+    setError(""); setMfa(""); setShowMfa(false);
+  };
 
   useEffect(() => {
     if (!authLoading && user?.role) router.replace(next || ROLE_HOME[user.role as keyof typeof ROLE_HOME] || "/student");
@@ -109,8 +112,8 @@ function PortalLoginInner({ portal }: { portal: Portal }) {
               <LogoMark className="h-9 w-9" />
               <span className="font-display text-[15px] font-extrabold">SMIT BOOTCAMP</span>
             </Link>
-            <Link href="/login" className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold">
-              <ArrowLeft className="h-3 w-3" /> Portals
+            <Link href="/" className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold">
+              <ArrowLeft className="h-3 w-3" /> Home
             </Link>
           </div>
           <h1 className="relative mt-6 font-display text-[1.85rem] font-extrabold">{copy.title}</h1>
@@ -120,8 +123,8 @@ function PortalLoginInner({ portal }: { portal: Portal }) {
         <div className="flex flex-1 items-start justify-center px-4 pb-10 sm:px-8 lg:items-center">
           <div className="-mt-8 w-full max-w-[26.5rem] lg:mt-0">
             <div className="mb-6 hidden items-center justify-between lg:flex">
-              <Link href="/login" className="inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-royal-dark">
-                <ArrowLeft className="h-4 w-4" /> Choose a portal
+              <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-royal-dark">
+                <ArrowLeft className="h-4 w-4" /> Back to website
               </Link>
             </div>
             <motion.div className="relative overflow-hidden rounded-[1.75rem] border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-8"
@@ -133,6 +136,15 @@ function PortalLoginInner({ portal }: { portal: Portal }) {
                 <p className="mt-1 text-sm text-muted">{copy.subtitle}</p>
               </div>
               <form onSubmit={submit} className="mt-1 space-y-4 lg:mt-6" noValidate>
+                <div className="grid grid-cols-2 gap-1 rounded-full border border-border bg-[#E7F4ED] p-1" role="tablist" aria-label="Sign in as">
+                  {(["staff", "student"] as Portal[]).map((tab) => (
+                    <button key={tab} type="button" role="tab" aria-selected={portal === tab}
+                      onClick={() => switchPortal(tab)}
+                      className={`h-10 rounded-full text-sm font-semibold capitalize transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B896B] ${portal === tab ? "bg-white text-[#08745B] shadow-sm" : "text-muted hover:text-primary"}`}>
+                      {tab === "staff" ? "Staff" : "Student"}
+                    </button>
+                  ))}
+                </div>
                 <div>
                   <label className="label" htmlFor="email">{copy.emailLabel}</label>
                   <div className="relative">
@@ -184,10 +196,7 @@ function PortalLoginInner({ portal }: { portal: Portal }) {
               </div>
             </motion.div>
             <p className="mt-5 text-center text-sm text-muted">
-              <Link href={copy.otherHref} className="font-semibold text-royal-dark hover:underline">{copy.otherLabel}</Link>
-            </p>
-            <p className="mt-2 text-center text-sm text-muted">
-              New here? <Link href="/apply" className="font-semibold text-royal-dark hover:underline">Apply for a bootcamp</Link>
+              Want to join a bootcamp? <Link href="/apply" className="font-semibold text-royal-dark hover:underline">Apply here</Link>
             </p>
           </div>
         </div>
@@ -196,10 +205,10 @@ function PortalLoginInner({ portal }: { portal: Portal }) {
   );
 }
 
-export default function PortalLogin({ portal }: { portal: Portal }) {
+export default function PortalLogin({ portal: initialPortal }: { portal?: Portal }) {
   return (
     <Suspense fallback={null}>
-      <PortalLoginInner portal={portal} />
+      <PortalLoginInner initialPortal={initialPortal} />
     </Suspense>
   );
 }

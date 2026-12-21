@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { portalMismatchMessage, roleAllowedInPortal, ROLE_HOME } from "../portal";
+import { portalMismatchMessage, resolvePortalTab, roleAllowedInPortal, ROLE_HOME } from "../portal";
 
 describe("dual portal auth", () => {
   it("student portal accepts only students", () => {
@@ -17,6 +17,14 @@ describe("dual portal auth", () => {
   it("mismatch messages point to the right portal", () => {
     expect(portalMismatchMessage("student")).toContain("Staff Portal");
     expect(portalMismatchMessage("staff")).toContain("Student Portal");
+  });
+  it("login tab defaults to staff and honours the portal param", () => {
+    expect(resolvePortalTab(null)).toBe("staff");
+    expect(resolvePortalTab(undefined)).toBe("staff");
+    expect(resolvePortalTab("student")).toBe("student");
+    expect(resolvePortalTab("staff")).toBe("staff");
+    expect(resolvePortalTab("bogus")).toBe("staff");
+    expect(resolvePortalTab(null, "student")).toBe("student");
   });
   it("role homes cover exactly four roles", () => {
     expect(Object.keys(ROLE_HOME).sort()).toEqual(["hr", "mentor", "staff", "student"]);

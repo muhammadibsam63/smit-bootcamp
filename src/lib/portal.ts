@@ -23,3 +23,8 @@ export const ROLE_HOME: Record<Role, string> = {
   mentor: "/mentor",
   student: "/student",
 };
+
+/** Resolve which login tab to preselect. Staff is the default tab. */
+export function resolvePortalTab(param: string | null | undefined, fallback: Portal = "staff"): Portal {
+  return param === "student" || param === "staff" ? param : fallback;
+}
