@@ -55,6 +55,7 @@ export default function StudentProfile() {
   const [phone, setPhone] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [imgFailedSrc, setImgFailedSrc] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState<Msg>(null);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
@@ -251,9 +252,9 @@ export default function StudentProfile() {
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <div className="relative -mt-12 h-24 w-24 shrink-0">
-              {(previewUrl || avatarUrl) ? (
+              {((previewUrl || avatarUrl) && imgFailedSrc !== (previewUrl || avatarUrl)) ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={previewUrl || avatarUrl} alt="Profile photo" className="h-24 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-card outline outline-1 outline-[#E5B94F]/50" />
+                <img src={previewUrl || avatarUrl} alt="Profile photo" onError={() => setImgFailedSrc(previewUrl || avatarUrl)} className="h-24 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-card outline outline-1 outline-[#E5B94F]/50" />
               ) : (
                 <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F2D58A] to-[#E5B94F] font-display text-2xl font-extrabold text-[#075443] shadow-xl ring-4 ring-card outline outline-1 outline-[#E5B94F]/50">{initials}</span>
               )}

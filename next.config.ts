@@ -13,7 +13,7 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.public.blob.vercel-storage.com",
       "media-src 'self' blob:",
       "font-src 'self' data:",
       "connect-src 'self' https://api.brevo.com https://api.cloudinary.com",
@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
   async rewrites() {
@@ -41,6 +42,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
+      { source: "/manifest.webmanifest", headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }, { key: "Content-Type", value: "application/manifest+json" }] },
+      { source: "/icons/:file*.png", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/favicon.ico", headers: [{ key: "Cache-Control", value: "public, max-age=86400, must-revalidate" }] },
+      { source: "/favicon.svg", headers: [{ key: "Cache-Control", value: "public, max-age=86400, must-revalidate" }] },
       {
         source: "/downloads/:file*.apk",
         headers: [

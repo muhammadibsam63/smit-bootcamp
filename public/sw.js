@@ -1,9 +1,9 @@
 /* SMIT BOOTCAMP service worker.
    Only public static assets and the offline page are cached.
    Never cache /api, dashboards, notifications or uploaded files. */
-const CACHE = "smit-static-v3";
+const CACHE = "smit-static-v4";
 const PRIVATE = ["/api/", "/hr", "/staff", "/mentor", "/student", "/notifications", "/uploads/", "/login", "/apply"];
-const PRECACHE = ["/offline", "/manifest.webmanifest", "/favicon.ico", "/favicon.svg", "/icons/icon-32x32.png", "/icons/icon-192x192.png", "/icons/icon-512x512.png", "/apple-touch-icon.png"];
+const PRECACHE = ["/offline", "/icons/app-icon-192.png", "/icons/app-icon-512.png", "/icons/app-icon-maskable-192.png", "/icons/app-icon-maskable-512.png", "/icons/favicon-32x32.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).catch(() => undefined).then(() => self.skipWaiting()));
@@ -11,7 +11,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("smit-static-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
@@ -34,9 +34,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets only: cache-first with background refresh.
-  const isStatic = url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname === "/manifest.webmanifest";
-  if (!isStatic) return;
+  // Branding/manifest: network-first so icon updates reach installed apps; cache is offline fallback only.
+  const isBranding = url.pathname.startsWith("/icons/") || url.pathname === "/manifest.webmanifest" || url.pathname === "/favicon.ico" || url.pathname === "/favicon.svg" || url.pathname === "/apple-touch-icon.png";
+  if (isBranding) {
+    event.respondWith(fetch(req).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => undefined); }
+      return res;
+    }).catch(() => caches.match(req)));
+    return;
+  }
+  // Hashed build assets only: cache-first with background refresh.
+  if (!url.pathname.startsWith("/_next/static/")) return;
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req).then((res) => {
