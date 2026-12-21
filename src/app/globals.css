@@ -403,3 +403,25 @@ h1, h2, h3, h4, h5, .font-display {
     linear-gradient(180deg, #126B50 0%, #075443 130%);
   color: #F7F7F1;
 }
+
+/* Home page motion utilities */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 34s linear infinite; }
+.marquee-mask { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-mask:hover .animate-marquee { animation-play-state: paused; }
+
+.shine-sweep { position: relative; overflow: hidden; }
+.shine-sweep::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 48%, transparent 66%);
+  transform: translateX(-120%); transition: transform 0.9s ease;
+  pointer-events: none;
+}
+.shine-sweep:hover::after { transform: translateX(120%); }
+
+.text-gold-gradient {
+  background: linear-gradient(100deg, #FBE3A6 0%, #F5C45E 38%, #fff3d1 55%, #F5C45E 75%, #E0A63C 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: gradient-pan 7s ease-in-out infinite;
+}
