@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays, MapPin } from "@/components/icons";
 
 export default function Events() {
   const [items, setItems] = useState<any[]>([]);

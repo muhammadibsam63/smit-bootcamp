@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Layers, Users, CalendarCheck, ClipboardList, ArrowRight, BookOpen, FileCheck2, GraduationCap, Sparkles, FolderKanban } from "lucide-react";
+import { Layers, Users, CalendarCheck, ClipboardList, ArrowRight, BookOpen, FileCheck2, GraduationCap, Sparkles, FolderKanban } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
@@ -22,10 +22,10 @@ export default function MentorOverview() {
 
   if (loading) return <div className="space-y-6"><div className="skeleton h-20 w-72" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-32" />)}</div><div className="skeleton h-72" /></div>;
   const cards = [
-    { label: "My batches", value: batches.length, icon: Layers, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/mentor/batches" },
-    { label: "Enrollments", value: enrollments.length, icon: Users, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/mentor/students" },
-    { label: "Assignments", value: assignments.length, icon: ClipboardList, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/mentor/assignments" },
-    { label: "Active batches", value: batches.filter((b) => b.status === "active").length, icon: CalendarCheck, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/mentor/batches" },
+    { label: "My batches", value: batches.length, icon: Layers, tone: "bg-[#075B49]/10 text-[#075B49] dark:text-[#7FC1EA]", href: "/mentor/batches" },
+    { label: "Enrollments", value: enrollments.length, icon: Users, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", href: "/mentor/students" },
+    { label: "Assignments", value: assignments.length, icon: ClipboardList, tone: "bg-[#F5C45E]/18 text-[#96600F] dark:text-[#F8D488]", href: "/mentor/assignments" },
+    { label: "Active batches", value: batches.filter((b) => b.status === "active").length, icon: CalendarCheck, tone: "bg-[#0879D5]/14 text-[#065E9E] dark:text-[#BFE0F5]", href: "/mentor/batches" },
   ];
   const actions = [
     { href: "/mentor/attendance", label: "Mark attendance", desc: "Daily batch attendance & own check-in", icon: CalendarCheck },
@@ -41,7 +41,7 @@ export default function MentorOverview() {
     <div className="space-y-6 sm:space-y-7">
       <div className="dash-hero-mentor relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-30px_rgba(185,122,30,0.65)] sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/25 blur-3xl animate-blob" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-[#1256B8]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-[#075B49]/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">

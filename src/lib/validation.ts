@@ -1,5 +1,5 @@
 import { z } from "zod";
-export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1), mfaToken: z.string().optional() });
+export const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200), mfaToken: z.string().max(10).optional(), portal: z.enum(["student", "staff"]).optional() });
 export const createUserSchema = z.object({ name: z.string().min(2), email: z.string().email(), role: z.enum(["staff","mentor","student"]), permissions: z.array(z.string()).default([]), password: z.string().min(8).optional() });
 export const applicationSchema = z.object({ applicantName: z.string().min(2), applicantEmail: z.string().email(), applicantPhone: z.string().optional(), bootcampId: z.string().optional() });
 export const bootcampSchema = z.object({ name: z.string().min(2), slug: z.string().min(2), description: z.string().optional(), durationWeeks: z.number().optional(), status: z.enum(["draft","published","archived"]).optional(), topics: z.array(z.string()).optional(), technologies: z.array(z.string()).optional(), eligibility: z.string().optional() });

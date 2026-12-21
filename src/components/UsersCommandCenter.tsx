@@ -5,7 +5,7 @@ import {
   UserPlus, Search, ShieldCheck, Trash2, Ban, CheckCircle2, ChevronLeft, ChevronRight, ArrowUpDown, Eye,
   Mail, KeyRound, LogOut, UserCheck, Loader2, AlertCircle, Send, Phone, MapPin, RotateCcw, UserX, ArchiveRestore,
   BookOpen, Layers, Clock, History, Save, X,
-} from "lucide-react";
+} from "@/components/icons";
 import { useToast } from "@/components/ui/Toast";
 import { Drawer } from "@/components/ui/Drawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -168,8 +168,8 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#0B1F3A] via-[#123A78] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(11,31,58,0.7)] sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#1769E0]/40 blur-3xl animate-blob" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#075B49] via-[#075B49] to-[#08745B] p-6 text-white shadow-[0_30px_70px_-30px_rgba(0,61,50,0.7)] sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#08745B]/40 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -186,7 +186,7 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
         <div className="flex flex-col gap-4 border-b border-border p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-1.5">
             {ROLE_TABS.map((t) => (
-              <button key={t.key} onClick={() => { setRole(t.key); setPage(1); }} className={`rounded-xl px-3.5 py-2 text-sm font-semibold transition ${role === t.key ? "bg-[#0B1F3A] text-white shadow-sm" : "border border-border text-muted hover:bg-light-blue hover:text-primary"}`}>
+              <button key={t.key} onClick={() => { setRole(t.key); setPage(1); }} className={`rounded-xl px-3.5 py-2 text-sm font-semibold transition ${role === t.key ? "bg-[#075B49] text-white shadow-sm" : "border border-border text-muted hover:bg-light-blue hover:text-primary"}`}>
                 {t.label} <span className="opacity-70">({t.key ? roleCounts[t.key] || 0 : counts.all || 0})</span>
               </button>
             ))}
@@ -194,28 +194,28 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex flex-wrap gap-1.5">
               {STATUS_TABS.map((t) => (
-                <button key={t.key} onClick={() => { setStatus(t.key); setPage(1); }} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${status === t.key ? (t.key === "deactivated" ? "bg-[#c94747]/10 text-[#a83a3a] ring-1 ring-[#c94747]/35" : "bg-light-blue text-royal-dark ring-1 ring-royal/30") : "text-muted hover:bg-light-blue/60"}`}>
+                <button key={t.key} onClick={() => { setStatus(t.key); setPage(1); }} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${status === t.key ? (t.key === "deactivated" ? "bg-[#DC4545]/10 text-[#B42323] ring-1 ring-[#DC4545]/35" : "bg-light-blue text-royal-dark ring-1 ring-royal/30") : "text-muted hover:bg-light-blue/60"}`}>
                   {t.key === "deactivated" && <UserX className="h-3.5 w-3.5" />}
                   {t.label}
-                  {t.key === "deactivated" && <span className="rounded-full bg-[#c94747]/15 px-1.5 py-0.5 text-[10px] font-bold">{statusCounts.deactivated || 0}</span>}
+                  {t.key === "deactivated" && <span className="rounded-full bg-[#DC4545]/15 px-1.5 py-0.5 text-[10px] font-bold">{statusCounts.deactivated || 0}</span>}
                 </button>
               ))}
             </div>
             <div className="relative ml-auto w-full sm:w-72">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <input className="input pl-9" placeholder="Search name, email or phone…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
+              <input className="input pl-9" placeholder="Search by name, email or phone..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
             </div>
           </div>
         </div>
 
         <div className="p-4 sm:p-5">
           {status === "deactivated" && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#c94747]/25 bg-[#c94747]/6 px-3.5 py-3 text-sm text-[#8c3434] dark:text-[#e8a3a3]">
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#DC4545]/25 bg-[#DC4545]/6 px-3.5 py-3 text-sm text-[#B42323] dark:text-[#e8a3a3]">
               <ArchiveRestore className="mt-0.5 h-4 w-4 shrink-0" />
               <p><strong>Removed accounts.</strong> These users cannot sign in and do not appear in the main list or counts. Restore them back, or permanently delete them (this cannot be undone).</p>
             </div>
           )}
-          {error && <div role="alert" className="mb-4 flex items-center gap-2 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]"><AlertCircle className="h-4 w-4 shrink-0" />{error}</div>}
+          {error && <div role="alert" className="mb-4 flex items-center gap-2 rounded-xl bg-[#DC4545]/10 px-3.5 py-2.5 text-sm text-[#B42323]"><AlertCircle className="h-4 w-4 shrink-0" />{error}</div>}
           {loading ? (
             <div className="space-y-2">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton h-16" />)}</div>
           ) : data.items.length === 0 ? (
@@ -237,14 +237,14 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
                   </thead>
                   <tbody>
                     {data.items.map((u) => (
-                      <tr key={u._id} className={`cursor-pointer ${u.status === "deactivated" ? "bg-[#c94747]/[0.035] opacity-75 saturate-50" : ""}`} onClick={() => setDetailId(u._id)}>
+                      <tr key={u._id} className={`cursor-pointer ${u.status === "deactivated" ? "bg-[#DC4545]/[0.035] opacity-75 saturate-50" : ""}`} onClick={() => setDetailId(u._id)}>
                         <td>
                           <div className="flex items-center gap-3">
                             {u.profile?.avatarUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={u.profile.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-white shadow" />
                             ) : (
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0B1F3A] to-[#1769E0] text-[11px] font-extrabold text-white shadow-sm">{initials(u.name)}</span>
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#075B49] to-[#08745B] text-[11px] font-extrabold text-white shadow-sm">{initials(u.name)}</span>
                             )}
                             <div className="min-w-0">
                               <p className="truncate font-bold text-primary">{u.name}</p>
@@ -266,17 +266,17 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
                             {u.status === "deactivated" ? (
                               <>
                                 <button title="Restore account" aria-label={`Restore ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#16A36A]/12 hover:text-[#16A36A]" onClick={() => setConfirm({ kind: "restore", user: u })}><RotateCcw className="h-4 w-4" /></button>
-                                <button title="Permanently delete" aria-label={`Permanently delete ${u.name}`} className="rounded-lg p-2 text-[#c94747] transition hover:bg-[#c94747]/12" onClick={() => setConfirm({ kind: "permanent_delete", user: u })}><Trash2 className="h-4 w-4" /></button>
+                                <button title="Permanently delete" aria-label={`Permanently delete ${u.name}`} className="rounded-lg p-2 text-[#DC4545] transition hover:bg-[#DC4545]/12" onClick={() => setConfirm({ kind: "permanent_delete", user: u })}><Trash2 className="h-4 w-4" /></button>
                               </>
                             ) : u.status === "active" ? (
-                              <button title="Suspend account" aria-label={`Suspend ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#F2BE55]/15 hover:text-[#a8701f]" onClick={() => setConfirm({ kind: "suspend", user: u })}><Ban className="h-4 w-4" /></button>
+                              <button title="Suspend account" aria-label={`Suspend ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#F5C45E]/15 hover:text-[#96600F]" onClick={() => setConfirm({ kind: "suspend", user: u })}><Ban className="h-4 w-4" /></button>
                             ) : u.status === "suspended" || u.status === "deactivated" ? (
                               <button title="Reactivate account" aria-label={`Reactivate ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#16A36A]/12 hover:text-[#16A36A]" onClick={() => setConfirm({ kind: "reactivate", user: u })}><UserCheck className="h-4 w-4" /></button>
                             ) : (
                               <button title="Resend verification email" aria-label={`Resend verification to ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-light-blue hover:text-royal" onClick={() => setConfirm({ kind: u.status === "invited" ? "resend_invitation" : "resend_verification", user: u })}><Mail className="h-4 w-4" /></button>
                             )}
                             {u.status !== "deactivated" && (
-                              <button title="Remove user" aria-label={`Delete ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#c94747]/10 hover:text-[#c94747]" onClick={() => setConfirm({ kind: "delete", user: u })}><Trash2 className="h-4 w-4" /></button>
+                              <button title="Remove user" aria-label={`Delete ${u.name}`} className="rounded-lg p-2 text-muted transition hover:bg-[#DC4545]/10 hover:text-[#DC4545]" onClick={() => setConfirm({ kind: "delete", user: u })}><Trash2 className="h-4 w-4" /></button>
                             )}
                           </div>
                         </td>
@@ -339,7 +339,7 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
           !confirm ? null : (
             <div className="space-y-2">
               <div className="flex items-center gap-2 rounded-xl bg-light-blue/60 px-3 py-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#0B1F3A] to-[#1769E0] text-[10px] font-extrabold text-white">{initials(confirm.user.name)}</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#075B49] to-[#08745B] text-[10px] font-extrabold text-white">{initials(confirm.user.name)}</span>
                 <div><p className="text-sm font-bold text-primary">{confirm.user.name}</p><p className="text-xs text-muted">{confirm.user.email} · {confirm.user.role}</p></div>
               </div>
               <p>
@@ -410,12 +410,12 @@ function CreateUserModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Create user">
-      <div className="absolute inset-0 bg-[#0B1F3A]/50 backdrop-blur-sm" onClick={() => { if (!busy) onClose(); }} />
+      <div className="absolute inset-0 bg-[#075B49]/50 backdrop-blur-sm" onClick={() => { if (!busy) onClose(); }} />
       <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl">
         <button onClick={onClose} disabled={busy} className="absolute right-4 top-4 rounded-lg p-1.5 text-muted hover:bg-light-blue hover:text-primary" aria-label="Close"><X className="h-4 w-4" /></button>
         {result ? (
           <div>
-            <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${result.emailSent ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-[#c94747]/12 text-[#c94747]"}`}>
+            <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${result.emailSent ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-[#DC4545]/12 text-[#DC4545]"}`}>
               {result.emailSent ? <Send className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
             </span>
             <h2 className="mt-4 font-display text-xl font-extrabold text-primary">{result.emailSent ? "Verification code sent" : "Email delivery failed"}</h2>
@@ -425,7 +425,7 @@ function CreateUserModal({
                 : <>The account was created as <strong className="capitalize text-primary">{result.role}</strong>, but the verification email could not be delivered.</>}
             </p>
             {!result.emailSent && (
-              <div className="mt-3 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]">
+              <div className="mt-3 rounded-xl bg-[#DC4545]/10 px-3.5 py-2.5 text-sm text-[#B42323]">
                 {result.emailError || "The email provider did not accept the message."}
                 <div className="mt-1 text-xs">The account stays in Pending Verification. Configure Brevo on Vercel (BREVO_API_KEY xkeysib- HTTP API key, or BREVO_SMTP_KEY + BREVO_SMTP_LOGIN for the SMTP relay) and a Brevo-verified EMAIL_FROM sender, then use “Resend verification code” on the user profile. No password or code is shown here.</div>
               </div>
@@ -448,7 +448,7 @@ function CreateUserModal({
               </div>
               <div>
                 <label className="label" htmlFor="cu-email">Email *</label>
-                <input id="cu-email" className="input" type="email" required placeholder="name@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                <input id="cu-email" className="input" type="email" required placeholder="Enter your email address" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </div>
               <div>
                 <label className="label" htmlFor="cu-phone"><Phone className="mr-1 inline h-3.5 w-3.5" /> Phone (optional)</label>
@@ -497,7 +497,7 @@ function CreateUserModal({
                       <div className="grid gap-1.5 sm:grid-cols-2">
                         {perms.map((p) => (
                           <label key={p.key} className="flex cursor-pointer items-start gap-2 rounded-lg p-1.5 text-xs hover:bg-light-blue/50">
-                            <input type="checkbox" className="mt-0.5 accent-[#1769E0]" checked={form.permissions.includes(p.key)} onChange={() => togglePerm(p.key)} />
+                            <input type="checkbox" className="mt-0.5 accent-[#08745B]" checked={form.permissions.includes(p.key)} onChange={() => togglePerm(p.key)} />
                             <span><span className="font-semibold text-primary">{p.label}</span><span className="block text-[10.5px] text-muted">{p.description}</span></span>
                           </label>
                         ))}
@@ -509,7 +509,7 @@ function CreateUserModal({
               </div>
             )}
 
-            {error && <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#c94747]/10 px-3 py-2 text-sm text-[#a83a3a]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
+            {error && <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#DC4545]/10 px-3 py-2 text-sm text-[#B42323]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" className="btn btn-secondary" onClick={onClose} disabled={busy}>Cancel</button>
               <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {busy ? "Creating & sending code…" : "Create user & send code"}</button>
@@ -610,10 +610,10 @@ function UserDrawer({
       {loading && !u ? (
         <div className="space-y-3"><div className="skeleton h-20" /><div className="skeleton h-32" /><div className="skeleton h-40" /></div>
       ) : error && !u ? (
-        <div className="rounded-xl bg-[#c94747]/10 px-4 py-3 text-sm text-[#a83a3a]">{error}</div>
+        <div className="rounded-xl bg-[#DC4545]/10 px-4 py-3 text-sm text-[#B42323]">{error}</div>
       ) : u ? (
         <div className="space-y-5">
-          {error && <p role="alert" className="rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-[#DC4545]/10 px-3.5 py-2.5 text-sm text-[#B42323]">{error}</p>}
 
           {/* Identity card */}
           <div className="rounded-2xl border border-border bg-bg/40 p-4">
@@ -622,7 +622,7 @@ function UserDrawer({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={u.profile.avatarUrl} alt="" className="h-14 w-14 rounded-2xl object-cover shadow" />
               ) : (
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B1F3A] to-[#1769E0] text-base font-extrabold text-white shadow">{initials(u.name)}</span>
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#075B49] to-[#08745B] text-base font-extrabold text-white shadow">{initials(u.name)}</span>
               )}
               <div className="min-w-0 flex-1">
                 <p className="font-display text-lg font-extrabold text-primary">{u.name}</p>
@@ -694,7 +694,7 @@ function UserDrawer({
                         <div className="grid gap-1 sm:grid-cols-2">
                           {perms.map((p) => (
                             <label key={p.key} className="flex cursor-pointer items-start gap-2 rounded-lg p-1.5 text-xs hover:bg-light-blue/50">
-                              <input type="checkbox" className="mt-0.5 accent-[#1769E0]" checked={form.permissions.includes(p.key)} onChange={() => togglePerm(p.key)} />
+                              <input type="checkbox" className="mt-0.5 accent-[#08745B]" checked={form.permissions.includes(p.key)} onChange={() => togglePerm(p.key)} />
                               <span><span className="font-semibold text-primary">{p.label}</span><span className="block text-[10.5px] text-muted">{p.description}</span></span>
                             </label>
                           ))}
@@ -736,7 +736,7 @@ function UserDrawer({
                   {u.status === "deactivated" ? (
                     <>
                       <button className="btn btn-secondary btn-sm" onClick={() => requestAction("restore", u)}><RotateCcw className="h-3.5 w-3.5" /> Restore</button>
-                      <button className="btn btn-secondary btn-sm text-[#c94747]" onClick={() => requestAction("permanent_delete", u)}><Trash2 className="h-3.5 w-3.5" /> Delete forever</button>
+                      <button className="btn btn-secondary btn-sm text-[#DC4545]" onClick={() => requestAction("permanent_delete", u)}><Trash2 className="h-3.5 w-3.5" /> Delete forever</button>
                     </>
                   ) : (
                     <>
@@ -745,7 +745,7 @@ function UserDrawer({
                       ) : (
                         <button className="btn btn-secondary btn-sm" onClick={() => requestAction("reactivate", u)}><UserCheck className="h-3.5 w-3.5" /> Reactivate</button>
                       )}
-                      <button className="btn btn-secondary btn-sm text-[#c94747]" onClick={() => requestAction("delete", u)}><Trash2 className="h-3.5 w-3.5" /> Remove</button>
+                      <button className="btn btn-secondary btn-sm text-[#DC4545]" onClick={() => requestAction("delete", u)}><Trash2 className="h-3.5 w-3.5" /> Remove</button>
                     </>
                   )}
                 </div>
@@ -757,7 +757,7 @@ function UserDrawer({
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-xl bg-light-blue/60 p-2.5"><p className="font-display text-lg font-extrabold text-primary">{data.attendanceSummary?.rate ?? 0}%</p><p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Rate</p></div>
                   <div className="rounded-xl bg-[#16A36A]/10 p-2.5"><p className="font-display text-lg font-extrabold text-[#16A36A]">{(data.attendanceSummary?.present || 0) + (data.attendanceSummary?.late || 0)}</p><p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Attended</p></div>
-                  <div className="rounded-xl bg-[#c94747]/8 p-2.5"><p className="font-display text-lg font-extrabold text-[#c94747]">{data.attendanceSummary?.absent || 0}</p><p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Absent</p></div>
+                  <div className="rounded-xl bg-[#DC4545]/8 p-2.5"><p className="font-display text-lg font-extrabold text-[#DC4545]">{data.attendanceSummary?.absent || 0}</p><p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Absent</p></div>
                 </div>
                 {(data.recentAttendance || []).length > 0 && (
                   <div className="mt-3 space-y-1.5">

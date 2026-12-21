@@ -21,10 +21,10 @@ export default function EventsPage() {
       <Card>{loading ? <Spinner /> : items.length === 0 ? <EmptyState title="No events" /> : (<table className="w-full text-sm"><thead><tr className="text-left text-muted border-b border-border"><th className="py-2">Title</th><th>Starts</th><th>Location</th><th></th></tr></thead><tbody>{items.map((e) => (<tr key={e._id} className="border-b border-border/50"><td className="py-2 text-primary">{e.title}</td><td>{new Date(e.startsAt).toLocaleString()}</td><td>{e.location}</td><td className="text-right"><button className="text-danger text-xs" onClick={() => { if (confirm("Delete?")) remove(e._id).catch((err) => toast.error(err.message)); }}>Delete</button></td></tr>))}</tbody></table>)}</Card>
       <Modal open={open} onClose={() => setOpen(false)} title="New Event">
         <form onSubmit={submit} className="space-y-3">
-          <Input placeholder="Title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <textarea className="input min-h-[80px]" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <Input placeholder="Starts at" type="datetime-local" required value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
-          <Input placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+          <Input placeholder="Enter a title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <textarea className="input min-h-[80px]" placeholder="Write a clear description..." value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <Input placeholder="Select a date" type="datetime-local" required value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
+          <Input placeholder="Enter location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
           <select className="input" value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value })}><option value="all">All</option><option value="students">Students</option><option value="mentors">Mentors</option><option value="staff">Staff</option></select>
           <Button type="submit" className="w-full">Create</Button>
         </form>

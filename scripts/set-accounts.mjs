@@ -21,9 +21,9 @@ if (!MONGODB_URI) { console.error("MONGODB_URI is required"); process.exit(1); }
 
 const SHARED_EMAIL = "muhammadibsam63@gmail.com";
 const ACCOUNTS = [
-  { role: "hr", name: "Muhammad Ibsam", password: "ibsam6447", permissions: [], profile: { designation: "Head of Operations", department: "Management" } },
-  { role: "mentor", name: "Ayesha Khan", password: "mentor6447", permissions: [], profile: { designation: "Senior Full Stack Mentor", department: "Engineering", bio: "Guides learners through modern web development and real projects." } },
-  { role: "staff", name: "Bilal Ahmed", password: "saff6447", permissions: ["admissions.manage", "academic.manage", "attendance.manage"], profile: { designation: "Admissions Officer", department: "Operations" } },
+  { role: "hr", name: "Muhammad Ibsam", password: process.env.ACCOUNT_PASSWORD, permissions: [], profile: { designation: "Head of Operations", department: "Management" } },
+  { role: "mentor", name: "Ayesha Khan", password: process.env.ACCOUNT_PASSWORD, permissions: [], profile: { designation: "Senior Full Stack Mentor", department: "Engineering", bio: "Guides learners through modern web development and real projects." } },
+  { role: "staff", name: "Bilal Ahmed", password: process.env.ACCOUNT_PASSWORD, permissions: ["admissions.manage", "academic.manage", "attendance.manage"], profile: { designation: "Admissions Officer", department: "Operations" } },
 ];
 
 async function main() {

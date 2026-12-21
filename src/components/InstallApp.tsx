@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Share, PlusSquare, MoreVertical, X, Smartphone, CheckCircle2, ChevronLeft } from "lucide-react";
+import { Download, Share, PlusSquare, MoreVertical, X, Smartphone, CheckCircle2, ChevronLeft } from "@/components/icons";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
@@ -79,14 +79,14 @@ export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" | "ct
           <Smartphone className="h-4 w-4" /> Install Web App (PWA)
         </button>
       ) : (
-        <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-light-blue hover:text-primary">
+        <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/75 transition hover:bg-white/10 hover:text-white">
           <Download className="h-4 w-4" /> Get the App
         </button>
       )}
 
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-[150] flex items-end justify-center bg-[#0B1F3A]/45 p-4 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close}>
+          <motion.div className="fixed inset-0 z-[150] flex items-end justify-center bg-[#075B49]/45 p-4 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close}>
             <motion.div role="dialog" aria-modal="true" aria-label="Get the SMIT BOOTCAMP app" className="card w-full max-w-md p-6" initial={{ y: 24, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">

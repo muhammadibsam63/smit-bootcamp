@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { KeyRound, Lock, Eye, EyeOff, ShieldCheck, Bell, MonitorSmartphone, LogOut, Loader2, CheckCircle2, AlertCircle, Info } from "lucide-react";
+import { KeyRound, Lock, Eye, EyeOff, ShieldCheck, Bell, MonitorSmartphone, LogOut, Loader2, CheckCircle2, AlertCircle, Info } from "@/components/icons";
 import { useAuth } from "@/components/AuthContext";
 import { MfaPanel } from "@/components/MfaPanel";
 
@@ -12,7 +12,7 @@ function Notice({ msg }: { msg: Msg }) {
     <AnimatePresence>
       {msg && (
         <motion.div role={msg.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -6, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-          <div className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${msg.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+          <div className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${msg.type === "ok" ? "bg-[#16A36A]/10 text-[#08745B] dark:text-[#B9E5D5]" : "bg-[#DC4545]/10 text-[#B42323] dark:text-[#F3B4B4]"}`}>
             {msg.type === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} <span>{msg.text}</span>
           </div>
         </motion.div>
@@ -203,7 +203,7 @@ export function AccountSettings({ showAccountInfo = true }: { showAccountInfo?: 
             {sessions.length === 0 ? <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted">No active sessions found.</p> : sessions.map((s) => (
               <div key={s.id} className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-bg/40 px-3.5 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-primary">{deviceLabel(s.userAgent)}{s.current && <span className="ml-2 rounded-full bg-[#16A36A]/12 px-2 py-0.5 text-[10px] font-bold text-[#1f755b] dark:text-[#72cfb1]">This device</span>}</p>
+                  <p className="truncate text-sm font-semibold text-primary">{deviceLabel(s.userAgent)}{s.current && <span className="ml-2 rounded-full bg-[#16A36A]/12 px-2 py-0.5 text-[10px] font-bold text-[#08745B] dark:text-[#B9E5D5]">This device</span>}</p>
                   <p className="mt-0.5 text-[11.5px] text-muted">IP {s.ip} · signed in {new Date(s.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
                 </div>
                 {!s.current && <button onClick={() => revokeOne(s.id)} className="btn btn-ghost btn-sm shrink-0 text-muted hover:text-danger"><LogOut className="h-3.5 w-3.5" /> Sign out</button>}

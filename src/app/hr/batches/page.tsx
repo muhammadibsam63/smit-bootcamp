@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Layers, Plus, Search, Users, Pencil, Archive, CalendarDays, Clock, UserRound, Ban, CheckCircle2, AlertCircle, ArrowRightLeft } from "lucide-react";
+import { Layers, Plus, Search, Users, Pencil, Archive, CalendarDays, Clock, UserRound, Ban, CheckCircle2, AlertCircle, ArrowRightLeft } from "@/components/icons";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Input";
@@ -193,7 +193,7 @@ export default function BatchesPage() {
       <div className="card flex flex-wrap items-center gap-3 p-4">
         <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input className="input pl-9" placeholder="Search batch name, code or mentor" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search batches" />
+          <input className="input pl-9" placeholder="Search by batch name or code..." value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search batches" />
         </div>
         <select className="input w-auto min-w-[160px]" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status">
           <option value="">All statuses</option>
@@ -204,7 +204,7 @@ export default function BatchesPage() {
         </select>
       </div>
 
-      {error && <p role="alert" className="rounded-xl bg-[#c94747]/10 px-4 py-3 text-sm text-[#a83a3a]">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-[#DC4545]/10 px-4 py-3 text-sm text-[#B42323]">{error}</p>}
 
       <Card>
         {loading ? <Spinner /> : filtered.length === 0 ? (
@@ -239,7 +239,7 @@ export default function BatchesPage() {
                         <button className="btn btn-ghost btn-sm mr-1" onClick={() => openRoster(b)}><Users className="h-3.5 w-3.5" /> Students</button>
                         <button className="btn btn-ghost btn-sm mr-1" onClick={() => openEdit(b)} aria-label={`Edit ${b.name}`}><Pencil className="h-3.5 w-3.5" /></button>
                         {b.status !== "archived" && (
-                          <button className="btn btn-ghost btn-sm text-[#a83a3a]" onClick={() => setArchiveTarget(b)} aria-label={`Archive ${b.name}`}><Archive className="h-3.5 w-3.5" /></button>
+                          <button className="btn btn-ghost btn-sm text-[#B42323]" onClick={() => setArchiveTarget(b)} aria-label={`Archive ${b.name}`}><Archive className="h-3.5 w-3.5" /></button>
                         )}
                       </td>
                     </tr>
@@ -313,13 +313,13 @@ export default function BatchesPage() {
             <div className="grid max-h-32 gap-1.5 overflow-y-auto rounded-xl border border-border p-2.5 sm:grid-cols-2">
               {mentors.length === 0 ? <p className="text-xs text-muted">No active mentor accounts yet. Create a mentor in Users &amp; Roles first.</p> : mentors.map((m) => (
                 <label key={m._id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-light-blue/50">
-                  <input type="checkbox" checked={form.mentorIds.includes(m._id)} onChange={() => toggleMentor(m._id)} className="h-4 w-4 accent-[#1769E0]" />
+                  <input type="checkbox" checked={form.mentorIds.includes(m._id)} onChange={() => toggleMentor(m._id)} className="h-4 w-4 accent-[#08745B]" />
                   <span className="truncate">{m.name}</span>
                 </label>
               ))}
             </div>
           </fieldset>
-          {formError && <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#c94747]/10 px-3 py-2 text-sm text-[#a83a3a]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{formError}</p>}
+          {formError && <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#DC4545]/10 px-3 py-2 text-sm text-[#B42323]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{formError}</p>}
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             <button type="button" className="btn btn-secondary" onClick={() => setOpen(false)} disabled={saving}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : editing ? "Save changes" : "Create batch"}</button>
@@ -362,18 +362,18 @@ export default function BatchesPage() {
 
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input className="input pl-9" placeholder="Search students by name or email" value={rosterQuery} onChange={(e) => setRosterQuery(e.target.value)} aria-label="Search students" />
+            <input className="input pl-9" placeholder="Search students by name or email..." value={rosterQuery} onChange={(e) => setRosterQuery(e.target.value)} aria-label="Search students" />
           </div>
 
           {rosterMessage && (
-            <p role={rosterMessage.type === "err" ? "alert" : "status"} className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-xs ${rosterMessage.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b]" : "bg-[#c94747]/10 text-[#a83a3a]"}`}>
+            <p role={rosterMessage.type === "err" ? "alert" : "status"} className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-xs ${rosterMessage.type === "ok" ? "bg-[#16A36A]/10 text-[#08745B]" : "bg-[#DC4545]/10 text-[#B42323]"}`}>
               {rosterMessage.type === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} {rosterMessage.text}
             </p>
           )}
 
-          {drawerBatch?.status === "archived" && <p className="rounded-xl bg-[#F2BE55]/15 px-3.5 py-2.5 text-xs text-[#8a5a16]"><Ban className="mr-1 inline h-3.5 w-3.5" /> This batch is archived. Restore it from Edit to change enrollment.</p>}
+          {drawerBatch?.status === "archived" && <p className="rounded-xl bg-[#F5C45E]/15 px-3.5 py-2.5 text-xs text-[#96600F]"><Ban className="mr-1 inline h-3.5 w-3.5" /> This batch is archived. Restore it from Edit to change enrollment.</p>}
 
-          {rosterLoading ? <Spinner /> : rosterError ? <p role="alert" className="text-sm text-[#a83a3a]">{rosterError}</p> : rows.length === 0 ? (
+          {rosterLoading ? <Spinner /> : rosterError ? <p role="alert" className="text-sm text-[#B42323]">{rosterError}</p> : rows.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">
               {drawerTab === "enrolled" ? "No students enrolled in this batch yet." : "No other active students available to add."}
             </div>
@@ -383,7 +383,7 @@ export default function BatchesPage() {
                 <button className="btn btn-ghost btn-sm" onClick={() => setSelected(Object.fromEntries(rows.map((r) => [r._id, true])))}>Select all ({rows.length})</button>
                 {selectedIds.length > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setSelected({})}>Clear</button>}
                 {selectedIds.length > 0 && drawerTab === "enrolled" && (
-                  <button className="btn btn-sm bg-[#c94747] text-white" disabled={rosterBusy} onClick={() => changeRoster("remove", selectedIds)}>{rosterBusy ? "Working…" : `Remove ${selectedIds.length}`}</button>
+                  <button className="btn btn-sm bg-[#DC4545] text-white" disabled={rosterBusy} onClick={() => changeRoster("remove", selectedIds)}>{rosterBusy ? "Working…" : `Remove ${selectedIds.length}`}</button>
                 )}
                 {selectedIds.length > 0 && drawerTab === "add" && (
                   <button className="btn btn-primary btn-sm" disabled={rosterBusy || !drawerHasCapacity || drawerBatch?.status === "archived"} onClick={() => changeRoster("enroll", selectedIds)}>
@@ -391,16 +391,16 @@ export default function BatchesPage() {
                   </button>
                 )}
               </div>
-              {!drawerHasCapacity && drawerTab === "add" && <p className="text-xs text-[#a83a3a]">This batch has reached its capacity of {drawerBatch?.capacity}.</p>}
+              {!drawerHasCapacity && drawerTab === "add" && <p className="text-xs text-[#B42323]">This batch has reached its capacity of {drawerBatch?.capacity}.</p>}
               <div className="max-h-[26rem] space-y-1.5 overflow-y-auto pr-1">
                 {rows.map((st) => (
                   <label key={st._id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-bg/40 px-3 py-2.5 hover:border-royal/30">
-                    <input type="checkbox" checked={!!selected[st._id]} onChange={(e) => setSelected((sel) => ({ ...sel, [st._id]: e.target.checked }))} className="h-4 w-4 accent-[#1769E0]" />
+                    <input type="checkbox" checked={!!selected[st._id]} onChange={(e) => setSelected((sel) => ({ ...sel, [st._id]: e.target.checked }))} className="h-4 w-4 accent-[#08745B]" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-primary">{st.name}</p>
                       <p className="truncate text-xs text-muted">{st.email}</p>
                     </div>
-                    {st.currentBatchId && drawerTab === "add" && <span className="shrink-0 rounded-full bg-[#F2BE55]/20 px-2 py-0.5 text-[10.5px] font-semibold text-[#8a5a16]">In another batch</span>}
+                    {st.currentBatchId && drawerTab === "add" && <span className="shrink-0 rounded-full bg-[#F5C45E]/20 px-2 py-0.5 text-[10.5px] font-semibold text-[#96600F]">In another batch</span>}
                     <Badge status={st.status || "active"}>{st.status === "active" ? "Active" : st.status || "—"}</Badge>
                   </label>
                 ))}

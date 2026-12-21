@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarCheck, CheckCircle2, XCircle, Clock, Percent, History, Wrench } from "lucide-react";
+import { CalendarCheck, CheckCircle2, XCircle, Clock, Percent, History, Wrench } from "@/components/icons";
 import { CheckInCard } from "@/components/CheckInCard";
 import { MyQrCard } from "@/components/MyQrCard";
-import { QrCode } from "lucide-react";
+import { QrCode } from "@/components/icons";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CorrectionRequests } from "@/components/CorrectionRequests";
 import { formatTime, durationBetween, formatMinutes } from "@/lib/attendance";
@@ -41,10 +41,10 @@ export default function StudentAttendance() {
   }, [items]);
 
   const cards = [
-    { label: "Attendance rate", value: `${summary.rate}%`, icon: Percent, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]" },
-    { label: "Present", value: summary.present, icon: CheckCircle2, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" },
-    { label: "Late", value: summary.late, icon: Clock, tone: "bg-[#F2BE55]/18 text-[#96641c] dark:text-[#edc283]" },
-    { label: "Absent", value: summary.absent, icon: XCircle, tone: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" },
+    { label: "Attendance rate", value: `${summary.rate}%`, icon: Percent, tone: "bg-[#075B49]/10 text-[#075B49] dark:text-[#7FC1EA]" },
+    { label: "Present", value: summary.present, icon: CheckCircle2, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]" },
+    { label: "Late", value: summary.late, icon: Clock, tone: "bg-[#F5C45E]/18 text-[#96600F] dark:text-[#F8D488]" },
+    { label: "Absent", value: summary.absent, icon: XCircle, tone: "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]" },
   ];
 
   return (
@@ -57,7 +57,7 @@ export default function StudentAttendance() {
 
       <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1256B8] to-[#1769E0] text-white"><QrCode className="h-5 w-5" /></span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#075B49] to-[#08745B] text-white"><QrCode className="h-5 w-5" /></span>
           <div>
             <p className="font-display text-base font-bold text-primary">My Attendance QR</p>
             <p className="mt-0.5 text-sm text-muted">Show this QR to HR. Only HR can scan it — you do not need to scan anything.</p>
@@ -108,7 +108,7 @@ export default function StudentAttendance() {
                     <p className="text-sm font-semibold text-primary">{new Date(a.date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</p>
                     <p className="mt-0.5 text-xs text-muted">In {formatTime(a.checkInAt, timezone)} · Out {formatTime(a.checkOutAt, timezone)} · {a.workedMinutes ? formatMinutes(a.workedMinutes) : durationBetween(a.checkInAt, a.checkOutAt)}</p>
                   </div>
-                  <span className={`badge ${a.status === "present" ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : a.status === "late" ? "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]" : a.status === "absent" ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]"}`}>{a.status}</span>
+                  <span className={`badge ${a.status === "present" ? "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]" : a.status === "late" ? "bg-[#F5C45E]/20 text-[#96600F] dark:text-[#F8D488]" : a.status === "absent" ? "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]" : "bg-[#0879D5]/15 text-[#065E9E] dark:text-[#BFE0F5]"}`}>{a.status}</span>
                 </div>
               ))}
             </div>

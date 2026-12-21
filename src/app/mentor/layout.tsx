@@ -3,7 +3,7 @@ import { DashboardLayout } from "@/components/DashboardLayout";
 import {
   Home, QrCode, History, BookOpen, Users, FolderKanban, ClipboardList,
   Layers, FileCheck2, GraduationCap, CalendarDays, BarChart3, Bell, UserRound,
-} from "lucide-react";
+} from "@/components/icons";
 
 // Only existing routes (there is no mentor help/support page yet).
 const nav = [

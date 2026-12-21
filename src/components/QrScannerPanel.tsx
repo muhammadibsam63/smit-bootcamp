@@ -6,7 +6,7 @@ import {
   AlertCircle, BadgeCheck, Building2, Camera, CameraOff, CheckCircle2, Clock, Flashlight,
   FlashlightOff, GraduationCap, IdCard, Layers, Loader2, LogIn, LogOut, QrCode, RefreshCw,
   ScanLine, ShieldCheck, SwitchCamera, Timer, UserCheck, X,
-} from "lucide-react";
+} from "@/components/icons";
 
 /* ------------------------------------------------------------------ types */
 
@@ -103,14 +103,14 @@ function statusLabel(status?: string | null) {
 }
 
 const ROLE_TONES: Record<string, string> = {
-  student: "bg-[#1769E0]/12 text-[#1256B8]",
-  staff: "bg-[#7c6bb8]/15 text-[#5f4fa0]",
-  mentor: "bg-[#0ea5a4]/12 text-[#0e7c7b]",
-  hr: "bg-[#0B1F3A]/10 text-[#0B1F3A]",
+  student: "bg-[#08745B]/12 text-[#075B49]",
+  staff: "bg-[#0879D5]/15 text-[#065E9E]",
+  mentor: "bg-[#16A36A]/12 text-[#08745B]",
+  hr: "bg-[#075B49]/10 text-[#075B49]",
 };
 
 function roleTone(role?: string) {
-  return ROLE_TONES[(role || "").toLowerCase()] || "bg-[#EAF2FF] text-[#1256B8]";
+  return ROLE_TONES[(role || "").toLowerCase()] || "bg-[#E7F4ED] text-[#075B49]";
 }
 
 async function postJson(url: string, body: unknown) {
@@ -403,7 +403,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <section className="card overflow-hidden" aria-label="Scan user QR">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#EAF2FF]/60 px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#E7F4ED]/60 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="icon-tile h-10 w-10 rounded-xl"><ScanLine className="h-5 w-5" /></span>
             <div>
@@ -418,7 +418,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
         </div>
 
         <div className="p-5 sm:p-6">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-border bg-[#0B1F3A] shadow-inner sm:aspect-[16/10]">
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-border bg-[#075B49] shadow-inner sm:aspect-[16/10]">
             <video
               ref={videoRef}
               playsInline
@@ -428,7 +428,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
             />
 
             {!scanning && !preview && !success && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#0B1F3A] via-[#123A78] to-[#1769E0] px-6 text-center text-white">
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#075B49] via-[#075B49] to-[#08745B] px-6 text-center text-white">
                 <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-white/10 ring-1 ring-white/25">
                   <QrCode className="h-8 w-8 text-white/85" />
                 </span>
@@ -442,27 +442,27 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
 
             {scanning && !preview && !success && (
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
-                <div className="relative h-[min(62vw,17rem)] w-[min(62vw,17rem)] rounded-[2rem] shadow-[0_0_0_9999px_rgba(11,31,58,0.45)]">
+                <div className="relative h-[min(62vw,17rem)] w-[min(62vw,17rem)] rounded-[2rem] shadow-[0_0_0_9999px_rgba(0,61,50,0.45)]">
                   <span className="absolute left-0 top-0 h-10 w-10 rounded-tl-[2rem] border-l-4 border-t-4 border-white" />
                   <span className="absolute right-0 top-0 h-10 w-10 rounded-tr-[2rem] border-r-4 border-t-4 border-white" />
                   <span className="absolute bottom-0 left-0 h-10 w-10 rounded-bl-[2rem] border-b-4 border-l-4 border-white" />
                   <span className="absolute bottom-0 right-0 h-10 w-10 rounded-br-[2rem] border-b-4 border-r-4 border-white" />
                   {!reduceMotion && (
                     <motion.span
-                      className="absolute left-4 right-4 h-0.5 rounded-full bg-[#1769E0] shadow-[0_0_14px_rgba(23,105,224,0.95)]"
+                      className="absolute left-4 right-4 h-0.5 rounded-full bg-[#08745B] shadow-[0_0_14px_rgba(6,78,59,0.95)]"
                       animate={{ top: ["10%", "88%", "10%"] }}
                       transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
                     />
                   )}
                 </div>
-                <p className="mt-4 rounded-full bg-[#0B1F3A]/70 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                <p className="mt-4 rounded-full bg-[#075B49]/70 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur">
                   Hold the user&apos;s QR inside the frame
                 </p>
               </div>
             )}
 
             {previewBusy && (
-              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0B1F3A]/85 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur" role="status">
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#075B49]/85 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur" role="status">
                 <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" /> Checking QR…
               </div>
             )}
@@ -475,7 +475,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                   initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 overflow-y-auto bg-gradient-to-br from-[#0B1F3A] via-[#10396f] to-[#1769E0] p-4 text-white sm:p-6"
+                  className="absolute inset-0 overflow-y-auto bg-gradient-to-br from-[#075B49] via-[#08745B] to-[#08745B] p-4 text-white sm:p-6"
                   role="dialog"
                   aria-modal="false"
                   aria-label={`Confirm attendance for ${preview.user.name}`}
@@ -489,7 +489,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={preview.user.avatarUrl} alt="" className="h-16 w-16 shrink-0 rounded-3xl object-cover ring-2 ring-white/40" />
                       ) : (
-                        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-[#16A36A] to-[#1769E0] font-display text-xl font-extrabold ring-2 ring-white/40">
+                        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-[#16A36A] to-[#08745B] font-display text-xl font-extrabold ring-2 ring-white/40">
                           {initials(preview.user.name)}
                         </span>
                       )}
@@ -530,19 +530,19 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                     )}
 
                     <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#0B1F3A]">
+                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#075B49]">
                         <dt className="text-[10px] font-bold uppercase tracking-wide text-muted">Today</dt>
                         <dd className="mt-0.5 truncate font-bold capitalize">{statusLabel(preview.today?.status)}</dd>
                       </div>
-                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#0B1F3A]">
+                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#075B49]">
                         <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted"><LogIn className="h-3.5 w-3.5" /> Check-in</dt>
                         <dd className="mt-0.5 font-bold">{fmtTime(preview.today?.checkInAt)}</dd>
                       </div>
-                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#0B1F3A]">
+                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#075B49]">
                         <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted"><LogOut className="h-3.5 w-3.5" /> Check-out</dt>
                         <dd className="mt-0.5 font-bold">{fmtTime(preview.today?.checkOutAt)}</dd>
                       </div>
-                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#0B1F3A]">
+                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#075B49]">
                         <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted"><Timer className="h-3.5 w-3.5" /> Worked</dt>
                         <dd className="mt-0.5 font-bold">{fmtWorked(preview.today?.workedMinutes)}</dd>
                       </div>
@@ -554,7 +554,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                       </p>
                     )}
                     {confirmError && (
-                      <p className="mt-3 flex items-start gap-2 rounded-2xl bg-[#c94747]/25 px-3.5 py-2.5 text-sm font-medium text-white ring-1 ring-[#c94747]/40" role="alert">
+                      <p className="mt-3 flex items-start gap-2 rounded-2xl bg-[#DC4545]/25 px-3.5 py-2.5 text-sm font-medium text-white ring-1 ring-[#DC4545]/40" role="alert">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {confirmError}
                       </p>
                     )}
@@ -567,7 +567,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                             onClick={() => void confirm()}
                             disabled={confirming}
                             aria-label={isCheckIn ? `Confirm check-in for ${preview.user.name}` : `Confirm check-out for ${preview.user.name}`}
-                            className={`btn btn-lg flex-1 font-extrabold uppercase tracking-wide text-white shadow-lg disabled:opacity-60 ${isCheckIn ? "bg-[#16A36A] hover:bg-[#128a59]" : "bg-[#F2BE55] !text-[#0B1F3A] hover:bg-[#d99a35]"}`}
+                            className={`btn btn-lg flex-1 font-extrabold uppercase tracking-wide text-white shadow-lg disabled:opacity-60 ${isCheckIn ? "bg-[#16A36A] hover:bg-[#128a59]" : "bg-[#F5C45E] !text-[#075B49] hover:bg-[#d99a35]"}`}
                           >
                             {confirming
                               ? <><Loader2 className="h-5 w-5 motion-safe:animate-spin" /> Recording…</>
@@ -610,7 +610,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#0B1F3A] via-[#0d4d33] to-[#16A36A] px-6 text-center text-white"
+                  className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#075B49] via-[#0d4d33] to-[#16A36A] px-6 text-center text-white"
                   role="status"
                   aria-live="polite"
                 >
@@ -689,7 +689,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
           </div>
 
           {cameraError && (
-            <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]">
+            <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#DC4545]/10 px-3.5 py-2.5 text-sm text-[#B42323]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {cameraError}
             </p>
           )}
@@ -701,7 +701,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                 initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="mt-4 flex items-start gap-2 rounded-2xl border border-[#c94747]/25 bg-[#c94747]/[0.08] px-4 py-3 text-sm font-medium text-[#a83a3a]"
+                className="mt-4 flex items-start gap-2 rounded-2xl border border-[#DC4545]/25 bg-[#DC4545]/[0.08] px-4 py-3 text-sm font-medium text-[#B42323]"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span className="flex-1">{scanError}</span>
@@ -729,7 +729,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
             </p>
           </details>
 
-          <div className="mt-4 flex items-start gap-2 rounded-2xl bg-[#EAF2FF]/70 p-3.5 text-[11.5px] leading-relaxed text-muted">
+          <div className="mt-4 flex items-start gap-2 rounded-2xl bg-[#E7F4ED]/70 p-3.5 text-[11.5px] leading-relaxed text-muted">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-royal" />
             <span>
               Each QR is a short-lived, one-time server code. Scanning only shows a preview — attendance is
@@ -770,7 +770,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={h.avatarUrl} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
                   ) : (
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0B1F3A] to-[#1769E0] text-xs font-extrabold text-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#075B49] to-[#08745B] text-xs font-extrabold text-white">
                       {initials(h.name)}
                     </span>
                   )}
@@ -781,7 +781,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <span className={`badge ${h.action === "check_out" ? "bg-[#F2BE55]/20 text-[#a8701f]" : "bg-[#16A36A]/12 text-[#16A36A]"}`}>
+                    <span className={`badge ${h.action === "check_out" ? "bg-[#F5C45E]/20 text-[#96600F]" : "bg-[#16A36A]/12 text-[#16A36A]"}`}>
                       {h.action === "check_out" ? "Check out" : "Check in"}
                     </span>
                     <p className="mt-1 text-[11px] font-medium text-muted">{fmtTime(h.at)} · {fmtDate(h.at)}</p>

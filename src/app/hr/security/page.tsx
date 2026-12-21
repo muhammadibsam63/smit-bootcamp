@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, ShieldAlert, Activity, KeyRound, LogIn, LogOut, Users, Mail, Fingerprint, RefreshCw, CheckCircle2, XCircle, AlertTriangle, Smartphone } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Activity, KeyRound, LogIn, LogOut, Users, Mail, Fingerprint, RefreshCw, CheckCircle2, XCircle, AlertTriangle, Smartphone } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 
 function fmt(d?: string | null) {
@@ -52,22 +52,22 @@ export default function SecurityCenterPage() {
 
   if (loading && !data) return <div className="space-y-4"><div className="skeleton h-28" /><div className="grid gap-4 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-28" />)}</div><div className="skeleton h-72" /></div>;
 
-  if (!data) return <div className="space-y-4"><div role="alert" className="rounded-2xl bg-[#c94747]/10 px-5 py-4 text-sm text-[#a83a3a]">{error || "Security data unavailable."}</div><button className="btn-secondary" onClick={load}>Retry</button></div>;
+  if (!data) return <div className="space-y-4"><div role="alert" className="rounded-2xl bg-[#DC4545]/10 px-5 py-4 text-sm text-[#B42323]">{error || "Security data unavailable."}</div><button className="btn-secondary" onClick={load}>Retry</button></div>;
   const s = data?.summary || {};
   const cards = [
-    { label: "Active sessions", value: s.activeSessions ?? 0, icon: Users, tone: "bg-[#1769E0]/10 text-[#1256B8]" },
+    { label: "Active sessions", value: s.activeSessions ?? 0, icon: Users, tone: "bg-[#08745B]/10 text-[#075B49]" },
     { label: "Successful logins (24h)", value: s.logins24h ?? 0, icon: LogIn, tone: "bg-[#16A36A]/12 text-[#16A36A]" },
-    { label: "Failed logins (24h)", value: s.failedLogins24h ?? 0, icon: ShieldAlert, tone: "bg-[#c94747]/12 text-[#c94747]" },
-    { label: "Active QR challenges", value: s.activeQrChallenges ?? 0, icon: Fingerprint, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0]" },
-    { label: "Pending invitations", value: s.pendingInvitations ?? 0, icon: Mail, tone: "bg-[#F2BE55]/18 text-[#a8701f]" },
-    { label: "Pending OTPs", value: s.pendingVerifications ?? 0, icon: KeyRound, tone: "bg-[#F2BE55]/18 text-[#a8701f]" },
+    { label: "Failed logins (24h)", value: s.failedLogins24h ?? 0, icon: ShieldAlert, tone: "bg-[#DC4545]/12 text-[#DC4545]" },
+    { label: "Active QR challenges", value: s.activeQrChallenges ?? 0, icon: Fingerprint, tone: "bg-[#0879D5]/14 text-[#065E9E]" },
+    { label: "Pending invitations", value: s.pendingInvitations ?? 0, icon: Mail, tone: "bg-[#F5C45E]/18 text-[#96600F]" },
+    { label: "Pending OTPs", value: s.pendingVerifications ?? 0, icon: KeyRound, tone: "bg-[#F5C45E]/18 text-[#96600F]" },
     { label: "Emails delivered (all time)", value: s.emailSent ?? 0, icon: Activity, tone: "bg-[#16A36A]/12 text-[#16A36A]" },
-    { label: "Emails failed (all time)", value: s.emailFailed ?? 0, icon: XCircle, tone: "bg-[#c94747]/12 text-[#c94747]" },
+    { label: "Emails failed (all time)", value: s.emailFailed ?? 0, icon: XCircle, tone: "bg-[#DC4545]/12 text-[#DC4545]" },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#0B1F3A] via-[#123A78] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(11,31,58,0.7)] sm:p-8">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#075B49] via-[#075B49] to-[#08745B] p-6 text-white shadow-[0_30px_70px_-30px_rgba(0,61,50,0.7)] sm:p-8">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -79,7 +79,7 @@ export default function SecurityCenterPage() {
         </div>
       </div>
 
-      {error && <p role="alert" className="rounded-xl bg-[#c94747]/10 px-4 py-3 text-sm text-[#a83a3a]">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-[#DC4545]/10 px-4 py-3 text-sm text-[#B42323]">{error}</p>}
 
       <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
         {cards.map((c) => (
@@ -93,21 +93,21 @@ export default function SecurityCenterPage() {
 
       {/* Security posture */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className={`card p-5 ${s.auditChainValid ? "" : "ring-2 ring-[#c94747]/40"}`}>
+        <div className={`card p-5 ${s.auditChainValid ? "" : "ring-2 ring-[#DC4545]/40"}`}>
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Audit chain integrity</p>
-            {s.auditChainValid ? <CheckCircle2 className="h-5 w-5 text-[#16A36A]" /> : <AlertTriangle className="h-5 w-5 text-[#c94747]" />}
+            {s.auditChainValid ? <CheckCircle2 className="h-5 w-5 text-[#16A36A]" /> : <AlertTriangle className="h-5 w-5 text-[#DC4545]" />}
           </div>
-          <p className={`mt-2 font-display text-lg font-extrabold ${s.auditChainValid ? "text-[#16A36A]" : "text-[#c94747]"}`}>{s.auditChainValid ? "Intact" : "Tamper detected"}</p>
+          <p className={`mt-2 font-display text-lg font-extrabold ${s.auditChainValid ? "text-[#16A36A]" : "text-[#DC4545]"}`}>{s.auditChainValid ? "Intact" : "Tamper detected"}</p>
           <p className="mt-1 text-xs text-muted">{s.auditChecked ?? 0} hash-chained audit entries verified.</p>
           <Link href="/hr/audit" className="mt-3 inline-block text-xs font-semibold text-royal hover:underline">Open audit log →</Link>
         </div>
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Email delivery (Brevo)</p>
-            {data?.emailProvider?.configured ? <CheckCircle2 className="h-5 w-5 text-[#16A36A]" /> : <AlertTriangle className="h-5 w-5 text-[#F2BE55]" />}
+            {data?.emailProvider?.configured ? <CheckCircle2 className="h-5 w-5 text-[#16A36A]" /> : <AlertTriangle className="h-5 w-5 text-[#F5C45E]" />}
           </div>
-          <p className={`mt-2 font-display text-lg font-extrabold ${data?.emailProvider?.configured ? "text-[#16A36A]" : "text-[#a8701f]"}`}>{data?.emailProvider?.configured ? "Configured" : "Not configured"}</p>
+          <p className={`mt-2 font-display text-lg font-extrabold ${data?.emailProvider?.configured ? "text-[#16A36A]" : "text-[#96600F]"}`}>{data?.emailProvider?.configured ? "Configured" : "Not configured"}</p>
           <p className="mt-1 text-xs text-muted">From: {data?.emailProvider?.from}</p>
           {diag && (
             <div className="mt-2 space-y-1 rounded-lg bg-bg/60 px-2.5 py-2 font-mono text-[11px] text-muted">
@@ -120,20 +120,20 @@ export default function SecurityCenterPage() {
             {testBusy ? "Sending test email…" : "Send test email to me"}
           </button>
           {testResult && (
-            <p role="status" className={`mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-relaxed ${testResult.ok ? "bg-[#16A36A]/10 text-[#0f7a4c]" : "bg-[#c94747]/8 text-[#a83a3a]"}`}>
+            <p role="status" className={`mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-relaxed ${testResult.ok ? "bg-[#16A36A]/10 text-[#0f7a4c]" : "bg-[#DC4545]/8 text-[#B42323]"}`}>
               {testResult.ok
                 ? `Test email accepted for ${testResult.sentTo}. Check your inbox (and spam).${testResult.messageId ? ` Message ID: ${testResult.messageId}` : ""}`
                 : `Test failed${testResult.responseCode ? ` (${testResult.responseCode})` : ""}${testResult.errorCode ? ` [${testResult.errorCode}]` : ""}: ${testResult.error}`}
             </p>
           )}
-          {!data?.emailProvider?.configured && <p className="mt-2 rounded-lg bg-[#c94747]/8 px-2.5 py-1.5 text-[11px] text-[#a83a3a]">Set BREVO_API_KEY (Brevo HTTP API key, starts with xkeysib-) or BREVO_SMTP_KEY + BREVO_SMTP_LOGIN (Brevo SMTP relay), plus EMAIL_FROM (Brevo-verified sender). Verification and reset emails cannot be sent without them.</p>}
+          {!data?.emailProvider?.configured && <p className="mt-2 rounded-lg bg-[#DC4545]/8 px-2.5 py-1.5 text-[11px] text-[#B42323]">Set BREVO_API_KEY (Brevo HTTP API key, starts with xkeysib-) or BREVO_SMTP_KEY + BREVO_SMTP_LOGIN (Brevo SMTP relay), plus EMAIL_FROM (Brevo-verified sender). Verification and reset emails cannot be sent without them.</p>}
         </div>
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Your MFA</p>
-            {s.currentUserMfa ? <ShieldCheck className="h-5 w-5 text-[#16A36A]" /> : <ShieldAlert className="h-5 w-5 text-[#F2BE55]" />}
+            {s.currentUserMfa ? <ShieldCheck className="h-5 w-5 text-[#16A36A]" /> : <ShieldAlert className="h-5 w-5 text-[#F5C45E]" />}
           </div>
-          <p className={`mt-2 font-display text-lg font-extrabold ${s.currentUserMfa ? "text-[#16A36A]" : "text-[#a8701f]"}`}>{s.currentUserMfa ? "Enabled" : "Not enabled"}</p>
+          <p className={`mt-2 font-display text-lg font-extrabold ${s.currentUserMfa ? "text-[#16A36A]" : "text-[#96600F]"}`}>{s.currentUserMfa ? "Enabled" : "Not enabled"}</p>
           <p className="mt-1 text-xs text-muted">Manage authenticator MFA from your account settings.</p>
           <Link href="/hr/settings" className="mt-3 inline-block text-xs font-semibold text-royal hover:underline">Account settings →</Link>
         </div>
@@ -167,14 +167,14 @@ export default function SecurityCenterPage() {
         {/* Failed logins */}
         <div className="card overflow-hidden">
           <div className="flex items-center gap-2.5 px-5 pt-5 sm:px-6">
-            <span className="icon-tile h-10 w-10 rounded-xl bg-[#c94747]/10 text-[#c94747]"><ShieldAlert className="h-5 w-5" /></span>
+            <span className="icon-tile h-10 w-10 rounded-xl bg-[#DC4545]/10 text-[#DC4545]"><ShieldAlert className="h-5 w-5" /></span>
             <div><h3 className="font-display text-[16px] font-bold text-primary">Failed login attempts</h3><p className="text-xs text-muted">Recent blocked or wrong-password attempts.</p></div>
           </div>
           <div className="max-h-96 overflow-y-auto p-5 sm:p-6">
             {(data?.failedLogins || []).length === 0 ? <p className="text-sm text-muted">No failed login attempts recorded.</p> : (
               <div className="space-y-1.5">
                 {data.failedLogins.map((e: any, i: number) => (
-                  <div key={e._id || i} className="flex items-center justify-between gap-2 rounded-xl bg-[#c94747]/5 px-3 py-2 text-xs">
+                  <div key={e._id || i} className="flex items-center justify-between gap-2 rounded-xl bg-[#DC4545]/5 px-3 py-2 text-xs">
                     <span className="min-w-0 truncate font-semibold text-primary">{e.email || e.metadata?.email || e.userId?.email || "unknown"} <span className="font-normal text-muted">· {e.type.replace(/_/g, " ")}</span></span>
                     <span className="shrink-0 text-[10.5px] text-muted">IP {e.ip || "—"} · {fmt(e.createdAt)}</span>
                   </div>
@@ -227,16 +227,16 @@ export default function SecurityCenterPage() {
       {/* Suspicious + HR MFA */}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card p-5 sm:p-6">
-          <h3 className="flex items-center gap-2 font-display text-[16px] font-bold text-primary"><AlertTriangle className="h-4 w-4 text-[#F2BE55]" /> Suspicious patterns</h3>
+          <h3 className="flex items-center gap-2 font-display text-[16px] font-bold text-primary"><AlertTriangle className="h-4 w-4 text-[#F5C45E]" /> Suspicious patterns</h3>
           <p className="mt-1 text-xs text-muted">IPs with 5+ failed attempts in 24h; emails with 10+ failed attempts in 7 days.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wide text-muted">By IP</p>
-              {(data?.suspicious?.ips || []).length === 0 ? <p className="text-xs text-muted">None.</p> : data.suspicious.ips.map((x: any) => <div key={x.ip} className="mb-1 flex items-center justify-between rounded-lg bg-[#c94747]/8 px-2.5 py-1.5 text-xs"><span className="font-mono text-primary">{x.ip}</span><span className="font-bold text-[#c94747]">{x.count}</span></div>)}
+              {(data?.suspicious?.ips || []).length === 0 ? <p className="text-xs text-muted">None.</p> : data.suspicious.ips.map((x: any) => <div key={x.ip} className="mb-1 flex items-center justify-between rounded-lg bg-[#DC4545]/8 px-2.5 py-1.5 text-xs"><span className="font-mono text-primary">{x.ip}</span><span className="font-bold text-[#DC4545]">{x.count}</span></div>)}
             </div>
             <div>
               <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wide text-muted">By email</p>
-              {(data?.suspicious?.emails || []).length === 0 ? <p className="text-xs text-muted">None.</p> : data.suspicious.emails.map((x: any) => <div key={x.email} className="mb-1 flex items-center justify-between gap-2 rounded-lg bg-[#c94747]/8 px-2.5 py-1.5 text-xs"><span className="truncate font-mono text-primary">{x.email}</span><span className="font-bold text-[#c94747]">{x.count}</span></div>)}
+              {(data?.suspicious?.emails || []).length === 0 ? <p className="text-xs text-muted">None.</p> : data.suspicious.emails.map((x: any) => <div key={x.email} className="mb-1 flex items-center justify-between gap-2 rounded-lg bg-[#DC4545]/8 px-2.5 py-1.5 text-xs"><span className="truncate font-mono text-primary">{x.email}</span><span className="font-bold text-[#DC4545]">{x.count}</span></div>)}
             </div>
           </div>
         </div>

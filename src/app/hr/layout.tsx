@@ -4,7 +4,7 @@ import {
   Home, Users, UserPlus, GraduationCap, UserRound, BookOpen, ClipboardList, CalendarCheck, FileText,
   Award, Briefcase, Package, DollarSign, Bell, Shield, BarChart3, Settings, Layers, CalendarDays,
   Mail, Lock, MessageSquare, UserCog,
-} from "lucide-react";
+} from "@/components/icons";
 
 const nav = [
   // Workspace

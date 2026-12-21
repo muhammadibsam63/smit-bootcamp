@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, GraduationCap, BookOpen, ClipboardList, CalendarCheck, Award, ArrowRight, UserPlus, Layers, FileText, ShieldCheck, Sparkles, QrCode, UserCheck, UserX, Clock3 } from "lucide-react";
+import { Users, GraduationCap, BookOpen, ClipboardList, CalendarCheck, Award, ArrowRight, UserPlus, Layers, FileText, ShieldCheck, Sparkles, QrCode, UserCheck, UserX, Clock3 } from "@/components/icons";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
 import { Badge } from "@/components/ui/Badge";
 import { ResourceError } from "@/components/ui/ResourceError";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
 
-const PIE_COLORS = ["#1256B8", "#1769E0", "#F2BE55", "#16A36A", "#7c6bb8", "#c94747", "#5aa0dc"];
+const PIE_COLORS = ["#075B49", "#08745B", "#F5C45E", "#16A36A", "#0879D5", "#DC4545", "#0879D5"];
 
 export default function HrOverview() {
   const [stats, setStats] = useState<any>(null);
@@ -30,17 +30,17 @@ export default function HrOverview() {
   if (!stats) return <ResourceError error={error || "Overview data unavailable."} onRetry={() => { setLoading(true); setError(""); setReloadKey((k) => k + 1); }} />;
   const t = stats?.totals || {};
   const cards = [
-    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/hr/users" },
-    { label: "Present Today", value: stats?.todayAttendance?.present ?? 0, icon: UserCheck, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/attendance" },
-    { label: "Late Today", value: stats?.todayAttendance?.late ?? 0, icon: Clock3, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/attendance" },
-    { label: "Absent Today", value: stats?.todayAttendance?.absent ?? 0, icon: UserX, tone: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", href: "/hr/attendance" },
-    { label: "Mentors", value: t.mentors ?? 0, icon: GraduationCap, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/users" },
-    { label: "Staff", value: t.staff ?? 0, icon: UserPlus, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/users" },
-    { label: "Bootcamps", value: t.bootcamps ?? 0, icon: BookOpen, tone: "bg-[#1769E0]/12 text-[#1256B8] dark:text-[#7bb3e6]", href: "/hr/bootcamps" },
-    { label: "Batches", value: t.batches ?? 0, icon: Layers, tone: "bg-[#7c6bb8]/14 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/hr/batches" },
-    { label: "Applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#F2BE55]/18 text-[#a8701f] dark:text-[#edc283]", href: "/hr/applications" },
-    { label: "Enrollments", value: t.enrollments ?? 0, icon: FileText, tone: "bg-[#5aa0dc]/18 text-[#1256B8] dark:text-[#8fc0ee]", href: "/hr/batches" },
-    { label: "Certificates", value: t.certificates ?? 0, icon: Award, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/hr/certificates" },
+    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#075B49]/10 text-[#075B49] dark:text-[#7FC1EA]", href: "/hr/users" },
+    { label: "Present Today", value: stats?.todayAttendance?.present ?? 0, icon: UserCheck, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", href: "/hr/attendance" },
+    { label: "Late Today", value: stats?.todayAttendance?.late ?? 0, icon: Clock3, tone: "bg-[#F5C45E]/18 text-[#96600F] dark:text-[#F8D488]", href: "/hr/attendance" },
+    { label: "Absent Today", value: stats?.todayAttendance?.absent ?? 0, icon: UserX, tone: "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]", href: "/hr/attendance" },
+    { label: "Mentors", value: t.mentors ?? 0, icon: GraduationCap, tone: "bg-[#F5C45E]/18 text-[#96600F] dark:text-[#F8D488]", href: "/hr/users" },
+    { label: "Staff", value: t.staff ?? 0, icon: UserPlus, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", href: "/hr/users" },
+    { label: "Bootcamps", value: t.bootcamps ?? 0, icon: BookOpen, tone: "bg-[#08745B]/12 text-[#075B49] dark:text-[#7FC1EA]", href: "/hr/bootcamps" },
+    { label: "Batches", value: t.batches ?? 0, icon: Layers, tone: "bg-[#0879D5]/14 text-[#065E9E] dark:text-[#BFE0F5]", href: "/hr/batches" },
+    { label: "Applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#F5C45E]/18 text-[#96600F] dark:text-[#F8D488]", href: "/hr/applications" },
+    { label: "Enrollments", value: t.enrollments ?? 0, icon: FileText, tone: "bg-[#0879D5]/18 text-[#075B49] dark:text-[#8fc0ee]", href: "/hr/batches" },
+    { label: "Certificates", value: t.certificates ?? 0, icon: Award, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", href: "/hr/certificates" },
   ];
   const pieData = Object.entries(stats?.statusDist || {}).map(([name, value]) => ({ name: name.replace(/_/g, " "), value: Number(value) }));
   const barData = Object.entries(stats?.monthlyEnrollments || {}).map(([name, value]) => ({ name, value: Number(value) }));
@@ -56,14 +56,14 @@ export default function HrOverview() {
   return (
     <div className="space-y-6 sm:space-y-7">
       <ResourceError error={error} onRetry={() => { setLoading(true); setError(""); setReloadKey((k) => k + 1); }} />
-      <div className="dash-hero relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-30px_rgba(23,105,224,0.75)] sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
+      <div className="dash-hero relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-30px_rgba(6,78,59,0.75)] sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F5C45E]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="dash-chip"><Sparkles className="h-3.5 w-3.5 text-[#f3c987]" /> HR Command Center</span>
+            <span className="dash-chip"><Sparkles className="h-3.5 w-3.5 text-[#F8D488]" /> HR Command Center</span>
             <h2 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-[-0.03em] sm:text-[2.35rem]">Platform overview</h2>
             <p className="mt-2 max-w-xl text-sm text-white/80">A live snapshot of people, academics and operations. Every number comes from the database.</p>
           </div>
@@ -102,7 +102,7 @@ export default function HrOverview() {
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
                     <Tooltip cursor={{ fill: "color-mix(in srgb, var(--color-royal) 8%, transparent)" }} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12, fontSize: 12, color: "var(--color-primary)" }} />
-                    <Bar dataKey="value" fill="#1769E0" radius={[8, 8, 0, 0]} maxBarSize={46} animationDuration={900} />
+                    <Bar dataKey="value" fill="#08745B" radius={[8, 8, 0, 0]} maxBarSize={46} animationDuration={900} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -117,7 +117,7 @@ export default function HrOverview() {
               <p className="text-xs text-muted">Last 7 days · present share</p>
             </div>
             <div className="flex flex-1 flex-col items-center justify-center py-4">
-              <div className="relative flex h-40 w-40 items-center justify-center rounded-full" style={{ background: `conic-gradient(#1769E0 ${stats?.attendanceRate ?? 0}%, var(--color-light-blue) 0)` }}>
+              <div className="relative flex h-40 w-40 items-center justify-center rounded-full" style={{ background: `conic-gradient(#08745B ${stats?.attendanceRate ?? 0}%, var(--color-light-blue) 0)` }}>
                 <div className="flex h-[7.7rem] w-[7.7rem] flex-col items-center justify-center rounded-full bg-card shadow-inner">
                   <span className="font-display text-3xl font-extrabold text-primary"><CountUp value={stats?.attendanceRate ?? 0} suffix="%" /></span>
                   <span className="text-xs text-muted">present</span>
@@ -219,7 +219,7 @@ export default function HrOverview() {
                 <h3 className="font-display text-[16px] font-bold text-primary">Absent today</h3>
                 <p className="text-xs text-muted">Students who have not checked in yet.</p>
               </div>
-              <span className="rounded-full bg-[#c94747]/12 px-3 py-1 text-xs font-bold text-[#a83a3a]">{roster?.absentCount ?? 0}</span>
+              <span className="rounded-full bg-[#DC4545]/12 px-3 py-1 text-xs font-bold text-[#B42323]">{roster?.absentCount ?? 0}</span>
             </div>
             <div className="max-h-72 space-y-1 overflow-y-auto">
               {(roster?.absent || []).length === 0 ? (
@@ -230,7 +230,7 @@ export default function HrOverview() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={a.student.avatarUrl} alt="" className="h-9 w-9 rounded-xl object-cover" />
                   ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#c94747]/20 to-[#F2BE55]/20 font-display text-xs font-extrabold text-[#a83a3a]">{a.student.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#DC4545]/20 to-[#F5C45E]/20 font-display text-xs font-extrabold text-[#B42323]">{a.student.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-primary">{a.student.name}</p>

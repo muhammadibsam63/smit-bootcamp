@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, Clock, ArrowLeft, CheckCircle2, ArrowRight, Sparkles, Layers, GraduationCap, Code, Smartphone, BarChart3, Palette } from "lucide-react";
+import { BookOpen, Clock, ArrowLeft, CheckCircle2, ArrowRight, Sparkles, Layers, GraduationCap, Code, Smartphone, BarChart3, Palette } from "@/components/icons";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 
 function bootcampIconEl(name: string, className: string) {
@@ -50,9 +50,9 @@ export default function BootcampDetail() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#075B49] via-[#08745B] to-[#08745B] text-white">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-[#F5C45E]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="container-page relative py-10 md:py-16">
           <Link href="/bootcamps" className="inline-flex items-center gap-1.5 text-sm text-white/80 transition hover:text-white"><ArrowLeft className="h-4 w-4" /> All bootcamps</Link>
           <div className="mt-7 grid gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">

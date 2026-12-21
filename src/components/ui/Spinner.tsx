@@ -1,4 +1,4 @@
-import { Loader2, Inbox } from "lucide-react";
+import { Loader2, Inbox } from "@/components/icons";
 export function Spinner({ className }: { className?: string }) { return <div className="flex w-full items-center justify-center py-8"><Loader2 className={`h-6 w-6 animate-spin text-royal ${className || ""}`} /></div>; }
 export function EmptyState({ title, description }: { title: string; description?: string }) {
   return (

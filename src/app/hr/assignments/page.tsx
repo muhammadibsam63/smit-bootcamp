@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ClipboardList, Plus, Pencil, Trash2, Search, CalendarDays, Users, BookOpen, Loader2, X, CheckCircle2, AlertCircle } from "lucide-react";
+import { ClipboardList, Plus, Pencil, Trash2, Search, CalendarDays, Users, BookOpen, Loader2, X, CheckCircle2, AlertCircle } from "@/components/icons";
 import { useResource } from "@/lib/useResource";
 import { ResourceError } from "@/components/ui/ResourceError";
 import { useToast } from "@/components/ui/Toast";
@@ -172,9 +172,9 @@ export default function AssignmentsPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "Total", value: stats.total, tone: "bg-light-blue text-royal-dark" },
-          { label: "Published", value: stats.published, tone: "bg-[#16A36A]/12 text-[#1f755b]" },
-          { label: "Draft", value: stats.draft, tone: "bg-slate-100 text-slate-600" },
-          { label: "Closed", value: stats.closed, tone: "bg-slate-100 text-slate-600" },
+          { label: "Published", value: stats.published, tone: "bg-[#16A36A]/12 text-[#08745B]" },
+          { label: "Draft", value: stats.draft, tone: "bg-gray-100 text-gray-600" },
+          { label: "Closed", value: stats.closed, tone: "bg-gray-100 text-gray-600" },
         ].map((s) => (
           <div key={s.label} className="card flex items-center justify-between p-4">
             <div>
@@ -292,7 +292,7 @@ export default function AssignmentsPage() {
               required
               disabled={batchesLoading}
             >
-              <option value="">{batchesLoading ? "Loading batches..." : "Select batch"}</option>
+              <option value="">{batchesLoading ? "Loading batches..." : "Select a batch"}</option>
               {batches.map((b) => (
                 <option key={b._id} value={b._id}>{b.name}{b.code ? ` (${b.code})` : ""}</option>
               ))}

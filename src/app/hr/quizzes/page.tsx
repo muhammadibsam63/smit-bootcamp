@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { ClipboardList, Plus, Trash2, AlertCircle, CheckCircle2, ChevronDown } from "lucide-react";
+import { ClipboardList, Plus, Trash2, AlertCircle, CheckCircle2, ChevronDown } from "@/components/icons";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Spinner, EmptyState } from "@/components/ui/Spinner";
@@ -100,9 +100,9 @@ export default function HrQuizzesPage() {
         </div>
         <button className="btn btn-primary" onClick={() => { setForm(EMPTY); setError(""); setOpen(true); }}><Plus className="h-4 w-4" /> New assessment</button>
       </div>
-      {msg && <p role="status" className="flex items-center gap-2 rounded-xl bg-[#16A36A]/10 px-4 py-2.5 text-sm text-[#1f755b]"><CheckCircle2 className="h-4 w-4" /> {msg}</p>}
-      {loadError && <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-[#c94747]/10 px-4 py-2.5 text-sm text-[#a83a3a]"><span>{loadError}</span><button className="btn-secondary px-3 py-1 text-xs" onClick={load}>Retry</button></div>}
-      {error && !open && <p role="alert" className="flex items-center gap-2 rounded-xl bg-[#c94747]/10 px-4 py-2.5 text-sm text-[#a83a3a]"><AlertCircle className="h-4 w-4" /> {error}</p>}
+      {msg && <p role="status" className="flex items-center gap-2 rounded-xl bg-[#16A36A]/10 px-4 py-2.5 text-sm text-[#08745B]"><CheckCircle2 className="h-4 w-4" /> {msg}</p>}
+      {loadError && <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-[#DC4545]/10 px-4 py-2.5 text-sm text-[#B42323]"><span>{loadError}</span><button className="btn-secondary px-3 py-1 text-xs" onClick={load}>Retry</button></div>}
+      {error && !open && <p role="alert" className="flex items-center gap-2 rounded-xl bg-[#DC4545]/10 px-4 py-2.5 text-sm text-[#B42323]"><AlertCircle className="h-4 w-4" /> {error}</p>}
 
       <Card>
         {loading ? <Spinner /> : items.length === 0 ? <EmptyState title="No assessments yet" description="Create a quiz for a Blockchain 8.0 batch." /> : (
@@ -133,7 +133,7 @@ export default function HrQuizzesPage() {
                         {q.status === "draft" && <button className="btn btn-ghost btn-sm" onClick={() => changeStatus(q._id, { status: "published" })}>Publish</button>}
                         {q.status === "published" && <button className="btn btn-ghost btn-sm" onClick={() => changeStatus(q._id, { status: "closed", resultsPublished: true })}>Close &amp; release</button>}
                         {!q.resultsPublished && q.status !== "draft" && <button className="btn btn-ghost btn-sm" onClick={() => changeStatus(q._id, { resultsPublished: true })}>Release results</button>}
-                        <button className="btn btn-ghost btn-sm text-[#a83a3a]" onClick={() => setPendingDelete(q)} aria-label={`Delete ${q.title}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                        <button className="btn btn-ghost btn-sm text-[#B42323]" onClick={() => setPendingDelete(q)} aria-label={`Delete ${q.title}`}><Trash2 className="h-3.5 w-3.5" /></button>
                       </td>
                     </tr>
                   );
@@ -145,18 +145,18 @@ export default function HrQuizzesPage() {
       </Card>
 
       {pendingDelete && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0B1F3A]/50 p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#075B49]/50 p-4" role="dialog" aria-modal="true">
           <div className="card w-full max-w-md p-6">
             <h3 className="font-display text-lg font-extrabold text-primary">Delete this assessment?</h3>
             <p className="mt-2 text-sm text-muted"><strong className="text-primary">{pendingDelete.title}</strong> will be removed. Quizzes with student attempts cannot be deleted.</p>
-            <div className="mt-5 flex justify-end gap-2"><button className="btn btn-secondary" onClick={() => setPendingDelete(null)}>Cancel</button><button className="btn bg-[#c94747] text-white" onClick={remove}>Delete</button></div>
+            <div className="mt-5 flex justify-end gap-2"><button className="btn btn-secondary" onClick={() => setPendingDelete(null)}>Cancel</button><button className="btn bg-[#DC4545] text-white" onClick={remove}>Delete</button></div>
           </div>
         </div>
       )}
 
       <Modal open={open} onClose={() => setOpen(false)} title="New assessment">
         <form onSubmit={submit} className="space-y-3">
-          <div><label className="label" htmlFor="q-batch">Batch</label><select id="q-batch" className="input" required value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })}><option value="">Select batch</option>{batches.map((b) => <option key={b._id} value={b._id}>{b.name} ({b.code})</option>)}</select></div>
+          <div><label className="label" htmlFor="q-batch">Batch</label><select id="q-batch" className="input" required value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })}><option value="">Select a batch</option>{batches.map((b) => <option key={b._id} value={b._id}>{b.name} ({b.code})</option>)}</select></div>
           <div><label className="label" htmlFor="q-title">Title</label><input id="q-title" className="input" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
           <div><label className="label" htmlFor="q-desc">Description</label><textarea id="q-desc" className="input min-h-[60px]" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
           <div className="grid grid-cols-2 gap-3">
@@ -168,12 +168,12 @@ export default function HrQuizzesPage() {
           <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
             {form.questions.map((q, i) => (
               <div key={i} className="rounded-xl border border-border p-3">
-                <div className="flex items-center justify-between"><p className="text-xs font-bold text-primary">Question {i + 1}</p>{form.questions.length > 1 && <button type="button" className="text-xs text-[#a83a3a]" onClick={() => setForm((f) => ({ ...f, questions: f.questions.filter((_, idx) => idx !== i) }))}>Remove</button>}</div>
+                <div className="flex items-center justify-between"><p className="text-xs font-bold text-primary">Question {i + 1}</p>{form.questions.length > 1 && <button type="button" className="text-xs text-[#B42323]" onClick={() => setForm((f) => ({ ...f, questions: f.questions.filter((_, idx) => idx !== i) }))}>Remove</button>}</div>
                 <div className="mt-2 grid grid-cols-3 gap-2">
                   <select className="input col-span-1 text-xs" value={q.type} onChange={(e) => patchQ(i, { type: e.target.value as any })}><option value="mcq">Multiple choice</option><option value="short">Short answer</option></select>
-                  <input className="input col-span-2 text-xs" placeholder="Marks" type="number" min={0} max={100} value={q.marks} onChange={(e) => patchQ(i, { marks: Number(e.target.value) })} />
+                  <input className="input col-span-2 text-xs" placeholder="Enter marks" type="number" min={0} max={100} value={q.marks} onChange={(e) => patchQ(i, { marks: Number(e.target.value) })} />
                 </div>
-                <input className="input mt-2 text-sm" required placeholder="Question" value={q.prompt} onChange={(e) => patchQ(i, { prompt: e.target.value })} />
+                <input className="input mt-2 text-sm" required placeholder="Enter the question" value={q.prompt} onChange={(e) => patchQ(i, { prompt: e.target.value })} />
                 {q.type === "mcq" ? (
                   <div className="mt-2 space-y-1.5">
                     {q.options.map((o, oi) => (
@@ -183,13 +183,13 @@ export default function HrQuizzesPage() {
                       </div>
                     ))}
                   </div>
-                ) : <input className="input mt-2 text-xs" placeholder="Accepted answer" value={q.correctText} onChange={(e) => patchQ(i, { correctText: e.target.value })} />}
+                ) : <input className="input mt-2 text-xs" placeholder="Enter the accepted answer" value={q.correctText} onChange={(e) => patchQ(i, { correctText: e.target.value })} />}
               </div>
             ))}
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setForm((f) => ({ ...f, questions: [...f.questions, emptyQuestion()] }))}><Plus className="h-3.5 w-3.5" /> Add question</button>
           </div>
           <div><label className="label" htmlFor="q-status">Status</label><select id="q-status" className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="draft">Draft</option><option value="published">Published</option></select></div>
-          {error && <p role="alert" className="rounded-xl bg-[#c94747]/10 px-3 py-2 text-sm text-[#a83a3a]">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-[#DC4545]/10 px-3 py-2 text-sm text-[#B42323]">{error}</p>}
           <div className="flex justify-end gap-2 pt-2"><button type="button" className="btn btn-secondary" onClick={() => setOpen(false)} disabled={saving}>Cancel</button><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Create assessment"}</button></div>
         </form>
       </Modal>

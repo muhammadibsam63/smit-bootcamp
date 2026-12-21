@@ -22,12 +22,12 @@ export default function CmsPage() {
       <Card>{loading ? <Spinner /> : items.length === 0 ? <EmptyState title="No pages" /> : (<table className="w-full text-sm"><thead><tr className="text-left text-muted border-b border-border"><th className="py-2">Slug</th><th>Title</th><th>Status</th><th></th></tr></thead><tbody>{items.map((p) => (<tr key={p._id} className="border-b border-border/50"><td className="py-2 text-primary">{p.slug}</td><td>{p.title}</td><td>{p.status}</td><td className="text-right space-x-2"><button className="text-royal text-xs" onClick={() => { setEditing(p); setForm({ slug: p.slug, title: p.title, content: p.content, status: p.status, seoTitle: p.seoTitle || "", seoDescription: p.seoDescription || "" }); setOpen(true); }}>Edit</button><button className="text-danger text-xs" onClick={() => { if (confirm("Delete?")) remove(p._id).catch((e) => toast.error(e.message)); }}>Delete</button></td></tr>))}</tbody></table>)}</Card>
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Edit Page" : "New Page"}>
         <form onSubmit={submit} className="space-y-3">
-          <Input placeholder="Slug" required value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
-          <Input placeholder="Title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <textarea className="input min-h-[160px]" placeholder="Content" value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
+          <Input placeholder="Enter a URL slug" required value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
+          <Input placeholder="Enter a title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <textarea className="input min-h-[160px]" placeholder="Write the content..." value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
           <select className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="draft">Draft</option><option value="published">Published</option></select>
-          <Input placeholder="SEO Title" value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value })} />
-          <Input placeholder="SEO Description" value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value })} />
+          <Input placeholder="Enter SEO title" value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value })} />
+          <Input placeholder="Enter SEO description" value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value })} />
           <Button type="submit" className="w-full">Save</Button>
         </form>
       </Modal>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Handshake } from "lucide-react";
+import { Handshake } from "@/components/icons";
 
 export default function Sponsors() {
   const [items, setItems] = useState<any[]>([]);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, AlertCircle, ArrowLeft, Send } from "lucide-react";
+import { CheckCircle2, AlertCircle, ArrowLeft, Send } from "@/components/icons";
 
 export default function Apply() {
   const [form, setForm] = useState({ applicantName: "", applicantEmail: "", applicantPhone: "", bootcampId: "" });
@@ -58,12 +58,12 @@ export default function Apply() {
             <form className="card space-y-4 p-6 sm:p-8" onSubmit={submit}>
               <div>
                 <label className="label" htmlFor="name">Full name</label>
-                <input id="name" className="input" placeholder="Your full name" required value={form.applicantName} onChange={(e) => setForm({ ...form, applicantName: e.target.value })} />
+                <input id="name" className="input" placeholder="Enter your full name" required value={form.applicantName} onChange={(e) => setForm({ ...form, applicantName: e.target.value })} />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label" htmlFor="email">Email address</label>
-                  <input id="email" className="input" placeholder="you@example.com" type="email" required value={form.applicantEmail} onChange={(e) => setForm({ ...form, applicantEmail: e.target.value })} />
+                  <input id="email" className="input" placeholder="Enter your email address" type="email" required value={form.applicantEmail} onChange={(e) => setForm({ ...form, applicantEmail: e.target.value })} />
                 </div>
                 <div>
                   <label className="label" htmlFor="phone">Phone number</label>

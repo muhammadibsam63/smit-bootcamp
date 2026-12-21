@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { Home, CalendarCheck, QrCode, FolderKanban, ClipboardList, LifeBuoy, UserRound } from "lucide-react";
+import { Home, CalendarCheck, QrCode, FolderKanban, ClipboardList, LifeBuoy, UserRound } from "@/components/icons";
 
 // Personal QR model: the student only shows their QR; only HR scans it.
 const nav = [

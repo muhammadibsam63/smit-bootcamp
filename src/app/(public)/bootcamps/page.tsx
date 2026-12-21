@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Clock, ArrowRight, Search, Code, Smartphone, BarChart3, Palette, CheckCircle2, Layers, Sparkles } from "lucide-react";
+import { BookOpen, Clock, ArrowRight, Search, Code, Smartphone, BarChart3, Palette, CheckCircle2, Layers, Sparkles } from "@/components/icons";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 
 const cardGradients = [
-  "from-[#0B1F3A] via-[#1256B8] to-[#1769E0]",
-  "from-[#1256B8] via-[#1769E0] to-[#5aa0dc]",
-  "from-[#123c78] via-[#1256B8] to-[#F2BE55]",
+  "from-[#075B49] via-[#075B49] to-[#08745B]",
+  "from-[#075B49] via-[#08745B] to-[#0879D5]",
+  "from-[#075B49] via-[#075B49] to-[#F5C45E]",
 ];
 
 function bootcampIcon(name: string) {

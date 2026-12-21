@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Mail, MessageSquare, Send, CheckCircle2 } from "lucide-react";
+import { Mail, MessageSquare, Send, CheckCircle2 } from "@/components/icons";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);

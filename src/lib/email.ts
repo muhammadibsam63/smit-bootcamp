@@ -249,19 +249,19 @@ async function logDelivery(input: SendEmailInput, status: "sent" | "failed", pro
 }
 
 function shell(title: string, body: string) {
-  return `<!doctype html><html><body style="margin:0;padding:24px;background:#F4F6FA;font-family:Segoe UI,Arial,sans-serif;color:#0B1F3A">
+  return `<!doctype html><html><body style="margin:0;padding:24px;background:#F7F7F2;font-family:Segoe UI,Arial,sans-serif;color:#075B49">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #dbe6f5;border-radius:18px;overflow:hidden">
-    <div style="background:linear-gradient(135deg,#0B1F3A,#1769E0);padding:22px 28px;color:#fff">
+    <div style="background:linear-gradient(135deg,#075B49,#08745B);padding:22px 28px;color:#fff">
       <div style="font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.8">SMIT BOOTCAMP</div>
       <div style="font-size:22px;font-weight:800;margin-top:4px">${title}</div>
     </div>
     <div style="padding:26px 28px;font-size:15px;line-height:1.6">${body}</div>
-    <div style="padding:16px 28px;border-top:1px solid #eef2f8;font-size:12px;color:#5A6B82">Learn · Build · Innovate — this is an automated message, do not reply.</div>
+    <div style="padding:16px 28px;border-top:1px solid #eef2f8;font-size:12px;color:#68766F">Learn · Build · Innovate — this is an automated message, do not reply.</div>
   </div></body></html>`;
 }
 
 function button(href: string, label: string) {
-  return `<p style="margin:22px 0"><a href="${href}" style="display:inline-block;background:#1769E0;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700">${label}</a></p>`;
+  return `<p style="margin:22px 0"><a href="${href}" style="display:inline-block;background:#08745B;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700">${label}</a></p>`;
 }
 
 export function otpEmail(name: string, otp: string, role: string, link: string) {
@@ -269,10 +269,10 @@ export function otpEmail(name: string, otp: string, role: string, link: string) 
     "Verify your email",
     `<p>Hello <strong>${escapeHtml(name)}</strong>,</p>
      <p>HR created a <strong>${escapeHtml(role)}</strong> account for you on SMIT BOOTCAMP. Enter this one-time code to verify your email address:</p>
-     <div style="margin:18px 0;padding:16px;border-radius:14px;background:#EAF2FF;text-align:center;font-size:30px;font-weight:800;letter-spacing:.35em;color:#0B1F3A">${otp}</div>
+     <div style="margin:18px 0;padding:16px;border-radius:14px;background:#E7F4ED;text-align:center;font-size:30px;font-weight:800;letter-spacing:.35em;color:#075B49">${otp}</div>
      <p>This code expires in <strong>10 minutes</strong>. You can also open the verification page:</p>
      ${button(link, "Verify email")}
-     <p style="color:#5A6B82;font-size:13px">If you did not expect this, ignore this email and tell your HR administrator.</p>`
+     <p style="color:#68766F;font-size:13px">If you did not expect this, ignore this email and tell your HR administrator.</p>`
   );
   return { subject: "Your SMIT BOOTCAMP verification code", html, text: `Your SMIT BOOTCAMP verification code is ${otp}. It expires in 10 minutes. Verify at ${link}` };
 }
@@ -294,7 +294,7 @@ export function passwordResetEmail(name: string, link: string) {
     `<p>Hello <strong>${escapeHtml(name)}</strong>,</p>
      <p>We received a request to reset your password. This link is single-use and expires in 30 minutes.</p>
      ${button(link, "Reset password")}
-     <p style="color:#5A6B82;font-size:13px">If you did not request this, you can ignore this email. Your password will not change.</p>`
+     <p style="color:#68766F;font-size:13px">If you did not request this, you can ignore this email. Your password will not change.</p>`
   );
   return { subject: "Reset your SMIT BOOTCAMP password", html, text: `Reset your SMIT BOOTCAMP password: ${link} (valid 30 minutes, single use).` };
 }

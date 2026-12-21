@@ -1,5 +1,5 @@
 "use client";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, RefreshCw } from "@/components/icons";
 
 export function ResourceError({ error, onRetry }: { error?: string; onRetry?: () => void }) {
   if (!error) return null;

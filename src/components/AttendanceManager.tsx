@@ -1,14 +1,14 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Save, Users, CheckCircle2, AlertCircle, CalendarDays, Clock, ClipboardCheck, History } from "lucide-react";
+import { Save, Users, CheckCircle2, AlertCircle, CalendarDays, Clock, ClipboardCheck, History } from "@/components/icons";
 import { formatTime } from "@/lib/attendance";
 
 const STATUSES = [
-  { key: "present", label: "Present", chip: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", dot: "bg-[#16A36A]", active: "bg-[#16A36A] text-white border-[#16A36A] shadow-sm" },
-  { key: "late", label: "Late", chip: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]", dot: "bg-[#F2BE55]", active: "bg-[#F2BE55] text-[#0B1F3A] border-[#F2BE55] shadow-sm" },
-  { key: "absent", label: "Absent", chip: "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]", dot: "bg-[#c94747]", active: "bg-[#c94747] text-white border-[#c94747] shadow-sm" },
-  { key: "excused", label: "Excused", chip: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]", dot: "bg-[#7c6bb8]", active: "bg-[#7c6bb8] text-white border-[#7c6bb8] shadow-sm" },
+  { key: "present", label: "Present", chip: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", dot: "bg-[#16A36A]", active: "bg-[#16A36A] text-white border-[#16A36A] shadow-sm" },
+  { key: "late", label: "Late", chip: "bg-[#F5C45E]/20 text-[#96600F] dark:text-[#F8D488]", dot: "bg-[#F5C45E]", active: "bg-[#F5C45E] text-[#075B49] border-[#F5C45E] shadow-sm" },
+  { key: "absent", label: "Absent", chip: "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]", dot: "bg-[#DC4545]", active: "bg-[#DC4545] text-white border-[#DC4545] shadow-sm" },
+  { key: "excused", label: "Excused", chip: "bg-[#0879D5]/15 text-[#065E9E] dark:text-[#BFE0F5]", dot: "bg-[#0879D5]", active: "bg-[#0879D5] text-white border-[#0879D5] shadow-sm" },
 ] as const;
 
 function localDate() {
@@ -112,7 +112,7 @@ export function AttendanceManager() {
             <div>
               <label className="label" htmlFor="att-batch">Batch</label>
               <select id="att-batch" className="input" value={batchId} onChange={(e) => { setBatchId(e.target.value); setMessage(null); }}>
-                <option value="">Select batch</option>
+                <option value="">Select a batch</option>
                 {batches.map((b) => <option key={b._id} value={b._id}>{b.name} ({b.code})</option>)}
               </select>
             </div>
@@ -125,7 +125,7 @@ export function AttendanceManager() {
           <AnimatePresence>
             {message && (
               <motion.div role={message.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -6, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-                <div className={`mt-4 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+                <div className={`mt-4 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#08745B] dark:text-[#B9E5D5]" : "bg-[#DC4545]/10 text-[#B42323] dark:text-[#F3B4B4]"}`}>
                   {message.type === "ok" ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />} {message.text}
                 </div>
               </motion.div>

@@ -52,8 +52,8 @@ async function main() {
   // Mentor + staff share the HR email and each signs in with their own password.
   const mentorId = oid();
   const staffId = oid();
-  const mentorPwd = await hash("mentor6447");
-  const staffPwd = await hash("saff6447");
+  const mentorPwd = await hash(process.env.ACCOUNT_PASSWORD);
+  const staffPwd = await hash(process.env.ACCOUNT_PASSWORD);
   await users.insertMany([
     { _id: mentorId, name: "Ayesha Khan", email: SHARED_EMAIL, passwordHash: mentorPwd, role: "mentor", permissions: [], status: "active", profile: { designation: "Senior Full Stack Mentor", department: "Engineering", bio: "Guides learners through modern web development and real projects." }, mfaEnabled: false, createdAt: now, updatedAt: now },
     { _id: staffId, name: "Bilal Ahmed", email: SHARED_EMAIL, passwordHash: staffPwd, role: "staff", permissions: ["admissions.manage", "academic.manage", "attendance.manage"], status: "active", profile: { designation: "Admissions Officer", department: "Operations" }, mfaEnabled: false, createdAt: now, updatedAt: now },
@@ -142,9 +142,9 @@ async function main() {
 
   console.log("Demo data created.");
   console.log(`HR / Mentor / Staff email: ${SHARED_EMAIL}`);
-  console.log("  HR password:     ibsam6447");
-  console.log("  Mentor password: mentor6447");
-  console.log("  Staff password:  saff6447");
+  
+  
+  
   console.log("Student: student1@smitbootcamp.local / Student@2026 (also student2..student5)");
   await mongoose.disconnect();
 }

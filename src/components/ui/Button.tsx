@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils/cn";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import { ButtonHTMLAttributes } from "react";
 export function Button({ className, children, loading, variant = "primary", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean; variant?: "primary" | "secondary" | "danger" | "ghost" }) {
   const variants: Record<string, string> = { primary: "bg-royal text-white hover:bg-blue-700", secondary: "bg-transparent text-primary border border-border hover:bg-light-blue", danger: "bg-danger text-white hover:opacity-90", ghost: "bg-transparent text-primary hover:bg-light-blue" };

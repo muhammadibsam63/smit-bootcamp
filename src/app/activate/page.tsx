@@ -3,9 +3,8 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { ShieldCheck, MailCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
+import { ShieldCheck, MailCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, RefreshCw } from "@/components/icons";
 import { useToast } from "@/components/ui/Toast";
-import { LogoMark } from "@/components/Logo";
 
 function Inner() {
   const sp = useSearchParams();
@@ -28,12 +27,9 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="hero-glow flex min-h-screen items-center justify-center px-4 py-12">
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="w-full max-w-md">
-        <Link href="/" className="mb-6 flex items-center justify-center gap-2.5" aria-label="SMIT BOOTCAMP home">
-          <LogoMark className="h-10 w-10" />
-          <span className="text-left leading-tight">
-            <span className="block font-display text-lg font-extrabold tracking-tight text-primary">SMIT BOOTCAMP</span>
-            <span className="block text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted">Learn · Build · Innovate</span>
-          </span>
+        <Link href="/" className="mb-6 flex items-center justify-center gap-2">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#075B49] to-[#08745B] text-sm font-black text-white">S</span>
+          <span className="font-display text-lg font-extrabold tracking-tight text-primary">SMIT BOOTCAMP</span>
         </Link>
         {children}
       </motion.div>
@@ -85,7 +81,7 @@ function VerifyOtp({ vid }: { vid: string }) {
       <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-card)]">
         {done ? (
           <div className="text-center">
-            <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${done.emailSent ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-[#F2BE55]/18 text-[#a8701f]"}`}>
+            <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${done.emailSent ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-[#F5C45E]/18 text-[#96600F]"}`}>
               {done.emailSent ? <CheckCircle2 className="h-7 w-7" /> : <AlertCircle className="h-7 w-7" />}
             </span>
             <h1 className="mt-4 font-display text-2xl font-extrabold text-primary">Email verified</h1>
@@ -109,7 +105,7 @@ function VerifyOtp({ vid }: { vid: string }) {
               id="otp" className="input text-center font-mono text-2xl font-extrabold tracking-[0.5em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
               placeholder="••••••" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} required
             />
-            {error && <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#c94747]/10 px-3 py-2 text-sm text-[#a83a3a]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
+            {error && <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#DC4545]/10 px-3 py-2 text-sm text-[#B42323]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
             <button type="submit" className="btn btn-primary mt-5 w-full" disabled={busy || otp.length !== 6}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} {busy ? "Verifying…" : "Verify email"}
             </button>
@@ -167,7 +163,7 @@ function SetPassword({ token }: { token: string }) {
     return (
       <Shell>
         <div className="rounded-3xl border border-border bg-card p-7 text-center shadow-[var(--shadow-card)]">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#c94747]/12 text-[#c94747]"><AlertCircle className="h-7 w-7" /></span>
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#DC4545]/12 text-[#DC4545]"><AlertCircle className="h-7 w-7" /></span>
           <h1 className="mt-4 font-display text-2xl font-extrabold text-primary">Link not valid</h1>
           <p className="mt-2 text-sm text-muted">This activation link is invalid, expired or already used. Ask your HR administrator to send a new invitation.</p>
           <Link href="/login" className="btn btn-secondary mt-5">Back to sign in</Link>
@@ -215,7 +211,7 @@ function SetPassword({ token }: { token: string }) {
             </li>
           ))}
         </ul>
-        {error && <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-[#c94747]/10 px-3 py-2 text-sm text-[#a83a3a]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
+        {error && <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-[#DC4545]/10 px-3 py-2 text-sm text-[#B42323]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
         <button type="submit" className="btn btn-primary mt-5 w-full" disabled={busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} {busy ? "Activating…" : "Activate my account"}
         </button>

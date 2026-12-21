@@ -13,7 +13,8 @@ import { audit } from "@/lib/audit";
 import { clientIp } from "@/lib/rate-limit";
 
 function csvCell(v: unknown) {
-  const s = v === null || v === undefined ? "" : String(v);
+  let s = v === null || v === undefined ? "" : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // neutralize spreadsheet formula injection
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 function toCsv(headers: string[], rows: Record<string, unknown>[]) {

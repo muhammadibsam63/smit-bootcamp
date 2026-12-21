@@ -2,7 +2,7 @@
 import { CheckInCard } from "@/components/CheckInCard";
 import { MyQrCard } from "@/components/MyQrCard";
 import { AttendanceManager } from "@/components/AttendanceManager";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck } from "@/components/icons";
 
 export default function MentorAttendance() {
   return (

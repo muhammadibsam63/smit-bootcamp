@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle, BarChart3, Briefcase, Clock3, Download, GraduationCap, LogIn, LogOut,
   Palmtree, Percent, RefreshCw, UserCheck, Users, UserX,
-} from "lucide-react";
+} from "@/components/icons";
 
 /**
  * Attendance Reports — summary cards from real records:
@@ -23,9 +23,9 @@ type ReportRow = { role: string; status: string; checkIn: string; checkOut: stri
 
 const EMPTY_KPIS: Kpis = { present: 0, late: 0, absent: 0, leave: 0, halfDay: 0, pending: 0, rate: 0, active: 0 };
 const ROLES = [
-  { key: "student", label: "Students", icon: GraduationCap, tone: "bg-[#1769E0]/10 text-[#1256B8]" },
-  { key: "staff", label: "Staff", icon: Briefcase, tone: "bg-[#7c6bb8]/15 text-[#5f4fa0]" },
-  { key: "mentor", label: "Mentors", icon: Users, tone: "bg-[#0ea5a4]/12 text-[#0e7c7b]" },
+  { key: "student", label: "Students", icon: GraduationCap, tone: "bg-[#08745B]/10 text-[#075B49]" },
+  { key: "staff", label: "Staff", icon: Briefcase, tone: "bg-[#0879D5]/15 text-[#065E9E]" },
+  { key: "mentor", label: "Mentors", icon: Users, tone: "bg-[#16A36A]/12 text-[#08745B]" },
 ] as const;
 
 function karachiToday() {
@@ -103,13 +103,13 @@ export function HrAttendanceReports({ refreshKey = 0 }: { refreshKey?: number })
 
   const cards = [
     { label: "Present", value: all.present, sub: "checked in on time", icon: UserCheck, tone: "bg-[#16A36A]/12 text-[#16A36A]" },
-    { label: "Absent", value: all.absent, sub: "no attendance record", icon: UserX, tone: "bg-[#c94747]/12 text-[#c94747]" },
-    { label: "Late", value: all.late, sub: "checked in late", icon: Clock3, tone: "bg-[#F2BE55]/20 text-[#a8701f]" },
-    { label: "Currently in", value: presence.currentlyIn, sub: "checked in, not out yet", icon: LogIn, tone: "bg-[#1769E0]/12 text-[#1256B8]" },
-    { label: "Checked out", value: presence.checkedOut, sub: "completed the day", icon: LogOut, tone: "bg-[#0ea5a4]/12 text-[#0e7c7b]" },
-    { label: "On leave", value: all.leave, sub: all.halfDay ? `plus ${all.halfDay} half day` : "approved leave", icon: Palmtree, tone: "bg-[#7c6bb8]/15 text-[#5f4fa0]" },
-    { label: "Attendance rate", value: `${all.rate}%`, sub: "present, late & half day", icon: Percent, tone: "bg-[#1769E0]/12 text-[#1256B8]" },
-    { label: "Active users", value: all.active, sub: "students, staff & mentors", icon: Users, tone: "bg-[#0B1F3A]/8 text-[#0B1F3A]" },
+    { label: "Absent", value: all.absent, sub: "no attendance record", icon: UserX, tone: "bg-[#DC4545]/12 text-[#DC4545]" },
+    { label: "Late", value: all.late, sub: "checked in late", icon: Clock3, tone: "bg-[#F5C45E]/20 text-[#96600F]" },
+    { label: "Currently in", value: presence.currentlyIn, sub: "checked in, not out yet", icon: LogIn, tone: "bg-[#08745B]/12 text-[#075B49]" },
+    { label: "Checked out", value: presence.checkedOut, sub: "completed the day", icon: LogOut, tone: "bg-[#16A36A]/12 text-[#08745B]" },
+    { label: "On leave", value: all.leave, sub: all.halfDay ? `plus ${all.halfDay} half day` : "approved leave", icon: Palmtree, tone: "bg-[#0879D5]/15 text-[#065E9E]" },
+    { label: "Attendance rate", value: `${all.rate}%`, sub: "present, late & half day", icon: Percent, tone: "bg-[#08745B]/12 text-[#075B49]" },
+    { label: "Active users", value: all.active, sub: "students, staff & mentors", icon: Users, tone: "bg-[#075B49]/8 text-[#075B49]" },
   ];
 
   const exportCsv = () => {
@@ -187,7 +187,7 @@ export function HrAttendanceReports({ refreshKey = 0 }: { refreshKey?: number })
 
       <div className="p-5 sm:p-6">
         {error && (
-          <p role="alert" className="mb-4 flex items-start gap-2 rounded-2xl border border-[#c94747]/25 bg-[#c94747]/[0.06] px-4 py-3 text-sm font-medium text-[#a83a3a]">
+          <p role="alert" className="mb-4 flex items-start gap-2 rounded-2xl border border-[#DC4545]/25 bg-[#DC4545]/[0.06] px-4 py-3 text-sm font-medium text-[#B42323]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
           </p>
         )}
@@ -207,7 +207,7 @@ export function HrAttendanceReports({ refreshKey = 0 }: { refreshKey?: number })
               {cards.map((c) => {
                 const Icon = c.icon;
                 return (
-                  <div key={c.label} className="rounded-3xl border border-border bg-gradient-to-br from-white to-[#EAF2FF]/50 p-4">
+                  <div key={c.label} className="rounded-3xl border border-border bg-gradient-to-br from-white to-[#E7F4ED]/50 p-4">
                     <span className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl ${c.tone}`}>
                       <Icon className="h-5 w-5" />
                     </span>
@@ -244,19 +244,19 @@ export function HrAttendanceReports({ refreshKey = 0 }: { refreshKey?: number })
                           <p className="text-xs text-muted">{k.active} active</p>
                         </div>
                       </div>
-                      <span className="rounded-full bg-[#EAF2FF] px-3 py-1 text-sm font-extrabold text-[#1256B8]" aria-label={`${label} attendance rate ${k.rate} percent`}>
+                      <span className="rounded-full bg-[#E7F4ED] px-3 py-1 text-sm font-extrabold text-[#075B49]" aria-label={`${label} attendance rate ${k.rate} percent`}>
                         {k.rate}%
                       </span>
                     </div>
                     <div
-                      className="mt-3 h-2 overflow-hidden rounded-full bg-[#EAF2FF]"
+                      className="mt-3 h-2 overflow-hidden rounded-full bg-[#E7F4ED]"
                       role="progressbar"
                       aria-valuenow={k.rate}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-label={`${label} attendance rate`}
                     >
-                      <div className="h-full rounded-full bg-gradient-to-r from-[#1769E0] to-[#16A36A]" style={{ width: `${Math.min(100, Math.max(0, k.rate))}%` }} />
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#08745B] to-[#16A36A]" style={{ width: `${Math.min(100, Math.max(0, k.rate))}%` }} />
                     </div>
                     <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
                       {stats.map(([name, value]) => (

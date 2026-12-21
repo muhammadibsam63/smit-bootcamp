@@ -22,8 +22,8 @@ export default function MentorSubmissions() {
                 <p className="text-sm text-muted mt-1">{s.content}</p>
                 {s.fileUrl && <a href={s.fileUrl} className="text-royal text-xs" target="_blank">File</a>}
                 <div className="flex gap-2 mt-2">
-                  <Input placeholder="Score" value={grades[s._id]?.score || ""} onChange={(e) => setGrades({ ...grades, [s._id]: { ...grades[s._id], score: e.target.value } })} />
-                  <Input placeholder="Feedback" value={grades[s._id]?.feedback || ""} onChange={(e) => setGrades({ ...grades, [s._id]: { ...grades[s._id], feedback: e.target.value } })} />
+                  <Input placeholder="Enter score" value={grades[s._id]?.score || ""} onChange={(e) => setGrades({ ...grades, [s._id]: { ...grades[s._id], score: e.target.value } })} />
+                  <Input placeholder="Write your feedback..." value={grades[s._id]?.feedback || ""} onChange={(e) => setGrades({ ...grades, [s._id]: { ...grades[s._id], feedback: e.target.value } })} />
                   <Button onClick={() => update(s._id, { score: Number(grades[s._id]?.score), feedback: grades[s._id]?.feedback }).catch((e) => alert(e.message))}>Grade</Button>
                 </div>
               </div>

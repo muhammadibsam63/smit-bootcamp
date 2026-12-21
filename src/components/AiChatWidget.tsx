@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, Send, Sparkles, X, RotateCcw } from "lucide-react";
+import { MessageCircle, Send, Sparkles, X, RotateCcw } from "@/components/icons";
 
 type Msg = { role: "user" | "assistant"; content: string };
 

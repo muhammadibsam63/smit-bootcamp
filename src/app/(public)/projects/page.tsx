@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { FolderKanban, ExternalLink } from "lucide-react";
+import { FolderKanban, ExternalLink } from "@/components/icons";
 
 export default function Projects() {
   const [items, setItems] = useState<any[]>([]);

@@ -1,5 +1,5 @@
 "use client";
-import { UserCog } from "lucide-react";
+import { UserCog } from "@/components/icons";
 import { AccountSettings } from "@/components/AccountSettings";
 
 /** System › Profile Management: HR's own profile, password, MFA and notification preferences. */

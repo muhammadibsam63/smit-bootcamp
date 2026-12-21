@@ -9,7 +9,7 @@ import { z } from "zod";
 
 const patchSchema = assignmentSchema.partial();
 
-export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) { try { const { id } = await params; await connectDB(); const item = await Assignment.findById(id); if (!item) return fail("Not found", 404); return ok(item); } catch (e) { return handleApiError(e); } }
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) { try { const s = await getSession(); if (!s) return fail("Unauthenticated", 401); const { id } = await params; await connectDB(); const item = await Assignment.findById(id); if (!item) return fail("Not found", 404); if (s.role === "student" && item.status !== "published") return fail("Not found", 404); return ok(item); } catch (e) { return handleApiError(e); } }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

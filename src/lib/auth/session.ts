@@ -31,7 +31,7 @@ export async function getSession(): Promise<SessionUser | null> {
     const sid = payload.sid as string;
     const uid = payload.uid as string;
     await connectDB();
-    const sess = await Session.findOne({ tokenHash: sid, revoked: false });
+    const sess = await Session.findOne({ tokenHash: sid, userId: uid, revoked: false });
     if (!sess) return null;
     if (sess.expiresAt < new Date()) return null;
     const user = await User.findById(uid);

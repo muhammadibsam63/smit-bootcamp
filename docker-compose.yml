@@ -5,7 +5,7 @@ services:
     volumes:
       - mongo_data:/data/db
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 10s
@@ -19,8 +19,8 @@ services:
         condition: service_healthy
     environment:
       MONGODB_URI: mongodb://mongo:27017/smit-bootcamp
-      SESSION_SECRET: ${SESSION_SECRET}
-      HR_SETUP_TOKEN: ${HR_SETUP_TOKEN}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in your environment}
+      HR_SETUP_TOKEN: ${HR_SETUP_TOKEN:?Set HR_SETUP_TOKEN in your environment}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
     ports:
       - "3000:3000"

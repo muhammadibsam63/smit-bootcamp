@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { Home, QrCode, History, ClipboardList, Users, Bell, LifeBuoy, UserRound } from "lucide-react";
+import { Home, QrCode, History, ClipboardList, Users, Bell, LifeBuoy, UserRound } from "@/components/icons";
 
 // Only existing routes. "Assigned Work" is the applications queue staff work on;
 // "Profile" is the account settings page; "Help" is the support desk.

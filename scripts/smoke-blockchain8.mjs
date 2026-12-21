@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 const BASE = process.env.SMOKE_BASE || "http://127.0.0.1:3000";
 const out = [];
 const rec = (n, ok, d = "") => { out.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${n}${d ? " — " + d : ""}`); };
-const login = await fetch(`${BASE}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "muhammadibsam63@gmail.com", password: "ibsam6447" }) });
+const login = await fetch(`${BASE}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "muhammadibsam63@gmail.com", password: process.env.ACCOUNT_PASSWORD }) });
 const cookie = (login.headers.getSetCookie?.() || []).map((c) => c.split(";")[0]).join("; ");
 rec("HR login", login.status === 200 && !!cookie, `HTTP ${login.status}`);
 const api = async (p, opt = {}) => { const r = await fetch(BASE + p, { method: opt.method || "GET", headers: { Cookie: cookie, ...(opt.body ? { "Content-Type": "application/json" } : {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {} return { status: r.status, json: j, text: t }; };

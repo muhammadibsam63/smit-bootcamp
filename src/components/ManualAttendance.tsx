@@ -1,18 +1,18 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Save, Users, CheckCircle2, AlertCircle, Search, ClipboardCheck, History, Building2 } from "lucide-react";
+import { Save, Users, CheckCircle2, AlertCircle, Search, ClipboardCheck, History, Building2 } from "@/components/icons";
 import { useToast } from "@/components/ui/Toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 const STATUSES = [
   { key: "present", label: "Present", active: "bg-[#16A36A] text-white border-[#16A36A]", dot: "bg-[#16A36A]" },
-  { key: "late", label: "Late", active: "bg-[#F2BE55] text-[#0B1F3A] border-[#F2BE55]", dot: "bg-[#F2BE55]" },
-  { key: "absent", label: "Absent", active: "bg-[#c94747] text-white border-[#c94747]", dot: "bg-[#c94747]" },
-  { key: "leave", label: "Leave", active: "bg-[#7c6bb8] text-white border-[#7c6bb8]", dot: "bg-[#7c6bb8]" },
-  { key: "half_day", label: "Half day", active: "bg-[#0ea5a4] text-white border-[#0ea5a4]", dot: "bg-[#0ea5a4]" },
-  { key: "pending", label: "Pending", active: "bg-slate-500 text-white border-slate-500", dot: "bg-slate-400" },
-  { key: "holiday", label: "Holiday", active: "bg-slate-700 text-white border-slate-700", dot: "bg-slate-600" },
+  { key: "late", label: "Late", active: "bg-[#F5C45E] text-[#075B49] border-[#F5C45E]", dot: "bg-[#F5C45E]" },
+  { key: "absent", label: "Absent", active: "bg-[#DC4545] text-white border-[#DC4545]", dot: "bg-[#DC4545]" },
+  { key: "leave", label: "Leave", active: "bg-[#0879D5] text-white border-[#0879D5]", dot: "bg-[#0879D5]" },
+  { key: "half_day", label: "Half day", active: "bg-[#16A36A] text-white border-[#16A36A]", dot: "bg-[#16A36A]" },
+  { key: "pending", label: "Pending", active: "bg-gray-500 text-white border-gray-500", dot: "bg-gray-400" },
+  { key: "holiday", label: "Holiday", active: "bg-gray-700 text-white border-gray-700", dot: "bg-gray-600" },
 ] as const;
 
 type Row = {
@@ -240,7 +240,7 @@ export function ManualAttendance() {
             </div>
           </div>
 
-          {error && <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#c94747]/10 px-3.5 py-2.5 text-sm text-[#a83a3a]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
+          {error && <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#DC4545]/10 px-3.5 py-2.5 text-sm text-[#B42323]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
 
           {loading ? (
             <div className="space-y-2">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-14" />)}</div>
@@ -254,7 +254,7 @@ export function ManualAttendance() {
               {/* Bulk controls */}
               <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-bg/50 p-3">
                 <label className="mr-1 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-primary">
-                  <input type="checkbox" className="accent-[#1769E0]" checked={allSelected} onChange={(e) => setRows((prev) => prev.map((r) => ({ ...r, selected: e.target.checked })))} />
+                  <input type="checkbox" className="accent-[#08745B]" checked={allSelected} onChange={(e) => setRows((prev) => prev.map((r) => ({ ...r, selected: e.target.checked })))} />
                   Select all ({rows.length})
                 </label>
                 <span className="text-[11px] font-bold uppercase tracking-wide text-muted">Bulk set:</span>
@@ -275,7 +275,7 @@ export function ManualAttendance() {
                     {visible.map(({ r, i }) => (
                       <tr key={r.studentId} className={r.selected ? "bg-light-blue/35" : ""}>
                         <td>
-                          <input type="checkbox" aria-label={`Select ${r.name}`} className="accent-[#1769E0]" checked={r.selected} onChange={(e) => update(i, { selected: e.target.checked })} />
+                          <input type="checkbox" aria-label={`Select ${r.name}`} className="accent-[#08745B]" checked={r.selected} onChange={(e) => update(i, { selected: e.target.checked })} />
                         </td>
                         <td>
                           <div className="flex items-center gap-3">

@@ -8,6 +8,7 @@ import { loginSchema } from "@/lib/validation";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { SecurityEvent } from "@/lib/models/AuditLog";
 import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
+import { portalMismatchMessage, roleAllowedInPortal } from "@/lib/portal";
 
 export async function POST(req: NextRequest) {
   const ip = clientIp(req);
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
-    const { email, password, mfaToken } = parsed.data;
+    const { email, password, mfaToken, portal } = parsed.data;
     const normalized = email.toLowerCase().trim();
 
     const byIp = consumeRateLimit(`login:ip:${ip}`, 30, 5 * 60_000);
@@ -28,7 +29,8 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
     // One email can belong to more than one role (HR, Staff, Mentor). Pick the account whose password matches.
-    const candidates = await User.find({ email: normalized }).sort({ createdAt: 1 });
+    const allCandidates = await User.find({ email: normalized }).sort({ createdAt: 1 });
+    const candidates = portal ? allCandidates.filter((c) => roleAllowedInPortal(c.role, portal)) : allCandidates;
     if (candidates.length === 0) {
       await SecurityEvent.create({ type: "login_failed", email: normalized, ip, metadata: { reason: "unknown_account" } });
       return fail("Invalid email or password.", 401);
@@ -41,6 +43,15 @@ export async function POST(req: NextRequest) {
       }
     }
     if (!user) {
+      // Valid password on an account that belongs to the other portal: say so clearly.
+      if (portal && allCandidates.length > candidates.length) {
+        for (const other of allCandidates) {
+          if (other.passwordHash && (await verifyPassword(other.passwordHash, password))) {
+            await SecurityEvent.create({ type: "login_blocked", userId: other._id, email: normalized, ip, metadata: { reason: "wrong_portal", portal, role: other.role } });
+            return fail(portalMismatchMessage(portal), 403);
+          }
+        }
+      }
       await SecurityEvent.create({ type: "login_failed", email: normalized, ip, metadata: { reason: "bad_password" } });
       return fail("Invalid email or password.", 401);
     }

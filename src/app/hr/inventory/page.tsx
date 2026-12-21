@@ -22,9 +22,9 @@ export default function InventoryPage() {
       <Card>{loading ? <Spinner /> : items.length === 0 ? <EmptyState title="No items" /> : (<table className="w-full text-sm"><thead><tr className="text-left text-muted border-b border-border"><th className="py-2">Name</th><th>Category</th><th>Serial</th><th>Status</th><th></th></tr></thead><tbody>{items.map((i) => (<tr key={i._id} className="border-b border-border/50"><td className="py-2 text-primary">{i.name}</td><td>{i.category}</td><td>{i.serialNumber || "—"}</td><td><Badge status={i.status}>{i.status}</Badge></td><td className="text-right"><button className="text-danger text-xs" onClick={() => { if (confirm("Delete?")) remove(i._id).catch((e) => toast.error(e.message)); }}>Delete</button></td></tr>))}</tbody></table>)}</Card>
       <Modal open={open} onClose={() => setOpen(false)} title="New Item">
         <form onSubmit={submit} className="space-y-3">
-          <Input placeholder="Name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <Input placeholder="Category" required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
-          <Input placeholder="Serial number" value={form.serialNumber} onChange={(e) => setForm({ ...form, serialNumber: e.target.value })} />
+          <Input placeholder="Enter name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <Input placeholder="Enter category" required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+          <Input placeholder="Enter serial number" value={form.serialNumber} onChange={(e) => setForm({ ...form, serialNumber: e.target.value })} />
           <select className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="available">Available</option><option value="repair">Repair</option><option value="retired">Retired</option></select>
           <Button type="submit" className="w-full">Create</Button>
         </form>

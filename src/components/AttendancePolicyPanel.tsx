@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AnimatePresence } from "framer-motion";
-import { Clock, MapPin, Save, ShieldCheck, Crosshair, Loader2, CheckCircle2, AlertCircle, Info } from "lucide-react";
+import { Clock, MapPin, Save, ShieldCheck, Crosshair, Loader2, CheckCircle2, AlertCircle, Info } from "@/components/icons";
 
 type Policy = {
   timezone: string; shiftStart: string; shiftEnd: string; graceMinutes: number; minWorkedMinutes: number; geofenceEnabled: boolean; enforceShiftWindow?: boolean; manualAttendanceEnabled?: boolean;
@@ -158,7 +158,7 @@ export function AttendancePolicyPanel({ onSaved }: { onSaved?: () => void }) {
         </div>
         <div className="sm:col-span-2">
           <label className="label" htmlFor="campus-address">Address</label>
-          <input id="campus-address" className="input" placeholder="Street address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+          <input id="campus-address" className="input" placeholder="Enter street address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
         </div>
         <div>
           <label className="label" htmlFor="campus-lat">Latitude</label>
@@ -186,7 +186,7 @@ export function AttendancePolicyPanel({ onSaved }: { onSaved?: () => void }) {
 
       <AnimatePresence>
         {message && (
-          <motion.div role={message.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`mt-4 flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#1f755b] dark:text-[#72cfb1]" : "bg-[#c94747]/10 text-[#a83a3a] dark:text-[#f0a3a3]"}`}>
+          <motion.div role={message.type === "err" ? "alert" : "status"} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`mt-4 flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm ${message.type === "ok" ? "bg-[#16A36A]/10 text-[#08745B] dark:text-[#B9E5D5]" : "bg-[#DC4545]/10 text-[#B42323] dark:text-[#F3B4B4]"}`}>
             {message.type === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} <span>{message.text}</span>
           </motion.div>
         )}

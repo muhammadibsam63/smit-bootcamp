@@ -49,7 +49,7 @@ function envLocal() {
 }
 
 const HR_EMAIL = "muhammadibsam63@gmail.com";
-const hr = await cookieFor(HR_EMAIL, "ibsam6447");
+const hr = await cookieFor(HR_EMAIL, process.env.ACCOUNT_PASSWORD);
 record("HR login", hr.status === 200 && !!hr.cookie, `HTTP ${hr.status}`);
 const stu = await cookieFor("student1@smitbootcamp.local", "Student@2026");
 record("Student login", stu.status === 200 && !!stu.cookie, `HTTP ${stu.status}`);

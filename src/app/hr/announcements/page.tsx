@@ -21,8 +21,8 @@ export default function AnnouncementsPage() {
       <Card>{loading ? <Spinner /> : items.length === 0 ? <EmptyState title="No announcements" /> : (<div className="space-y-3">{items.map((a) => (<div key={a._id} className="border-b border-border/50 pb-3"><p className="font-semibold text-primary">{a.title}</p><p className="text-sm text-muted mt-1">{a.body}</p><p className="text-xs text-muted mt-1">Audience: {a.audience}</p></div>))}</div>)}</Card>
       <Modal open={open} onClose={() => setOpen(false)} title="New Announcement">
         <form onSubmit={submit} className="space-y-3">
-          <Input placeholder="Title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <textarea className="input min-h-[100px]" placeholder="Body" required value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+          <Input placeholder="Enter a title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <textarea className="input min-h-[100px]" placeholder="Write the message..." required value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
           <select className="input" value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value })}><option value="all">All</option><option value="students">Students</option><option value="mentors">Mentors</option><option value="staff">Staff</option><option value="hr">HR</option></select>
           <Button type="submit" className="w-full">Publish</Button>
         </form>

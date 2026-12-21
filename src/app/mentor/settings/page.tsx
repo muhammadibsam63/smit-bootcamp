@@ -1,5 +1,5 @@
 "use client";
-import { Settings } from "lucide-react";
+import { Settings } from "@/components/icons";
 import { AccountSettings } from "@/components/AccountSettings";
 
 export default function MentorSettingsPage() {

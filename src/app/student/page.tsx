@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   CalendarCheck, ClipboardList, Award, Bell, ArrowRight, BookOpen, Users, Clock, MapPin,
   FolderKanban, TrendingUp, GraduationCap, Sparkles, AlertCircle, QrCode, ShieldCheck,
-} from "lucide-react";
+} from "@/components/icons";
 import { CheckInCard } from "@/components/CheckInCard";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CountUp } from "@/components/motion/CountUp";
@@ -17,9 +17,9 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const STATUS_LABEL: Record<string, string> = { proposed: "Proposed", in_progress: "In progress", review: "In review", completed: "Completed" };
 const STATUS_CHIP: Record<string, string> = {
   proposed: "bg-light-blue text-royal-dark dark:text-royal",
-  in_progress: "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]",
-  review: "bg-[#7c6bb8]/15 text-[#5f4fa0] dark:text-[#b9aae8]",
-  completed: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]",
+  in_progress: "bg-[#F5C45E]/20 text-[#96600F] dark:text-[#F8D488]",
+  review: "bg-[#0879D5]/15 text-[#065E9E] dark:text-[#BFE0F5]",
+  completed: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]",
 };
 const PROGRESS_ORDER = ["proposed", "in_progress", "review", "completed"];
 
@@ -152,25 +152,25 @@ export default function StudentOverview() {
     : 0;
 
   const stats = [
-    { label: "Attendance rate", value: attendance.rate ?? 0, suffix: "%", icon: CalendarCheck, tone: "bg-[#1256B8]/10 text-[#1256B8] dark:text-[#7bb3e6]", href: "/student/attendance" },
-    { label: "Assignments submitted", value: submittedCount, suffix: `/${assignments.length}`, icon: ClipboardList, tone: "bg-[#F2BE55]/15 text-[#a8701f] dark:text-[#edc283]", href: "/student/assignments" },
-    { label: "Academic average", value: data?.academicAvg ?? 0, suffix: data?.academicAvg != null ? "%" : "", icon: TrendingUp, tone: "bg-[#7c6bb8]/12 text-[#5f4fa0] dark:text-[#b9aae8]", href: "/student/attendance" },
-    { label: "Project progress", value: projectProgress, suffix: "%", icon: FolderKanban, tone: "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]", href: "/student/projects" },
+    { label: "Attendance rate", value: attendance.rate ?? 0, suffix: "%", icon: CalendarCheck, tone: "bg-[#075B49]/10 text-[#075B49] dark:text-[#7FC1EA]", href: "/student/attendance" },
+    { label: "Assignments submitted", value: submittedCount, suffix: `/${assignments.length}`, icon: ClipboardList, tone: "bg-[#F5C45E]/15 text-[#96600F] dark:text-[#F8D488]", href: "/student/assignments" },
+    { label: "Academic average", value: data?.academicAvg ?? 0, suffix: data?.academicAvg != null ? "%" : "", icon: TrendingUp, tone: "bg-[#0879D5]/12 text-[#065E9E] dark:text-[#BFE0F5]", href: "/student/attendance" },
+    { label: "Project progress", value: projectProgress, suffix: "%", icon: FolderKanban, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", href: "/student/projects" },
   ];
 
   return (
     <div className="space-y-6 sm:space-y-7">
       {/* Greeting hero */}
-      <div className="dash-hero relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-32px_rgba(23,105,224,0.75)] sm:p-8">
+      <div className="dash-hero relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-32px_rgba(6,78,59,0.75)] sm:p-8">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F2BE55]/30 blur-3xl animate-blob" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F5C45E]/30 blur-3xl animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-royal/40 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <span className="dash-chip"><Sparkles className="h-3.5 w-3.5 text-[#f3c987]" /> {todayLabel || "Student Portal"}</span>
+            <span className="dash-chip"><Sparkles className="h-3.5 w-3.5 text-[#F8D488]" /> {todayLabel || "Student Portal"}</span>
             <h2 className="mt-3 font-display text-[1.75rem] font-extrabold leading-tight tracking-[-0.03em] sm:text-[2.35rem]">
-              {greeting}, {firstName}<span className="text-[#f3c987]">.</span>
+              {greeting}, {firstName}<span className="text-[#F8D488]">.</span>
             </h2>
             <p className="mt-2 max-w-xl text-sm text-white/80">
               {batch ? <>You are in <strong className="font-semibold text-white">{batch.name}</strong>{bootcamp?.name ? <> · {bootcamp.name}</> : null}.</> : "Welcome to your learning portal."}
@@ -178,7 +178,7 @@ export default function StudentOverview() {
           </div>
           {policy.shiftStartLabel && (
             <div className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white/90 backdrop-blur">
-              <Clock className="h-4 w-4 text-[#f3c987]" /> Today&apos;s shift: <span className="text-white">{policy.shiftStartLabel} – {policy.shiftEndLabel}</span>
+              <Clock className="h-4 w-4 text-[#F8D488]" /> Today&apos;s shift: <span className="text-white">{policy.shiftStartLabel} – {policy.shiftEndLabel}</span>
             </div>
           )}
         </div>
@@ -203,12 +203,12 @@ export default function StudentOverview() {
       {/* Personal attendance QR: the student shows it, only HR scans it. */}
       <Link
         href="/student/attendance#my-qr"
-        className="group relative flex flex-col gap-4 overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#0B1F3A] via-[#0e2c52] to-[#1769E0] p-5 text-white shadow-[0_24px_50px_-24px_rgba(23,105,224,0.8)] transition motion-safe:hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="group relative flex flex-col gap-4 overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#075B49] via-[#075B49] to-[#08745B] p-5 text-white shadow-[0_24px_50px_-24px_rgba(6,78,59,0.8)] transition motion-safe:hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
         aria-label="Open my attendance QR code"
       >
         <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
         <span className="relative flex items-start gap-3.5">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#0B1F3A] shadow-sm">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#075B49] shadow-sm">
             <QrCode className="h-6 w-6" aria-hidden="true" />
           </span>
           <span>
@@ -220,7 +220,7 @@ export default function StudentOverview() {
             </span>
           </span>
         </span>
-        <span className="relative inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#0B1F3A] transition group-hover:gap-2.5 sm:self-center">
+        <span className="relative inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#075B49] transition group-hover:gap-2.5 sm:self-center">
           Open my QR <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </span>
       </Link>
@@ -238,7 +238,7 @@ export default function StudentOverview() {
                   <p className="text-xs text-muted">{batch ? `${batch.name}${batch.code ? ` · ${batch.code}` : ""}` : "No active batch yet"}</p>
                 </div>
               </div>
-              <span className={`badge ${shift.inShift ? "bg-[#16A36A]/12 text-[#1f755b] dark:text-[#72cfb1]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>
+              <span className={`badge ${shift.inShift ? "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>
                 {shift.inShift ? "In progress" : shift.isLate ? "Shift window open" : "Upcoming"}
               </span>
             </div>
@@ -279,7 +279,7 @@ export default function StudentOverview() {
             </div>
           ) : (
             <>
-              <div className="mt-5 rounded-2xl bg-gradient-to-br from-[#1256B8] via-[#1769E0] to-[#1769E0] p-5 text-white">
+              <div className="mt-5 rounded-2xl bg-gradient-to-br from-[#075B49] via-[#08745B] to-[#08745B] p-5 text-white">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/70">{bootcamp?.name || "Bootcamp"}</p>
                 <p className="mt-1.5 font-display text-xl font-extrabold">{batch.name}</p>
                 <div className="mt-3 flex flex-wrap gap-2 text-[11.5px] text-white/85">
@@ -296,7 +296,7 @@ export default function StudentOverview() {
                   <span className="font-display text-base font-extrabold text-primary">{data?.academicAvg != null ? `${data.academicAvg}%` : "—"}</span>
                 </div>
                 <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-light-blue">
-                  <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] via-[#1769E0] to-[#F2BE55]" initial={reduce ? { width: `${data?.academicAvg ?? 0}%` } : { width: 0 }} animate={{ width: `${data?.academicAvg ?? 0}%` }} transition={{ duration: 1.1, ease: EASE }} />
+                  <motion.div className="h-full rounded-full bg-gradient-to-r from-[#075B49] via-[#08745B] to-[#F5C45E]" initial={reduce ? { width: `${data?.academicAvg ?? 0}%` } : { width: 0 }} animate={{ width: `${data?.academicAvg ?? 0}%` }} transition={{ duration: 1.1, ease: EASE }} />
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 text-xs text-muted">
                   <span>{gradedAssignments} graded assignment{gradedAssignments === 1 ? "" : "s"}</span>
@@ -312,7 +312,7 @@ export default function StudentOverview() {
                   <div className="mt-3 space-y-2.5">
                     {mentors.map((m) => (
                       <div key={m._id} className="flex items-center gap-3 rounded-xl border border-border bg-bg/50 px-3.5 py-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F2BE55] to-[#edbd6c] text-xs font-extrabold text-[#0B1F3A]">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F5C45E] to-[#F5C45E] text-xs font-extrabold text-[#075B49]">{m.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-primary">{m.name}</p>
                           <p className="truncate text-xs text-muted">{m.profile?.designation || "Mentor"}{m.profile?.department ? ` · ${m.profile.department}` : ""}</p>
@@ -350,12 +350,12 @@ export default function StudentOverview() {
                 const meta = dueMeta(a.dueDate);
                 return (
                   <Link key={a._id} href="/student/assignments" className="group flex items-center gap-3.5 rounded-2xl border border-border bg-bg/40 px-4 py-3.5 transition hover:border-royal/40 hover:bg-light-blue/45">
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.overdue ? "bg-[#c94747]/12 text-[#c94747]" : "bg-light-blue text-royal-dark dark:text-royal"}`}><ClipboardList className="h-4.5 w-4.5" /></span>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.overdue ? "bg-[#DC4545]/12 text-[#DC4545]" : "bg-light-blue text-royal-dark dark:text-royal"}`}><ClipboardList className="h-4.5 w-4.5" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-primary group-hover:text-royal-dark dark:group-hover:text-royal">{a.title}</p>
                       <p className="mt-0.5 text-xs text-muted">{a.dueDate ? new Date(a.dueDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "No deadline"} · {meta.label}</p>
                     </div>
-                    <span className={`badge hidden sm:inline-flex ${meta.overdue ? "bg-[#c94747]/12 text-[#a83a3a] dark:text-[#f0a3a3]" : meta.urgent ? "bg-[#F2BE55]/20 text-[#96641c] dark:text-[#edc283]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.label.split(" ")[0]}</span>
+                    <span className={`badge hidden sm:inline-flex ${meta.overdue ? "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]" : meta.urgent ? "bg-[#F5C45E]/20 text-[#96600F] dark:text-[#F8D488]" : "bg-light-blue text-royal-dark dark:text-royal"}`}>{meta.label.split(" ")[0]}</span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
                   </Link>
                 );
@@ -427,7 +427,7 @@ export default function StudentOverview() {
                     </div>
                     <div className="mt-3 flex items-center gap-3">
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-light-blue">
-                        <motion.div className="h-full rounded-full bg-gradient-to-r from-[#1256B8] to-[#1769E0]" initial={reduce ? { width: `${pct}%` } : { width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: EASE }} />
+                        <motion.div className="h-full rounded-full bg-gradient-to-r from-[#075B49] to-[#08745B]" initial={reduce ? { width: `${pct}%` } : { width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: EASE }} />
                       </div>
                       <span className="text-xs font-bold tabular-nums text-primary">{pct}%</span>
                     </div>

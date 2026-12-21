@@ -8,7 +8,7 @@ const email = `smoke-${Date.now()}@example.com`;
 const results = [];
 const rec = (n, ok, d = "") => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${n}${d ? ` — ${d}` : ""}`); };
 
-const login = await fetch(`${BASE}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "muhammadibsam63@gmail.com", password: "ibsam6447" }) });
+const login = await fetch(`${BASE}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "muhammadibsam63@gmail.com", password: process.env.ACCOUNT_PASSWORD }) });
 const cookie = (login.headers.getSetCookie?.() || []).map((c) => c.split(";")[0]).join("; ");
 rec("HR login", login.status === 200 && !!cookie);
 

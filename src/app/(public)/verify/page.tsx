@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ShieldCheck, BadgeCheck, XCircle, Search } from "lucide-react";
+import { ShieldCheck, BadgeCheck, XCircle, Search } from "@/components/icons";
 
 export default function Verify() {
   const [id, setId] = useState("");
@@ -28,7 +28,7 @@ export default function Verify() {
         <form onSubmit={check} className="card mt-8 flex flex-col gap-3 p-5 sm:flex-row">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input className="input pl-10" placeholder="Certificate ID" value={id} onChange={(e) => setId(e.target.value)} required aria-label="Certificate ID" />
+            <input className="input pl-10" placeholder="Enter certificate ID" value={id} onChange={(e) => setId(e.target.value)} required aria-label="Certificate ID" />
           </div>
           <button className="btn btn-primary" disabled={loading}>{loading ? "Checking..." : "Verify"}</button>
         </form>

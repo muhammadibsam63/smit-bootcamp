@@ -3,7 +3,7 @@ import { Suspense, useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   BarChart3, CalendarCheck, ClipboardCheck, History, LayoutDashboard, ScanLine, Settings2, Wrench,
-} from "lucide-react";
+} from "@/components/icons";
 import { HrAttendanceOverview } from "@/components/HrAttendanceOverview";
 import { ManualAttendance } from "@/components/ManualAttendance";
 import { QrScannerPanel } from "@/components/QrScannerPanel";
@@ -40,8 +40,8 @@ function Inner() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#0B1F3A] via-[#123A78] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(11,31,58,0.7)] sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#1769E0]/40 blur-3xl motion-safe:animate-blob" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#075B49] via-[#075B49] to-[#08745B] p-6 text-white shadow-[0_30px_70px_-30px_rgba(0,61,50,0.7)] sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#08745B]/40 blur-3xl motion-safe:animate-blob" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur"><CalendarCheck className="h-3.5 w-3.5" /> Attendance Command Center</span>
@@ -61,7 +61,7 @@ function Inner() {
               role="tab"
               aria-selected={active}
               onClick={() => setTab(t.key)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${active ? "bg-[#0B1F3A] text-white shadow" : "text-muted hover:bg-light-blue hover:text-primary"}`}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${active ? "bg-[#075B49] text-white shadow" : "text-muted hover:bg-light-blue hover:text-primary"}`}
             >
               <Icon className="h-4 w-4" /> {t.label}
             </button>

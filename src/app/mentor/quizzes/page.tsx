@@ -19,10 +19,10 @@ export default function MentorQuizzes() {
       <Card>{loading ? <Spinner /> : items.length === 0 ? <EmptyState title="No quizzes" /> : (<table className="w-full text-sm"><thead><tr className="text-left text-muted border-b border-border"><th className="py-2">Title</th><th>Batch</th><th>Duration</th><th>Status</th></tr></thead><tbody>{items.map((q) => (<tr key={q._id} className="border-b border-border/50"><td className="py-2 text-primary">{q.title}</td><td>{q.batchId}</td><td>{q.duration} min</td><td>{q.status}</td></tr>))}</tbody></table>)}</Card>
       <Modal open={open} onClose={() => setOpen(false)} title="New Quiz">
         <form onSubmit={submit} className="space-y-3">
-          <select className="input" value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })} required><option value="">Select batch</option>{batches.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}</select>
-          <Input placeholder="Title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <Input placeholder="Duration (min)" type="number" value={form.duration} onChange={(e) => setForm({ ...form, duration: Number(e.target.value) })} />
-          <Input placeholder="Total marks" type="number" value={form.totalMarks} onChange={(e) => setForm({ ...form, totalMarks: Number(e.target.value) })} />
+          <select className="input" value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })} required><option value="">Select a batch</option>{batches.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}</select>
+          <Input placeholder="Enter a title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <Input placeholder="Enter duration in minutes" type="number" value={form.duration} onChange={(e) => setForm({ ...form, duration: Number(e.target.value) })} />
+          <Input placeholder="Enter total marks" type="number" value={form.totalMarks} onChange={(e) => setForm({ ...form, totalMarks: Number(e.target.value) })} />
           <Button type="submit" className="w-full">Create</Button>
         </form>
       </Modal>

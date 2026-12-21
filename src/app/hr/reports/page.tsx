@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BarChart3, Download, Printer, Filter, RefreshCw, FileSpreadsheet, AlertCircle, Loader2 } from "lucide-react";
+import { BarChart3, Download, Printer, Filter, RefreshCw, FileSpreadsheet, AlertCircle, Loader2 } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
 
@@ -97,7 +97,7 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6 print:space-y-3">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#0B1F3A] via-[#123A78] to-[#1769E0] p-6 text-white shadow-[0_30px_70px_-30px_rgba(11,31,58,0.7)] sm:p-8 print:hidden">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#075B49] via-[#075B49] to-[#08745B] p-6 text-white shadow-[0_30px_70px_-30px_rgba(0,61,50,0.7)] sm:p-8 print:hidden">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -162,7 +162,7 @@ export default function ReportsPage() {
         <button onClick={load} className="btn btn-secondary btn-sm mt-3" type="button"><RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh report</button>
       </div>
 
-      {error && <p role="alert" className="flex items-center gap-2 rounded-xl bg-[#c94747]/10 px-4 py-3 text-sm text-[#a83a3a]"><AlertCircle className="h-4 w-4" />{error}</p>}
+      {error && <p role="alert" className="flex items-center gap-2 rounded-xl bg-[#DC4545]/10 px-4 py-3 text-sm text-[#B42323]"><AlertCircle className="h-4 w-4" />{error}</p>}
 
       <div className="card overflow-hidden">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">

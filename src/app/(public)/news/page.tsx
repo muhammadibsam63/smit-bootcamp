@@ -1,4 +1,4 @@
-import { Newspaper } from "lucide-react";
+import { Newspaper } from "@/components/icons";
 
 export default function News() {
   return (
