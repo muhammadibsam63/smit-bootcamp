@@ -25,9 +25,9 @@ import { notifyUser } from "@/lib/notify";
  * Reverse personal-QR attendance.
  *
  * Student / Staff / Mentor display a short-lived personal QR; ONLY HR scans it.
- * Scanning is a preview (no consumption, no attendance write). HR then
- * explicitly confirms, which atomically consumes the one-time challenge and
- * records check-in / check-out with server time under the Karachi policy.
+ * A scan is an automatic transaction: the backend decides check-in vs
+ * check-out from today's state, atomically consumes the one-time challenge
+ * and records attendance with server time under the Karachi policy.
  */
 
 export const PERSONAL_QR_TTL_SECONDS = 60;
@@ -506,19 +506,76 @@ export async function previewScan(hr: SessionUser, payload: string, opts?: { ip?
   };
 }
 
+export interface ScanOptions {
+  ip?: string;
+  now?: Date;
+  station?: string;
+  campusId?: string;
+}
+
+/** Confirmation reference shown on the scanner success screen. */
+export function confirmationReference(attendanceId: string, at: Date): string {
+  const tail = attendanceId.replace(/[^a-zA-Z0-9]/g, "").slice(-6).toUpperCase().padStart(6, "0");
+  return `ATT-${at.getUTCFullYear()}${String(at.getUTCMonth() + 1).padStart(2, "0")}${String(at.getUTCDate()).padStart(2, "0")}-${tail}`;
+}
+
 /**
- * Explicit HR confirmation. Revalidates everything, requires the attendance
- * state to still match expectedAction, atomically consumes the challenge and
- * writes attendance. Concurrent confirms: exactly one wins, the loser gets 409.
+ * Automatic scan transaction. The backend decides check-in vs check-out from
+ * today's attendance state — HR never chooses. Atomically consumes the
+ * one-time challenge; concurrent scans: exactly one wins. Re-scanning the
+ * same consumed QR by the same operator returns the original result
+ * (idempotent network retry) without creating a second record.
  */
+export async function autoScan(hr: SessionUser, payload: string, opts?: ScanOptions) {
+  return recordScan(hr, payload, undefined, opts);
+}
+
+/** Backward-compatible explicit confirm (older clients); UI no longer uses it. */
 export async function confirmScan(
   hr: SessionUser,
   payload: string,
   expectedAction: "check_in" | "check_out",
-  opts?: { ip?: string; now?: Date }
+  opts?: ScanOptions
+) {
+  return recordScan(hr, payload, expectedAction, opts);
+}
+
+async function recordScan(
+  hr: SessionUser,
+  payload: string,
+  expectedAction: "check_in" | "check_out" | undefined,
+  opts?: ScanOptions
 ) {
   const now = opts?.now ?? new Date();
   const correlationId = newCorrelationId();
+  // Idempotent retry: same QR + same operator returns the original result.
+  assertHrScanner(hr);
+  const parsed = parseQrPayload(payload);
+  if (parsed) {
+    await connectDB();
+    const prior = await QRChallenge.findOne({ challenge: parsed.challenge });
+    if (prior?.consumedAt && prior.result?.action && String(prior.consumedBy) === hr.id) {
+      const priorUser = await User.findById(prior.userId);
+      const priorAtt = prior.result.attendanceId ? await Attendance.findById(prior.result.attendanceId) : null;
+      if (priorUser) {
+        const priorAssignment = await resolveAssignment(priorUser, { actor: hr, ip: opts?.ip });
+        return {
+          user: profileOf(priorUser, priorAssignment),
+          action: prior.result.action,
+          status: prior.result.status ?? priorAtt?.status ?? null,
+          checkInAt: priorAtt?.checkInAt ? new Date(priorAtt.checkInAt).toISOString() : null,
+          checkOutAt: priorAtt?.checkOutAt ? new Date(priorAtt.checkOutAt).toISOString() : null,
+          workedMinutes: priorAtt?.workedMinutes ?? null,
+          at: new Date(prior.result.at).toISOString(),
+          campus: priorAssignment.campus ? { id: String(priorAssignment.campus._id), name: priorAssignment.campus.name } : null,
+          station: prior.result.station ?? opts?.station ?? "Main Entrance",
+          confirmationRef: prior.result.confirmationRef ?? null,
+          duplicate: true,
+          message: "This QR was already recorded. No duplicate attendance was created.",
+        };
+      }
+    }
+  }
   const { challenge, user, assignment, policy, date, existing, state, hint } = await validateScan(
     hr,
     payload,
@@ -527,11 +584,13 @@ export async function confirmScan(
     correlationId
   );
 
-  if (state.action === "complete") {
-    await logScanFailure(hr, state.message, opts?.ip, correlationId, hint);
-    throw new PersonalQrError(state.message, 409, "ATTENDANCE_COMPLETE");
+  const station = (opts?.station || "Main Entrance").slice(0, 80);
+  if (opts?.campusId && assignment.campus && String(assignment.campus._id) !== opts.campusId) {
+    const message = `This user belongs to ${assignment.campus.name}, not the selected campus.`;
+    await logScanFailure(hr, message, opts?.ip, correlationId, hint);
+    throw new PersonalQrError(message, 403, "WRONG_CAMPUS");
   }
-  if (state.action !== expectedAction) {
+  if (state.action !== "complete" && expectedAction && state.action !== expectedAction) {
     const message = "Attendance state changed since the preview. Scan the QR code again to see the current state.";
     await logScanFailure(hr, message, opts?.ip, correlationId, hint);
     throw new PersonalQrError(message, 409, "STATE_CHANGED");
@@ -563,6 +622,26 @@ export async function confirmScan(
   }
 
   const action = state.action;
+  const reference = confirmationReference(String(existing?._id || challenge._id), now);
+  if (action === "complete") {
+    await QRChallenge.updateOne(
+      { _id: consumed._id },
+      { $set: { result: { action, attendanceId: existing?._id, status: existing?.status, at: now, station, campusId: assignment.campus?._id, confirmationRef: reference } } }
+    );
+    return {
+      user: profileOf(user, assignment),
+      action,
+      status: existing?.status ?? null,
+      checkInAt: existing?.checkInAt ? new Date(existing.checkInAt).toISOString() : null,
+      checkOutAt: existing?.checkOutAt ? new Date(existing.checkOutAt).toISOString() : null,
+      workedMinutes: existing?.workedMinutes ?? null,
+      at: now.toISOString(),
+      campus: assignment.campus ? { id: String(assignment.campus._id), name: assignment.campus.name } : null,
+      station,
+      confirmationRef: reference,
+      message: "Today's attendance is complete.",
+    };
+  }
   let item: any;
   let status: string;
 
@@ -575,7 +654,12 @@ export async function confirmScan(
       method: "qr" as const,
       markedBy: hr.id,
       checkInGeo: { verified: true, method: "qr", issuedBy: hr.id, at: now },
+      scannerStation: station,
+      confirmationRef: reference,
+      policySnapshot: { timezone: policy.timezone, shiftStart: policy.shiftStart, shiftEnd: policy.shiftEnd, minWorkedMinutes: policy.minWorkedMinutes },
       ...(assignment.batchId ? { batchId: assignment.batchId } : {}),
+      ...(assignment.bootcamp ? { bootcampId: assignment.bootcamp._id } : {}),
+      ...(assignment.campus ? { campusId: assignment.campus._id } : {}),
     };
     if (existing) {
       item = await Attendance.findOneAndUpdate(
@@ -606,6 +690,8 @@ export async function confirmScan(
           workedMinutes,
           method: "qr",
           markedBy: hr.id,
+          scannerStation: station,
+          confirmationRef: reference,
           checkOutGeo: { verified: true, method: "qr", issuedBy: hr.id, at: now },
         },
       },
@@ -617,7 +703,7 @@ export async function confirmScan(
 
   await QRChallenge.updateOne(
     { _id: consumed._id },
-    { $set: { result: { action, attendanceId: item._id, status, at: now } } }
+    { $set: { result: { action, attendanceId: item._id, status, at: now, station, campusId: assignment.campus?._id, confirmationRef: reference } } }
   );
 
   await AttendanceEvent.create({
@@ -637,7 +723,7 @@ export async function confirmScan(
     "qr.scan_success",
     "User",
     user._id.toString(),
-    { action, status, attendanceId: item._id.toString(), challengeHint: hint, scanner: hr.id, confirmed: true },
+    { action, status, attendanceId: item._id.toString(), challengeHint: hint, scanner: hr.id, station, confirmationRef: reference, automatic: !expectedAction },
     opts?.ip,
     { correlationId, sourceModule: "qr" }
   );
@@ -646,26 +732,24 @@ export async function confirmScan(
     title: action === "check_in" ? "Attendance marked: checked in" : "Attendance marked: checked out",
     body:
       action === "check_in"
-        ? `HR scanned your QR. You checked in at ${timeLabel}${status === "late" ? " (late)" : ""}.`
-        : `HR scanned your QR. You checked out at ${timeLabel}.`,
+        ? `You checked in at ${timeLabel}${status === "late" ? " (late)" : ""}.`
+        : `You checked out at ${timeLabel}.`,
     type: "attendance",
     link: `/${user.role}/attendance`,
     email: false,
   });
 
   return {
-    user: {
-      name: user.name,
-      userCode: userCode(String(user._id)),
-      role: user.role,
-      avatarUrl: user.profile?.avatarUrl ?? null,
-    },
+    user: profileOf(user, assignment),
     action,
     status,
     checkInAt: item.checkInAt ? new Date(item.checkInAt).toISOString() : null,
     checkOutAt: item.checkOutAt ? new Date(item.checkOutAt).toISOString() : null,
     workedMinutes: item.workedMinutes ?? null,
     at: now.toISOString(),
+    campus: assignment.campus ? { id: String(assignment.campus._id), name: assignment.campus.name } : null,
+    station,
+    confirmationRef: reference,
     message:
       action === "check_in"
         ? `${user.name} checked in${status === "late" ? " (late)" : ""}.`

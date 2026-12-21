@@ -274,9 +274,9 @@ export function MyQrCard({
               <QrCode className="h-3.5 w-3.5" aria-hidden="true" /> My Attendance QR
             </p>
             <h3 id="my-qr-heading" className="mt-1 font-display text-lg font-extrabold tracking-tight">
-              Show this QR to HR
+              Show this QR at the entrance
             </h3>
-            <p className="mt-0.5 text-xs text-white/75">Only HR can scan it. You do not need to scan anything.</p>
+            <p className="mt-0.5 text-xs text-white/75">The authorized scanner records check-in or check-out automatically. You do not need to scan anything.</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[11px] font-bold ring-1 ring-white/20">
             <span className={`h-1.5 w-1.5 rounded-full ${complete ? "bg-[#16A36A]" : today?.checkInAt ? "bg-[#16A36A]" : "bg-white/60"}`} aria-hidden="true" />
@@ -481,7 +481,7 @@ export function MyQrCard({
           <p className="mt-4 flex w-full items-start gap-2 rounded-2xl bg-[#E7F4ED]/60 px-3.5 py-3 text-[12px] leading-relaxed text-muted dark:bg-white/5">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-primary">Show this QR to HR. Only HR can scan it.</strong>{" "}
+              <strong className="font-semibold text-primary">Show this QR at the entrance. Only the authorized scanner can scan it.</strong>{" "}
               The code is personal, works once, and expires quickly — do not share a screenshot.
             </span>
           </p>
@@ -517,7 +517,7 @@ export function MyQrCard({
               <div className="mt-2 skeleton h-24" aria-hidden="true" />
             ) : history.length === 0 ? (
               <p className="mt-2 rounded-2xl border border-dashed border-border px-4 py-5 text-center text-xs text-muted">
-                No attendance history yet. Your records will appear here after HR scans your QR.
+                No attendance history yet. Your records will appear here after your QR is scanned at the entrance.
               </p>
             ) : (
               <ul className="mt-2 space-y-2">

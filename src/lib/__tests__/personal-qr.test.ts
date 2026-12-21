@@ -179,3 +179,14 @@ describe("HR-only scanning", () => {
     }
   });
 });
+
+describe("automatic scan decision", () => {
+  it("backend decides check-in, check-out, complete without HR choice", async () => {
+    const { personalQrState, confirmationReference } = await import("@/lib/personal-qr");
+    const now = new Date("2026-12-21T04:00:00Z");
+    expect(personalQrState(null, now, 0).action).toBe("check_in");
+    expect(personalQrState({ checkInAt: new Date("2026-12-21T03:00:00Z") } as any, now, 0).action).toBe("check_out");
+    expect(personalQrState({ checkInAt: new Date("2026-12-21T03:00:00Z"), checkOutAt: now } as any, now, 0).action).toBe("complete");
+    expect(confirmationReference("507f1f77bcf86cd799439011", now)).toBe("ATT-20261221-439011");
+  });
+});

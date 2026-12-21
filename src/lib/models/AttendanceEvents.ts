@@ -54,10 +54,13 @@ export interface IQRChallenge extends Document {
   consumedBy?: mongoose.Types.ObjectId;
   revokedAt?: Date;
   result?: {
-    action: "check_in" | "check_out";
+    action: "check_in" | "check_out" | "complete";
     attendanceId?: mongoose.Types.ObjectId;
     status?: string;
     at: Date;
+    station?: string;
+    campusId?: mongoose.Types.ObjectId;
+    confirmationRef?: string;
   };
   createdAt: Date;
 }
@@ -71,10 +74,13 @@ const QRChallengeSchema = new Schema<IQRChallenge>(
     consumedBy: { type: Schema.Types.ObjectId, ref: "User" },
     revokedAt: Date,
     result: {
-      action: { type: String, enum: ["check_in", "check_out"] },
+      action: { type: String, enum: ["check_in", "check_out", "complete"] },
       attendanceId: { type: Schema.Types.ObjectId, ref: "Attendance" },
       status: String,
       at: Date,
+      station: String,
+      campusId: { type: Schema.Types.ObjectId, ref: "Campus" },
+      confirmationRef: String,
     },
   },
   { timestamps: true }

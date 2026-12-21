@@ -8,6 +8,7 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { dayStartInTz, tzDateKey } from "@/lib/attendance";
 import { getPolicy } from "@/lib/attendance-server";
+import { AttendanceCorrection } from "@/lib/models/AttendancePolicy";
 
 function addDaysKey(key: string, delta: number) {
   const d = new Date(`${key}T12:00:00.000Z`);
@@ -100,10 +101,12 @@ export async function GET(req: NextRequest) {
       const absent = c.absent + Math.max(0, activeTotal - marked);
       const attended = c.present + c.late + c.halfDay;
       const rate = activeTotal ? Math.round((attended / activeTotal) * 100) : 0;
-      return { present: c.present, late: c.late, absent, leave: c.leave, halfDay: c.halfDay, pending: c.pending, holiday: c.holiday, rate, active: activeTotal };
+      const checkedIn = recs.filter((r: any) => r.checkInAt && !r.checkOutAt).length;
+      const checkedOut = recs.filter((r: any) => r.checkInAt && r.checkOutAt).length;
+      return { present: c.present, late: c.late, absent, leave: c.leave, halfDay: c.halfDay, pending: c.pending, holiday: c.holiday, rate, active: activeTotal, checkedIn, checkedOut, eligible: activeTotal };
     };
 
-    const selectedKpis = dayKpi(dateKey);
+    const selectedKpis = { ...dayKpi(dateKey), pendingCorrections: await AttendanceCorrection.countDocuments({ status: "pending" }).catch(() => 0) };
 
     const trend: any[] = [];
     for (let k = fromKey; k <= toKey; k = addDaysKey(k, 1)) {

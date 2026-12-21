@@ -11,37 +11,13 @@ import {
 /* ------------------------------------------------------------------ types */
 
 type Label = string | { name?: string; code?: string; title?: string } | null | undefined;
-type RecommendedAction = "check_in" | "check_out" | "complete";
-
-type ScanPreview = {
-  user: {
-    name: string;
-    userCode?: string;
-    role: string;
-    avatarUrl?: string;
-    department?: Label;
-    batch?: Label;
-    bootcamp?: Label;
-  };
-  today: {
-    date?: string;
-    status?: string;
-    checkInAt?: string | null;
-    checkOutAt?: string | null;
-    workedMinutes?: number | null;
-  };
-  recommendedAction: RecommendedAction;
-  message?: string;
-  /** Optional backend hints, honoured when present (e.g. too-early check-out). */
-  canConfirm?: boolean;
-  eligible?: boolean;
-  checkoutTooEarly?: boolean;
-  checkout?: { eligible?: boolean; eligibleAt?: string | null; message?: string } | null;
-};
-
 type ConfirmResult = {
-  user: { name: string; userCode?: string; role: string; avatarUrl?: string };
-  action: "check_in" | "check_out";
+  user: { name: string; userCode?: string; role: string; avatarUrl?: string; batch?: Label; bootcamp?: Label; campus?: Label };
+  action: "check_in" | "check_out" | "complete";
+  campus?: { id: string; name: string } | null;
+  station?: string;
+  confirmationRef?: string | null;
+  duplicate?: boolean;
   status?: string;
   checkInAt?: string | null;
   checkOutAt?: string | null;
@@ -60,6 +36,8 @@ type RecentScan = {
   status?: string;
   at?: string;
   scannedBy?: string;
+  station?: string;
+  confirmationRef?: string;
 };
 
 /* ---------------------------------------------------------------- helpers */
@@ -138,6 +116,8 @@ function normalizeRecent(item: any, index: number): RecentScan {
     status: item?.status || item?.result?.status || undefined,
     at: item?.at || item?.result?.at || item?.consumedAt || item?.createdAt || undefined,
     scannedBy: item?.consumedBy?.name || item?.scannedBy?.name || item?.scannedBy || undefined,
+    station: item?.station || item?.result?.station || undefined,
+    confirmationRef: item?.confirmationRef || item?.result?.confirmationRef || undefined,
   };
 }
 
@@ -168,13 +148,24 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
   const [cameraError, setCameraError] = useState("");
   const [scanError, setScanError] = useState("");
   const [previewBusy, setPreviewBusy] = useState(false);
-  const [preview, setPreview] = useState<ScanPreview | null>(null);
-  const [confirming, setConfirming] = useState(false);
-  const [confirmError, setConfirmError] = useState("");
   const [success, setSuccess] = useState<ConfirmResult | null>(null);
   const [history, setHistory] = useState<RecentScan[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [manual, setManual] = useState("");
+  const [station, setStation] = useState("Main Entrance");
+  const [campuses, setCampuses] = useState<{ _id: string; name: string }[]>([]);
+  const [campusId, setCampusId] = useState("");
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const on = () => setOnline(true); const off = () => setOnline(false);
+    window.addEventListener("online", on); window.addEventListener("offline", off);
+    fetch("/api/campuses", { credentials: "include" }).then((r) => r.json()).then((j) => {
+      const items = j.data?.items || [];
+      if (Array.isArray(items)) { setCampuses(items); if (items.length === 1) setCampusId(String(items[0]._id)); }
+    }).catch(() => {});
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
+  }, []);
 
   const loadHistory = useCallback(async () => {
     try {
@@ -283,24 +274,35 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
     if (lockRef.current) return;
     const cooldown = cooldownRef.current;
     if (!force && cooldown && cooldown.payload === payload && Date.now() < cooldown.until) return;
+    if (!navigator.onLine) {
+      setScanError("You are offline. Reconnect to the internet, then scan again. No attendance was recorded.");
+      cooldownRef.current = { payload, until: Date.now() + 3000 };
+      return;
+    }
     lockRef.current = true;
     payloadRef.current = payload;
     setPreviewBusy(true);
     setScanError("");
-    setConfirmError("");
     try {
-      // Preview only — the backend records nothing until HR confirms.
-      const data = (await postJson("/api/attendance/qr/scan", { payload })) as ScanPreview;
-      setPreview(data);
+      // Automatic transaction: backend decides check-in vs check-out.
+      const data = (await postJson("/api/attendance/qr/scan", {
+        payload, station: station.trim() || "Main Entrance", ...(campusId ? { campusId } : {}),
+      })) as ConfirmResult;
+      cooldownRef.current = { payload, until: Date.now() + 5000 };
+      setSuccess(data);
+      setHistory((prev) => [normalizeRecent({ user: data.user, action: data.action, status: data.status, at: data.at, station: data.station, confirmationRef: data.confirmationRef }, 0), ...prev].slice(0, 25));
+      onConfirmed?.();
+      void loadHistory();
+      if (successTimerRef.current) clearTimeout(successTimerRef.current);
+      successTimerRef.current = setTimeout(() => { setSuccess(null); lockRef.current = false; }, 3500);
     } catch (e: any) {
-      setPreview(null);
       setScanError(e?.message || "This QR code could not be verified. Ask the user to refresh their QR and try again.");
       cooldownRef.current = { payload, until: Date.now() + 3500 };
       lockRef.current = false;
     } finally {
       setPreviewBusy(false);
     }
-  }, []);
+  }, [station, campusId, onConfirmed, loadHistory]);
 
   // Decode camera frames only while scanning and not locked on a preview.
   useEffect(() => {
@@ -330,48 +332,11 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
     return () => { stopped = true; cancelAnimationFrame(raf); };
   }, [scanning, submitPayload]);
 
-  const closePreview = useCallback(() => {
-    if (confirming) return;
-    cooldownRef.current = { payload: payloadRef.current, until: Date.now() + 3000 };
-    setPreview(null);
-    setConfirmError("");
-    lockRef.current = false;
-  }, [confirming]);
-
   const dismissSuccess = useCallback(() => {
     if (successTimerRef.current) clearTimeout(successTimerRef.current);
     setSuccess(null);
     lockRef.current = false;
   }, []);
-
-  const confirm = useCallback(async () => {
-    if (!preview || confirming || preview.recommendedAction === "complete" || preview.checkoutTooEarly) return;
-    setConfirming(true);
-    setConfirmError("");
-    try {
-      const data = (await postJson("/api/attendance/qr/confirm", {
-        payload: payloadRef.current,
-        action: preview.recommendedAction,
-      })) as ConfirmResult;
-      cooldownRef.current = { payload: payloadRef.current, until: Date.now() + 5000 };
-      setPreview(null);
-      setSuccess(data);
-      setHistory((prev) => [normalizeRecent({
-        user: data.user, action: data.action, status: data.status, at: data.at,
-      }, 0), ...prev].slice(0, 25));
-      onConfirmed?.();
-      void loadHistory();
-      if (successTimerRef.current) clearTimeout(successTimerRef.current);
-      successTimerRef.current = setTimeout(() => {
-        setSuccess(null);
-        lockRef.current = false;
-      }, 2500);
-    } catch (e: any) {
-      setConfirmError(e?.message || "Attendance could not be recorded. Please scan the QR again.");
-    } finally {
-      setConfirming(false);
-    }
-  }, [preview, confirming, onConfirmed, loadHistory]);
 
   const manualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -380,23 +345,6 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
     setManual("");
     await submitPayload(value, true);
   };
-
-  // Check-out too early: the preview still recommends check_out, so gate on
-  // explicit backend hints when present, else on the not-ready message
-  // ("Your checkout becomes available after completing … (at …).").
-  const checkoutTooEarly = Boolean(
-    preview?.recommendedAction === "check_out" &&
-    (preview.checkoutTooEarly === true ||
-      preview.checkout?.eligible === false ||
-      (preview.message &&
-        !/^ready/i.test(preview.message) &&
-        /becomes available|not available|too early|remaining/i.test(preview.message)))
-  );
-  const canConfirm = Boolean(
-    preview && preview.recommendedAction !== "complete" && !checkoutTooEarly &&
-    preview.canConfirm !== false && preview.eligible !== false
-  );
-  const isCheckIn = preview?.recommendedAction === "check_in";
 
   /* ------------------------------------------------------------------ UI */
 
@@ -408,12 +356,12 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
             <span className="icon-tile h-10 w-10 rounded-xl"><ScanLine className="h-5 w-5" /></span>
             <div>
               <h3 className="font-display text-[16px] font-bold text-primary">Scan User QR</h3>
-              <p className="text-xs text-muted">Students, staff and mentors show their QR. You confirm before anything is recorded.</p>
+              <p className="text-xs text-muted">Scan once for automatic check-in, again for check-out. The system decides — no manual choice.</p>
             </div>
           </div>
           <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${scanning ? "bg-[#16A36A]/12 text-[#16A36A]" : "bg-bg text-muted"}`} role="status">
             <span className={`h-1.5 w-1.5 rounded-full ${scanning ? "bg-[#16A36A] motion-safe:animate-pulse" : "bg-muted/50"}`} />
-            {scanning ? "Camera active" : "Camera off"}
+            {online ? (scanning ? "Camera active · Online" : "Online") : "Offline"}
           </span>
         </div>
 
@@ -427,7 +375,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
               className={`h-full w-full object-cover transition-opacity duration-300 ${scanning ? "opacity-100" : "opacity-0"}`}
             />
 
-            {!scanning && !preview && !success && (
+            {!scanning && !success && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#075B49] via-[#075B49] to-[#08745B] px-6 text-center text-white">
                 <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-white/10 ring-1 ring-white/25">
                   <QrCode className="h-8 w-8 text-white/85" />
@@ -440,7 +388,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
               </div>
             )}
 
-            {scanning && !preview && !success && (
+            {scanning && !success && (
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
                 <div className="relative h-[min(62vw,17rem)] w-[min(62vw,17rem)] rounded-[2rem] shadow-[0_0_0_9999px_rgba(0,61,50,0.45)]">
                   <span className="absolute left-0 top-0 h-10 w-10 rounded-tl-[2rem] border-l-4 border-t-4 border-white" />
@@ -463,144 +411,9 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
 
             {previewBusy && (
               <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#075B49]/85 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur" role="status">
-                <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" /> Checking QR…
+                <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" /> Recording attendance…
               </div>
             )}
-
-            {/* ------------------------- confirmation screen ------------------------- */}
-            <AnimatePresence>
-              {preview && (
-                <motion.div
-                  key="preview"
-                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 overflow-y-auto bg-gradient-to-br from-[#075B49] via-[#08745B] to-[#08745B] p-4 text-white sm:p-6"
-                  role="dialog"
-                  aria-modal="false"
-                  aria-label={`Confirm attendance for ${preview.user.name}`}
-                >
-                  <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center">
-                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">
-                      <BadgeCheck className="h-4 w-4 text-[#16A36A]" /> QR verified — please confirm
-                    </p>
-                    <div className="mt-3 flex items-center gap-4">
-                      {preview.user.avatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={preview.user.avatarUrl} alt="" className="h-16 w-16 shrink-0 rounded-3xl object-cover ring-2 ring-white/40" />
-                      ) : (
-                        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-[#16A36A] to-[#08745B] font-display text-xl font-extrabold ring-2 ring-white/40">
-                          {initials(preview.user.name)}
-                        </span>
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate font-display text-2xl font-extrabold leading-tight">{preview.user.name}</p>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <span className={`badge capitalize ${roleTone(preview.user.role)}`}>{preview.user.role}</span>
-                          {preview.user.userCode && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">
-                              <IdCard className="h-3.5 w-3.5" /> {preview.user.userCode}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {(labelOf(preview.user.bootcamp) || labelOf(preview.user.batch) || labelOf(preview.user.department)) && (
-                      <dl className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
-                        {labelOf(preview.user.bootcamp) && (
-                          <div className="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
-                            <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-white/60"><GraduationCap className="h-3.5 w-3.5" /> Bootcamp</dt>
-                            <dd className="mt-0.5 truncate font-semibold">{labelOf(preview.user.bootcamp)}</dd>
-                          </div>
-                        )}
-                        {labelOf(preview.user.batch) && (
-                          <div className="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
-                            <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-white/60"><Layers className="h-3.5 w-3.5" /> Batch</dt>
-                            <dd className="mt-0.5 truncate font-semibold">{labelOf(preview.user.batch)}</dd>
-                          </div>
-                        )}
-                        {labelOf(preview.user.department) && (
-                          <div className="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
-                            <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-white/60"><Building2 className="h-3.5 w-3.5" /> Department</dt>
-                            <dd className="mt-0.5 truncate font-semibold">{labelOf(preview.user.department)}</dd>
-                          </div>
-                        )}
-                      </dl>
-                    )}
-
-                    <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#075B49]">
-                        <dt className="text-[10px] font-bold uppercase tracking-wide text-muted">Today</dt>
-                        <dd className="mt-0.5 truncate font-bold capitalize">{statusLabel(preview.today?.status)}</dd>
-                      </div>
-                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#075B49]">
-                        <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted"><LogIn className="h-3.5 w-3.5" /> Check-in</dt>
-                        <dd className="mt-0.5 font-bold">{fmtTime(preview.today?.checkInAt)}</dd>
-                      </div>
-                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#075B49]">
-                        <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted"><LogOut className="h-3.5 w-3.5" /> Check-out</dt>
-                        <dd className="mt-0.5 font-bold">{fmtTime(preview.today?.checkOutAt)}</dd>
-                      </div>
-                      <div className="rounded-2xl bg-white px-3 py-2.5 text-[#075B49]">
-                        <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted"><Timer className="h-3.5 w-3.5" /> Worked</dt>
-                        <dd className="mt-0.5 font-bold">{fmtWorked(preview.today?.workedMinutes)}</dd>
-                      </div>
-                    </dl>
-
-                    {preview.message && (
-                      <p className="mt-3 rounded-2xl bg-white/10 px-3.5 py-2.5 text-sm text-white/90 ring-1 ring-white/15" role="status">
-                        {preview.message}
-                      </p>
-                    )}
-                    {confirmError && (
-                      <p className="mt-3 flex items-start gap-2 rounded-2xl bg-[#DC4545]/25 px-3.5 py-2.5 text-sm font-medium text-white ring-1 ring-[#DC4545]/40" role="alert">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {confirmError}
-                      </p>
-                    )}
-
-                    {canConfirm ? (
-                      <>
-                        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                          <button
-                            type="button"
-                            onClick={() => void confirm()}
-                            disabled={confirming}
-                            aria-label={isCheckIn ? `Confirm check-in for ${preview.user.name}` : `Confirm check-out for ${preview.user.name}`}
-                            className={`btn btn-lg flex-1 font-extrabold uppercase tracking-wide text-white shadow-lg disabled:opacity-60 ${isCheckIn ? "bg-[#16A36A] hover:bg-[#128a59]" : "bg-[#F5C45E] !text-[#075B49] hover:bg-[#d99a35]"}`}
-                          >
-                            {confirming
-                              ? <><Loader2 className="h-5 w-5 motion-safe:animate-spin" /> Recording…</>
-                              : isCheckIn
-                                ? <><LogIn className="h-5 w-5" /> Confirm Check-In</>
-                                : <><LogOut className="h-5 w-5" /> Confirm Check-Out</>}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={closePreview}
-                            disabled={confirming}
-                            aria-label="Cancel and resume scanning"
-                            className="btn btn-lg btn-outline-light disabled:opacity-60"
-                          >
-                            <X className="h-5 w-5" /> Cancel
-                          </button>
-                        </div>
-                        <p className="mt-2.5 text-center text-[11px] text-white/65">Nothing is recorded until you press confirm.</p>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={closePreview}
-                        aria-label="Close and scan the next user"
-                        className="btn btn-lg btn-white mt-4 w-full font-extrabold uppercase tracking-wide"
-                      >
-                        <ScanLine className="h-5 w-5" /> Scan Next User
-                      </button>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
 
             {/* ----------------------------- success screen ----------------------------- */}
             <AnimatePresence>
@@ -622,8 +435,8 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                   >
                     <CheckCircle2 className="h-11 w-11" />
                   </motion.span>
-                  <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-white/75">
-                    {success.action === "check_in" ? "Checked in" : "Checked out"}
+                  <p className="mt-4 text-sm font-extrabold uppercase tracking-[0.18em] text-white">
+                    {success.action === "check_in" ? "Check-in Successful" : success.action === "check_out" ? "Check-out Successful" : "Attendance Complete"}
                     {success.status ? ` · ${statusLabel(success.status)}` : ""}
                   </p>
                   <p className="mt-1 max-w-full truncate font-display text-3xl font-extrabold">{success.user.name}</p>
@@ -633,6 +446,13 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                   {success.action === "check_out" && success.workedMinutes != null && (
                     <p className="mt-1 text-xs text-white/75">Worked {fmtWorked(success.workedMinutes)} today</p>
                   )}
+                  {(success.campus?.name || labelOf(success.user.campus) || success.station) && (
+                    <p className="mt-1 text-xs text-white/80">{[success.campus?.name || labelOf(success.user.campus), success.station].filter(Boolean).join(" · ")}</p>
+                  )}
+                  {success.action === "check_out" && success.checkInAt && (
+                    <p className="mt-1 text-xs text-white/80">Checked in {fmtTime(success.checkInAt)} · Checked out {fmtTime(success.checkOutAt)}</p>
+                  )}
+                  {success.confirmationRef && <p className="mt-1 font-mono text-[11px] text-white/70">Ref {success.confirmationRef}</p>}
                   {success.message && <p className="mt-2 max-w-sm text-xs text-white/80">{success.message}</p>}
                   <button type="button" onClick={dismissSuccess} className="btn btn-white mt-5" aria-label="Scan the next user now">
                     <ScanLine className="h-4 w-4" /> Scan Next
@@ -643,6 +463,22 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
             </AnimatePresence>
           </div>
           <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="qr-station">Scanner station</label>
+              <input id="qr-station" className="input" value={station} maxLength={80} onChange={(e) => setStation(e.target.value)} placeholder="Main Entrance" />
+            </div>
+            {campuses.length > 1 && (
+              <div>
+                <label className="label" htmlFor="qr-campus">Campus</label>
+                <select id="qr-campus" className="input" value={campusId} onChange={(e) => setCampusId(e.target.value)}>
+                  <option value="">All campuses</option>
+                  {campuses.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                </select>
+              </div>
+            )}
+          </div>
 
           {/* controls */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -725,15 +561,15 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
               <button className="btn btn-secondary btn-sm" disabled={previewBusy || !manual.trim()}>Verify</button>
             </form>
             <p className="mt-2 text-[11px] leading-relaxed text-muted">
-              The payload goes through the same server checks and confirmation screen as a camera scan.
+              The payload goes through the same automatic server transaction as a camera scan.
             </p>
           </details>
 
           <div className="mt-4 flex items-start gap-2 rounded-2xl bg-[#E7F4ED]/70 p-3.5 text-[11.5px] leading-relaxed text-muted">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-royal" />
             <span>
-              Each QR is a short-lived, one-time server code. Scanning only shows a preview — attendance is
-              recorded when you press confirm, so a wrong scan can always be cancelled.
+              Each QR is a short-lived, one-time server code. A scan records check-in or check-out
+              automatically; duplicates and replays cannot create a second record.
             </span>
           </div>
         </div>
@@ -746,7 +582,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
             <span className="icon-tile h-10 w-10 rounded-xl"><UserCheck className="h-5 w-5" /></span>
             <div>
               <h3 className="font-display text-[16px] font-bold text-primary">Recent scans</h3>
-              <p className="text-xs text-muted">Latest confirmed QR check-ins and check-outs.</p>
+              <p className="text-xs text-muted">Latest automatic QR check-ins and check-outs.</p>
             </div>
           </div>
           <button type="button" onClick={() => void loadHistory()} className="btn btn-ghost btn-sm" aria-label="Refresh recent scans">
@@ -760,7 +596,7 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
             </div>
           ) : history.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">
-              No QR scans yet. Confirmed scans appear here with the user, action and time.
+              No QR scans yet. Scans appear here with the user, action, station and time.
             </div>
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2">
@@ -777,12 +613,12 @@ export function QrScannerPanel({ onConfirmed }: { onConfirmed?: () => void }) {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-primary">{h.name}</p>
                     <p className="truncate text-xs capitalize text-muted">
-                      {[h.role, h.userCode, h.scannedBy ? `by ${h.scannedBy}` : ""].filter(Boolean).join(" · ") || "QR scan"}
+                      {[h.role, h.userCode, h.station, h.scannedBy ? `by ${h.scannedBy}` : ""].filter(Boolean).join(" · ") || "QR scan"}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
                     <span className={`badge ${h.action === "check_out" ? "bg-[#F5C45E]/20 text-[#96600F]" : "bg-[#16A36A]/12 text-[#16A36A]"}`}>
-                      {h.action === "check_out" ? "Check out" : "Check in"}
+                      {h.action === "check_out" ? "Check out" : h.action === "complete" ? "Complete" : "Check in"}
                     </span>
                     <p className="mt-1 text-[11px] font-medium text-muted">{fmtTime(h.at)} · {fmtDate(h.at)}</p>
                   </div>

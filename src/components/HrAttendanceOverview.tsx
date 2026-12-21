@@ -54,7 +54,10 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
     { label: "On leave", value: kpis?.leave ?? 0, icon: Palmtree, tone: KPI_TONES.violet },
     { label: "Half day", value: kpis?.halfDay ?? 0, icon: Hourglass, tone: KPI_TONES.teal },
     { label: "Attendance rate", value: kpis?.rate ?? 0, suffix: "%", icon: Percent, tone: KPI_TONES.blue },
-    { label: "Active users", value: kpis?.active ?? 0, icon: Users, tone: KPI_TONES.blue },
+    { label: "Currently checked in", value: kpis?.checkedIn ?? 0, icon: UserCheck, tone: KPI_TONES.teal },
+    { label: "Checked out", value: kpis?.checkedOut ?? 0, icon: CalendarCheck, tone: KPI_TONES.blue },
+    { label: "Pending corrections", value: kpis?.pendingCorrections ?? 0, icon: Hourglass, tone: KPI_TONES.amber },
+    { label: "Total eligible users", value: kpis?.eligible ?? kpis?.active ?? 0, icon: Users, tone: KPI_TONES.blue },
   ];
 
   const options = data?.options || {};
@@ -145,7 +148,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {cards.map((c) => (
           <div key={c.label} className="card flex flex-col p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-hover)]">
             <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${c.tone}`}><c.icon className="h-4.5 w-4.5" /></span>
