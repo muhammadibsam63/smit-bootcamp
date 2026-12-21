@@ -42,7 +42,7 @@ const COPY = {
 
 const FEATURES = [
   { icon: BookOpen, title: "Learning", text: "Bootcamps and guided tracks" },
-  { icon: QrCode, title: "Attendance", text: "Secure personal QR check-in" },
+  { icon: QrCode, title: "Attendance", text: "Secure HR QR check-in" },
   { icon: FolderKanban, title: "Projects", text: "Build and showcase real work" },
   { icon: Award, title: "Certificates", text: "Verified achievement records" },
 ] as const;

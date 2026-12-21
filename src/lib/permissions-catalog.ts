@@ -10,7 +10,7 @@ export const PERMISSION_CATALOG: { key: string; label: string; group: string; de
   { key: "attendance.correct", label: "Correct attendance", group: "Attendance", description: "Edit existing attendance records" },
   { key: "attendance.approve", label: "Approve corrections", group: "Attendance", description: "Approve or reject correction requests" },
   { key: "attendance.policy", label: "Manage policy", group: "Attendance", description: "Shift, grace and campus geofence settings" },
-  { key: "attendance.qr.scan", label: "Scan QR codes (HR only)", group: "Attendance", description: "HR only — scan personal attendance QR codes. Cannot be assigned to Staff, Mentor or Student accounts" },
+  { key: "attendance.qr.scan", label: "Display attendance QR (HR only)", group: "Attendance", description: "HR only — create and display attendance QR sessions. Students, mentors and staff scan them from their own dashboards" },
   { key: "reports.view", label: "View reports", group: "Reports", description: "Open attendance and platform reports" },
   { key: "reports.export", label: "Export reports", group: "Reports", description: "Download CSV and print reports" },
   { key: "admissions.manage", label: "Manage admissions", group: "Academics", description: "Review and update applications" },

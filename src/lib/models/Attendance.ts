@@ -15,6 +15,7 @@ export interface IAttendance extends Document {
   bootcampId?: mongoose.Types.ObjectId;
   campusId?: mongoose.Types.ObjectId;
   scannerStation?: string;
+  sessionId?: mongoose.Types.ObjectId;
   confirmationRef?: string;
   policySnapshot?: Record<string, unknown>;
   studentId: mongoose.Types.ObjectId;
@@ -52,6 +53,7 @@ const AttendanceSchema = new Schema<IAttendance>(
     bootcampId: { type: Schema.Types.ObjectId, ref: "Bootcamp", index: true },
     campusId: { type: Schema.Types.ObjectId, ref: "Campus", index: true },
     scannerStation: { type: String, maxlength: 80 },
+    sessionId: { type: Schema.Types.ObjectId, ref: "AttendanceSession", index: true },
     confirmationRef: { type: String, index: true },
     policySnapshot: Schema.Types.Mixed,
     studentId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },

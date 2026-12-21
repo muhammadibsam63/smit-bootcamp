@@ -6,7 +6,7 @@ import {
 } from "@/components/icons";
 import { HrAttendanceOverview } from "@/components/HrAttendanceOverview";
 import { ManualAttendance } from "@/components/ManualAttendance";
-import { QrScannerPanel } from "@/components/QrScannerPanel";
+import { HrQrCommandCenter } from "@/components/HrQrCommandCenter";
 import { HrAttendanceHistory } from "@/components/HrAttendanceHistory";
 import { HrAttendanceReports } from "@/components/HrAttendanceReports";
 import { AttendancePolicyPanel } from "@/components/AttendancePolicyPanel";
@@ -14,7 +14,7 @@ import { CorrectionRequests } from "@/components/CorrectionRequests";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
-  { key: "scanner", label: "Scan User QR", icon: ScanLine },
+  { key: "qr-display", label: "QR Display", icon: ScanLine },
   { key: "manual", label: "Manual Attendance", icon: ClipboardCheck },
   { key: "history", label: "Attendance History", icon: History },
   { key: "corrections", label: "Corrections", icon: Wrench },
@@ -25,7 +25,7 @@ const TABS = [
 type TabKey = (typeof TABS)[number]["key"];
 
 /** Old links (?tab=qr) land on the scanner instead of a removed tab. */
-const LEGACY_TABS: Record<string, TabKey> = { qr: "scanner" };
+const LEGACY_TABS: Record<string, TabKey> = { qr: "qr-display", scanner: "qr-display" };
 
 function Inner() {
   const sp = useSearchParams();
@@ -46,7 +46,7 @@ function Inner() {
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur"><CalendarCheck className="h-3.5 w-3.5" /> Attendance Command Center</span>
           <h2 className="mt-3 font-display text-[1.9rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">Attendance</h2>
-          <p className="mt-2 max-w-2xl text-sm text-white/80">Live overview, QR scanning for students, staff and mentors, audited manual marking, full history, corrections, campus GPS policy and reports — all from real database records.</p>
+          <p className="mt-2 max-w-2xl text-sm text-white/80">Live overview, HR QR display for students, mentors and staff to scan, audited manual marking, full history, corrections, campus GPS policy and reports — all from real database records.</p>
         </div>
       </div>
 
@@ -72,7 +72,7 @@ function Inner() {
       {tab === "overview" && (
         <HrAttendanceOverview key={`overview-${refreshKey}`} onOpenManual={() => setTab("manual")} />
       )}
-      {tab === "scanner" && <QrScannerPanel onConfirmed={reload} />}
+      {tab === "qr-display" && <HrQrCommandCenter onChanged={reload} />}
       {tab === "manual" && <ManualAttendance />}
       {tab === "history" && <HrAttendanceHistory refreshKey={refreshKey} />}
       {tab === "corrections" && (

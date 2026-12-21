@@ -59,3 +59,28 @@ export function parseQrPayload(payload: string): { challenge: string } | null {
   }
   return { challenge };
 }
+
+const SESSION_QR_PREFIX = "smitatt";
+
+/** HR session QR payload = "smitatt.<publicId>.<random token>.<hmac>". No personal data, no DB id. */
+export function signSessionQr(publicId: string, token: string): string {
+  const sig = crypto.createHmac("sha256", secret()).update(`attsession:${publicId}.${token}`).digest("base64url");
+  return `${SESSION_QR_PREFIX}.${publicId}.${token}.${sig}`;
+}
+
+export function parseSessionQrPayload(payload: string): { publicId: string; token: string } | null {
+  if (typeof payload !== "string" || payload.length > 320) return null;
+  const parts = payload.trim().split(".");
+  if (parts.length !== 4 || parts[0] !== SESSION_QR_PREFIX) return null;
+  const [, publicId, token, sig] = parts;
+  if (!publicId || !token || !sig) return null;
+  const expected = crypto.createHmac("sha256", secret()).update(`attsession:${publicId}.${token}`).digest("base64url");
+  try {
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  } catch {
+    return null;
+  }
+  return { publicId, token };
+}

@@ -64,7 +64,7 @@ export function allowedCustomPermissions(role: string, requested: string[] | und
 const LEGACY_MAP: Record<string, string[]> = {
   "users.manage": ["users.read", "users.create", "users.update", "users.suspend", "users.delete"],
   "roles.manage": ["users.update"],
-  // NOTE: attendance.qr.scan is deliberately absent — personal-QR scanning is
+  // NOTE: attendance.qr.scan is deliberately absent — HR QR-session management is
   // HR-only and must never be granted via a legacy key either.
   "attendance.manage": ["attendance.read", "attendance.mark", "attendance.correct", "attendance.approve", "attendance.policy"],
   // "academic.manage" is a current catalog key (Staff profile), so it must not

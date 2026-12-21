@@ -346,7 +346,7 @@ const COMMAND_GROUPS: Array<{ title: string; actions: Array<{ label: string; des
   {
     title: "Operations",
     actions: [
-      { label: "Scan User QR", desc: "Verify attendance in person", href: "/hr/attendance?tab=scanner", icon: QrCode },
+      { label: "Display Attendance QR", desc: "Show the live QR for users to scan", href: "/hr/attendance?tab=qr-display", icon: QrCode },
       { label: "View Reports", desc: "Live platform reporting", href: "/hr/reports", icon: BarChart3 },
       { label: "Attendance", desc: "Records, policy and history", href: "/hr/attendance", icon: CalendarDays },
       { label: "Audit Trail", desc: "Who did what, and when", href: "/hr/audit", icon: History },

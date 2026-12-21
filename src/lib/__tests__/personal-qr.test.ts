@@ -1,17 +1,9 @@
 import { describe, expect, it } from "vitest";
-import {
-  assertHrScanner,
-  eligibilityError,
-  personalQrState,
-  userCode,
-  PersonalQrError,
-  PERSONAL_QR_TTL_SECONDS,
-} from "@/lib/personal-qr";
-import { generateChallenge, parseQrPayload, signQrChallenge } from "@/lib/auth/tokens";
+import { eligibilityError, personalQrState, userCode } from "@/lib/personal-qr";
 
 const active = { accountStatus: "active" };
 
-describe("personal QR eligibility", () => {
+describe("attendance eligibility", () => {
   it("student: requires active enrollment, active batch and bootcamp", () => {
     // No batch assigned at all (production "checking" case): precise next step.
     expect(eligibilityError("student", { ...active })).toBe(
@@ -80,12 +72,12 @@ describe("personal QR eligibility", () => {
     );
   });
 
-  it("HR has no personal QR", () => {
-    expect(eligibilityError("hr", { ...active })).toMatch(/HR accounts do not have a personal/);
+  it("HR displays the QR and is not a scanner", () => {
+    expect(eligibilityError("hr", { ...active })).toMatch(/HR accounts display the attendance QR/);
   });
 });
 
-describe("personal QR state machine", () => {
+describe("attendance state machine", () => {
   const now = new Date("2026-12-19T12:00:00.000Z"); // 17:00 Asia/Karachi
   const minWorked = 120;
 
@@ -122,30 +114,6 @@ describe("personal QR state machine", () => {
     expect(s.message).toMatch(/already complete/i);
   });
 
-  it("uses a 60 second QR lifetime", () => {
-    expect(PERSONAL_QR_TTL_SECONDS).toBe(60);
-  });
-});
-
-describe("personal QR token payload", () => {
-  it("round-trips a signed challenge with no personal data", () => {
-    const challenge = generateChallenge();
-    const payload = signQrChallenge(challenge);
-    expect(payload.startsWith("smitqr.")).toBe(true);
-    expect(parseQrPayload(payload)).toEqual({ challenge });
-  });
-
-  it("rejects invalid, tampered and foreign payloads", () => {
-    const payload = signQrChallenge(generateChallenge());
-    const [prefix, challenge, sig] = payload.split(".");
-    expect(parseQrPayload("")).toBeNull();
-    expect(parseQrPayload("not-a-qr-code")).toBeNull();
-    expect(parseQrPayload(`${prefix}.${challenge}`)).toBeNull();
-    expect(parseQrPayload(`${prefix}.${challenge}.${sig}x`)).toBeNull();
-    expect(parseQrPayload(`${prefix}.${generateChallenge()}.${sig}`)).toBeNull();
-    expect(parseQrPayload(`other.${challenge}.${sig}`)).toBeNull();
-    expect(parseQrPayload("x".repeat(300))).toBeNull();
-  });
 });
 
 describe("userCode", () => {
@@ -157,31 +125,8 @@ describe("userCode", () => {
 });
 
 
-describe("HR-only scanning", () => {
-  const session = (role: string) =>
-    ({ id: "u1", email: "a@b.c", name: "A", role, permissions: ["attendance.qr.scan"], permissionsCustomized: true }) as any;
-
-  it("allows HR", () => {
-    expect(() => assertHrScanner(session("hr"))).not.toThrow();
-  });
-
-  it("hard-denies student/staff/mentor even with a scan permission (scan != attendance)", () => {
-    for (const role of ["student", "staff", "mentor"]) {
-      try {
-        assertHrScanner(session(role));
-        expect.unreachable(`${role} must not scan`);
-      } catch (e) {
-        expect(e).toBeInstanceOf(PersonalQrError);
-        expect((e as PersonalQrError).status).toBe(403);
-        expect((e as PersonalQrError).code).toBe("HR_ONLY_SCAN");
-        expect((e as Error).message).toBe("Only HR can scan attendance QR codes.");
-      }
-    }
-  });
-});
-
 describe("automatic scan decision", () => {
-  it("backend decides check-in, check-out, complete without HR choice", async () => {
+  it("backend decides check-in, check-out, complete automatically", async () => {
     const { personalQrState, confirmationReference } = await import("@/lib/personal-qr");
     const now = new Date("2026-12-21T04:00:00Z");
     expect(personalQrState(null, now, 0).action).toBe("check_in");

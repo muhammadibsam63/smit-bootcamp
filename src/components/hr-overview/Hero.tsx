@@ -20,7 +20,7 @@ const ACTIONS: Array<{ href: string; label: string; icon: IconType; primary?: bo
   { href: "/hr/users?new=1", label: "Add Staff", icon: Briefcase },
   { href: "/hr/users?new=1", label: "Add Mentor", icon: GraduationCap },
   { href: "/hr/batches", label: "Create Batch", icon: Layers },
-  { href: "/hr/attendance?tab=scanner", label: "Scan Attendance QR", icon: QrCode },
+  { href: "/hr/attendance?tab=qr-display", label: "Display Attendance QR", icon: QrCode },
   { href: "/hr/reports", label: "View Reports", icon: BarChart3 },
 ];
 

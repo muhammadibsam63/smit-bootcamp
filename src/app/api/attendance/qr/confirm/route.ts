@@ -1,36 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { getSession } from "@/lib/auth/session";
-import { fail, ok, handleApiError } from "@/lib/api";
-import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
-import { confirmScan, PersonalQrError } from "@/lib/personal-qr";
+import { fail } from "@/lib/api";
 
 /**
- * HR-only explicit confirmation after a scan preview. Revalidates the QR and
- * the attendance state, atomically consumes the challenge and records
- * check-in / check-out. The expected action must still match current state.
+ * Removed: personal QR codes are no longer used. HR displays a dynamic
+ * attendance QR session and Student/Mentor/Staff scan it via
+ * /api/attendance/session/scan.
  */
-export async function POST(req: NextRequest) {
-  try {
-    const s = await getSession();
-    if (!s) return fail("Unauthenticated", 401);
-    if (s.role !== "hr") return fail("Only HR can scan attendance QR codes.", 403);
-    const rl = consumeRateLimit(`qr:confirm:${s.id}:${clientIp(req)}`, 90, 60_000);
-    if (!rl.allowed) return fail("Too many scans. Please slow down and try again shortly.", 429);
-
-    const parsed = z
-      .object({ payload: z.string().min(5).max(300), action: z.enum(["check_in", "check_out"]) })
-      .safeParse(await req.json().catch(() => ({})));
-    if (!parsed.success) return fail("QR payload or action is missing or invalid.", 400);
-
-    return ok(await confirmScan(s, parsed.data.payload, parsed.data.action, { ip: clientIp(req) }));
-  } catch (e) {
-    if (e instanceof PersonalQrError) {
-      if (e.data && Object.keys(e.data).length > 0) {
-        return NextResponse.json({ success: false, error: e.message, data: e.data }, { status: e.status });
-      }
-      return fail(e.message, e.status);
-    }
-    return handleApiError(e);
-  }
+export async function GET() {
+  return fail("This endpoint was removed. Scan the attendance QR displayed by HR.", 410);
+}
+export async function POST() {
+  return fail("This endpoint was removed. Scan the attendance QR displayed by HR.", 410);
 }

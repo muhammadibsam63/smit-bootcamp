@@ -200,11 +200,11 @@ export default function StudentOverview() {
         ))}
       </StaggerGroup>
 
-      {/* Personal attendance QR: the student shows it, only HR scans it. */}
+      {/* Attendance scanner: the student scans the QR displayed by HR. */}
       <Link
-        href="/student/attendance#my-qr"
+        href="/student/attendance#scan-qr"
         className="group relative flex flex-col gap-4 overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#075B49] via-[#075B49] to-[#08745B] p-5 text-white shadow-[0_24px_50px_-24px_rgba(6,78,59,0.8)] transition motion-safe:hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
-        aria-label="Open my attendance QR code"
+        aria-label="Open attendance QR scanner"
       >
         <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
         <span className="relative flex items-start gap-3.5">
@@ -212,8 +212,8 @@ export default function StudentOverview() {
             <QrCode className="h-6 w-6" aria-hidden="true" />
           </span>
           <span>
-            <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-white/65">My Attendance QR</span>
-            <span className="mt-0.5 block font-display text-lg font-extrabold tracking-tight">Show your QR to HR</span>
+            <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-white/65">Attendance QR Scanner</span>
+            <span className="mt-0.5 block font-display text-lg font-extrabold tracking-tight">Scan the QR shown by HR</span>
             <span className="mt-1 flex items-center gap-1.5 text-xs leading-relaxed text-white/75">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Only HR can scan it. Open it when you arrive and when you leave.
@@ -221,7 +221,7 @@ export default function StudentOverview() {
           </span>
         </span>
         <span className="relative inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#075B49] transition group-hover:gap-2.5 sm:self-center">
-          Open my QR <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          Open scanner <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </span>
       </Link>
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarCheck, CheckCircle2, XCircle, Clock, Percent, History, Wrench } from "@/components/icons";
 import { CheckInCard } from "@/components/CheckInCard";
-import { MyQrCard } from "@/components/MyQrCard";
+import { RoleAttendanceScanner } from "@/components/RoleAttendanceScanner";
 import { QrCode } from "@/components/icons";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CorrectionRequests } from "@/components/CorrectionRequests";
@@ -52,22 +52,22 @@ export default function StudentAttendance() {
       <div>
         <p className="eyebrow"><CalendarCheck className="h-3.5 w-3.5" /> Attendance</p>
         <h2 className="mt-1.5 font-display text-[1.7rem] font-extrabold tracking-[-0.03em] text-primary">My Attendance</h2>
-        <p className="mt-1.5 text-sm text-muted">Show your personal QR to HR when you arrive and when you leave. See your status, calendar, history and correction requests in one place.</p>
+        <p className="mt-1.5 text-sm text-muted">Scan the QR displayed by HR when you arrive and when you leave. See your status, calendar, history and correction requests in one place.</p>
       </div>
 
       <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#075B49] to-[#08745B] text-white"><QrCode className="h-5 w-5" /></span>
           <div>
-            <p className="font-display text-base font-bold text-primary">My Attendance QR</p>
-            <p className="mt-0.5 text-sm text-muted">Show this QR to HR. Only HR can scan it — you do not need to scan anything.</p>
+            <p className="font-display text-base font-bold text-primary">Scan HR Attendance QR</p>
+            <p className="mt-0.5 text-sm text-muted">Point your camera at the live QR shown by HR at campus.</p>
           </div>
         </div>
-        <Link href="#my-qr" className="btn btn-primary btn-sm shrink-0">Open my QR</Link>
+        <Link href="#scan-qr" className="btn btn-primary btn-sm shrink-0">Open scanner</Link>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <MyQrCard onChanged={onUpdate} showHistory={false} />
+        <RoleAttendanceScanner onChanged={onUpdate} showHistory={false} />
         {manualEnabled && <CheckInCard key={refreshKey} onUpdate={onUpdate} />}
       </div>
 
@@ -99,7 +99,7 @@ export default function StudentAttendance() {
           {loading ? (
             <div className="mt-4 skeleton h-52" />
           ) : items.length === 0 ? (
-            <div className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">No attendance records yet. Show your QR to HR to create your first record.</div>
+            <div className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">No attendance records yet. Scan the HR QR to create your first record.</div>
           ) : (
             <div className="mt-4 max-h-[26rem] space-y-2 overflow-y-auto pr-1">
               {items.map((a) => (

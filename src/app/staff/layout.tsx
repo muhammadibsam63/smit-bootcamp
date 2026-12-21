@@ -6,7 +6,7 @@ import { Home, QrCode, History, ClipboardList, Users, Bell, LifeBuoy, UserRound 
 // "Profile" is the account settings page; "Help" is the support desk.
 const nav = [
   { label: "Overview", href: "/staff", icon: <Home className="h-4 w-4" />, group: "Workspace" },
-  { label: "My Attendance QR", href: "/staff/attendance#my-qr", icon: <QrCode className="h-4 w-4" />, group: "Workspace" },
+  { label: "Scan Attendance QR", href: "/staff/attendance#scan-qr", icon: <QrCode className="h-4 w-4" />, group: "Workspace" },
   { label: "Attendance History", href: "/staff/attendance#attendance-history", icon: <History className="h-4 w-4" />, group: "Workspace" },
   { label: "Assigned Work", href: "/staff/applications", icon: <ClipboardList className="h-4 w-4" />, group: "Workspace" },
   { label: "Students", href: "/staff/students", icon: <Users className="h-4 w-4" />, group: "Workspace" },

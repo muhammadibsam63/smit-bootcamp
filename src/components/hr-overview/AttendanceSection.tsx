@@ -247,7 +247,7 @@ export function AttendanceSection({
                   <h3 className="font-display text-[15px] font-bold text-[#26342F] dark:text-[#EDF6F0]">Recent check-ins</h3>
                   <p className="text-xs text-[#74817B] dark:text-[#A9BDB2]">Latest arrivals · Karachi time</p>
                 </div>
-                <Link href="/hr/attendance?tab=scanner" className={`shrink-0 rounded-full bg-[#EDF6F0] px-3 py-1.5 text-xs font-bold text-[#075443] transition hover:bg-[#DDEFE7] dark:bg-white/5 dark:text-[#DDEFE7] ${focusCls}`}>
+                <Link href="/hr/attendance?tab=qr-display" className={`shrink-0 rounded-full bg-[#EDF6F0] px-3 py-1.5 text-xs font-bold text-[#075443] transition hover:bg-[#DDEFE7] dark:bg-white/5 dark:text-[#DDEFE7] ${focusCls}`}>
                   Scan QR
                 </Link>
               </div>

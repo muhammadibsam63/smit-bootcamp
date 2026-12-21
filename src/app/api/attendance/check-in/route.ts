@@ -20,8 +20,8 @@ export async function POST(req: NextRequest) {
     let body: any = {};
     try { body = await req.json(); } catch { /* empty body is fine */ }
 
-    // Personal QR attendance is recorded only by HR via /api/attendance/qr/confirm.
-    if (body?.token) return fail("Show your personal QR code to HR. Only HR can scan it to mark attendance.", 400);
+    // QR attendance is recorded by scanning the HR session QR via /api/attendance/session/scan.
+    if (body?.token) return fail("Scan the attendance QR displayed by HR from your dashboard.", 400);
 
     const { policy } = await getPolicy();
     const now = new Date();

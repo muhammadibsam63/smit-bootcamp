@@ -8,7 +8,7 @@ import {
 // Only existing routes (there is no mentor help/support page yet).
 const nav = [
   { label: "Overview", href: "/mentor", icon: <Home className="h-4 w-4" />, group: "Studio" },
-  { label: "My Attendance QR", href: "/mentor/attendance#my-qr", icon: <QrCode className="h-4 w-4" />, group: "Studio" },
+  { label: "Scan Attendance QR", href: "/mentor/attendance#scan-qr", icon: <QrCode className="h-4 w-4" />, group: "Studio" },
   { label: "Attendance History", href: "/mentor/attendance#attendance-history", icon: <History className="h-4 w-4" />, group: "Studio" },
   { label: "Assigned Bootcamps", href: "/mentor/bootcamps", icon: <BookOpen className="h-4 w-4" />, group: "Studio" },
   { label: "Assigned Students", href: "/mentor/students", icon: <Users className="h-4 w-4" />, group: "Studio" },
