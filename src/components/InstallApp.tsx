@@ -115,8 +115,10 @@ export function InstallApp({ variant = "nav" }: { variant?: "nav" | "menu" | "ct
                       </>
                     ) : android ? (
                       <>
-                        <p className="flex items-start gap-2.5 text-primary"><MoreVertical className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Open your browser menu (three dots).</span></p>
-                        <p className="flex items-start gap-2.5 text-primary"><PlusSquare className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</span></p>
+                        <p className="flex items-start gap-2.5 text-primary"><Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Open this site in <strong>Chrome</strong> (not inside WhatsApp, Facebook or another app).</span></p>
+                        <p className="flex items-start gap-2.5 text-primary"><MoreVertical className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Tap the Chrome menu (three dots, top right).</span></p>
+                        <p className="flex items-start gap-2.5 text-primary"><PlusSquare className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>, then <strong>Install</strong>.</span></p>
+                        <p className="flex items-start gap-2.5 text-xs text-muted"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> <span>No Install option? The old app is probably still installed — removing the home-screen icon does not uninstall it. Go to phone <strong>Settings → Apps → SMIT BOOTCAMP → Uninstall</strong>, then open this site in Chrome and install again. Your account and data stay safe.</span></p>
                       </>
                     ) : (
                       <p className="flex items-start gap-2.5 text-primary"><Download className="mt-0.5 h-4 w-4 shrink-0 text-royal" /> <span>Open your browser menu and choose <strong>Install SMIT BOOTCAMP</strong> or <strong>Apps → Install this site as an app</strong>.</span></p>
