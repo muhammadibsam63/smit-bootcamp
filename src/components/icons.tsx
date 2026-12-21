@@ -2,7 +2,7 @@
 // Font Awesome icon system — single icon library for the whole platform.
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { faAnglesLeft, faAnglesRight, faArrowLeft, faArrowRight, faArrowRightArrowLeft, faArrowTrendUp, faArrowsUpDown, faArrowUpRightFromSquare, faAward, faBan, faBarcode, faBars, faBell, faBookOpen, faBox, faBoxArchive, faBoxOpen, faBriefcase, faBuilding, faBullseye, faCalendarCheck, faCalendarDays, faCamera, faCameraRotate, faChartColumn, faChevronDown, faChevronLeft, faChevronRight, faCircle, faCircleCheck, faCircleExclamation, faCircleInfo, faCircleNotch, faCircleQuestion, faCircleXmark, faClipboardCheck, faClipboardList, faClock, faClockRotateLeft, faCode, faComment, faComments, faCrosshairs, faDisplay, faDollarSign, faDownload, faEllipsisVertical, faEnvelope, faEnvelopeCircleCheck, faEye, faEyeSlash, faFileCircleCheck, faFileExcel, faFileLines, faFilter, faFingerprint, faFloppyDisk, faFolderOpen, faGaugeHigh, faGear, faGlobe, faGraduationCap, faHandshake, faHeart, faHourglassHalf, faHouse, faIdCard, faInbox, faKey, faLayerGroup, faLifeRing, faLightbulb, faLink, faLocationArrow, faLocationDot, faLock, faMagnifyingGlass, faMessage, faMobileScreen, faNewspaper, faPalette, faPaperPlane, faPaperclip, faPen, faPercent, faPhone, faPlus, faPrint, faQrcode, faRightFromBracket, faRightToBracket, faRocket, faRotate, faRotateLeft, faRotateRight, faShareNodes, faShieldHalved, faSliders, faSquarePlus, faStar, faStopwatch, faTrashCan, faTree, faTriangleExclamation, faTrophy, faUpload, faUser, faUserCheck, faUserGear, faUserPlus, faUserXmark, faUsers, faVideoSlash, faWandMagicSparkles, faWaveSquare, faWifi, faWrench, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faAnglesLeft, faAnglesRight, faArrowLeft, faArrowRight, faArrowRightArrowLeft, faArrowTrendUp, faArrowsUpDown, faArrowUpRightFromSquare, faAward, faBan, faBarcode, faBars, faBell, faBookOpen, faBox, faBoxArchive, faBoxOpen, faBriefcase, faBuilding, faBullseye, faCalendarCheck, faCalendarDays, faCamera, faCameraRotate, faChartColumn, faChevronDown, faChevronLeft, faChevronRight, faCircle, faCircleCheck, faCircleExclamation, faCircleInfo, faCircleNotch, faCloudArrowUp, faDatabase, faServer, faCircleQuestion, faCircleXmark, faClipboardCheck, faClipboardList, faClock, faClockRotateLeft, faCode, faComment, faComments, faCrosshairs, faDisplay, faDollarSign, faDownload, faEllipsisVertical, faEnvelope, faEnvelopeCircleCheck, faEye, faEyeSlash, faFileCircleCheck, faFileExcel, faFileLines, faFilter, faFingerprint, faFloppyDisk, faFolderOpen, faGaugeHigh, faGear, faGlobe, faGraduationCap, faHandshake, faHeart, faHourglassHalf, faHouse, faIdCard, faInbox, faKey, faLayerGroup, faLifeRing, faLightbulb, faLink, faLocationArrow, faLocationDot, faLock, faMagnifyingGlass, faMessage, faMobileScreen, faNewspaper, faPalette, faPaperPlane, faPaperclip, faPen, faPercent, faPhone, faPlus, faPrint, faQrcode, faRightFromBracket, faRightToBracket, faRocket, faRotate, faRotateLeft, faRotateRight, faShareNodes, faShieldHalved, faSliders, faSquarePlus, faStar, faStopwatch, faTrashCan, faTree, faTriangleExclamation, faTrophy, faUpload, faUser, faUserCheck, faUserGear, faUserPlus, faUserXmark, faUsers, faVideoSlash, faWandMagicSparkles, faWaveSquare, faWifi, faWrench, faXmark } from "@fortawesome/free-solid-svg-icons";
 
 export type AppIconProps = { className?: string; size?: number | string; style?: React.CSSProperties; "aria-hidden"?: boolean | "true" | "false" };
 function makeIcon(icon: IconDefinition, spin = false) {
@@ -44,6 +44,8 @@ export const Clock = makeIcon(faClock);
 export const Clock3 = makeIcon(faClock);
 export const Code = makeIcon(faCode);
 export const Crosshair = makeIcon(faCrosshairs);
+export const CloudUpload = makeIcon(faCloudArrowUp);
+export const Database = makeIcon(faDatabase);
 export const DollarSign = makeIcon(faDollarSign);
 export const Download = makeIcon(faDownload);
 export const ExternalLink = makeIcon(faArrowUpRightFromSquare);
@@ -109,6 +111,7 @@ export const RotateCw = makeIcon(faRotateRight);
 export const Save = makeIcon(faFloppyDisk);
 export const ScanLine = makeIcon(faBarcode);
 export const Search = makeIcon(faMagnifyingGlass);
+export const Server = makeIcon(faServer);
 export const Send = makeIcon(faPaperPlane);
 export const Settings = makeIcon(faGear);
 export const Settings2 = makeIcon(faSliders);

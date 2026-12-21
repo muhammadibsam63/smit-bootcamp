@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Menu, X, LogOut, Bell, ChevronRight, PanelLeftClose, PanelLeftOpen } from "@/components/icons";
+import { Menu, X, LogOut, Bell, CalendarDays, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, Search, Settings, UserRound } from "@/components/icons";
 import { useAuth } from "@/components/AuthContext";
 import { Wordmark, LogoMark } from "@/components/Logo";
 import { InstallApp } from "@/components/InstallApp";
@@ -14,15 +14,25 @@ export interface NavItem { label: string; href: string; icon?: React.ReactNode; 
 export type DashRole = "hr" | "staff" | "mentor" | "student";
 
 const ROLE_META: Record<DashRole, { label: string; sub: string; avatar: string; ring: string }> = {
-  hr: { label: "HR Command Center", sub: "People, academics & operations", avatar: "from-[#F5C45E] to-[#E6A23C] !text-[#075B49]", ring: "bg-white/10 text-white" },
-  staff: { label: "Staff Workspace", sub: "Admissions, students & support", avatar: "from-[#B9E5D5] to-[#16A36A] !text-[#075B49]", ring: "bg-white/10 text-white" },
-  mentor: { label: "Mentor Studio", sub: "Batches, teaching & grading", avatar: "from-[#F5C45E] to-[#F8D488] !text-[#075B49]", ring: "bg-white/10 text-white" },
-  student: { label: "Student Portal", sub: "Your learning journey", avatar: "from-[#B9E5D5] to-[#F5C45E] !text-[#075B49]", ring: "bg-white/10 text-white" },
+  hr: { label: "HR Command Center", sub: "People, academics & operations", avatar: "from-[#E5B94F] to-[#F2D58A] !text-[#075443]", ring: "bg-white/10 text-white" },
+  staff: { label: "Staff Workspace", sub: "Admissions, students & support", avatar: "from-[#DDEFE7] to-[#087A60] !text-[#075443]", ring: "bg-white/10 text-white" },
+  mentor: { label: "Mentor Studio", sub: "Batches, teaching & grading", avatar: "from-[#E5B94F] to-[#F2D58A] !text-[#075443]", ring: "bg-white/10 text-white" },
+  student: { label: "Student Portal", sub: "Your learning journey", avatar: "from-[#DDEFE7] to-[#E5B94F] !text-[#075443]", ring: "bg-white/10 text-white" },
+};
+
+const ROLE_LINKS: Record<DashRole, { profile?: string; settings: string }> = {
+  hr: { profile: "/hr/profile", settings: "/hr/settings" },
+  staff: { settings: "/staff/settings" },
+  mentor: { settings: "/mentor/settings" },
+  student: { profile: "/student/profile", settings: "/student/settings" },
 };
 
 export function DashboardLayout({ title, nav, role = "student", children }: { title: string; nav: NavItem[]; role?: DashRole; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const reduce = useReducedMotion();
@@ -33,7 +43,15 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
 
   const initials = (user?.name || "U").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setProfileOpen(false); setSearch(""); }, [pathname]);
+  // Restore the saved sidebar preference after mount (localStorage is client-only).
+  useEffect(() => { try { setDesktopCollapsed(localStorage.getItem("smit-sidebar-collapsed") === "1"); } catch { /* storage unavailable */ } }, []); // eslint-disable-line react-hooks/set-state-in-effect
+  const toggleCollapsed = () => setDesktopCollapsed((v) => { try { localStorage.setItem("smit-sidebar-collapsed", v ? "0" : "1"); } catch { /* storage unavailable */ } return !v; });
+  const searchResults = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q ? nav.filter((n) => n.label.toLowerCase().includes(q)).slice(0, 6) : [];
+  }, [nav, search]);
+  const todayKarachi = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Karachi", weekday: "long", day: "numeric", month: "long", year: "numeric" });
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -66,7 +84,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
             <span className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br ${meta.avatar} text-[10px] font-extrabold text-white`}>{role.toUpperCase()}</span>
             <div className="min-w-0 leading-tight">
               <p className="truncate text-[12px] font-bold text-white">{meta.label}</p>
-              <p className="truncate text-[10px] text-[#B9E5D5]">{meta.sub}</p>
+              <p className="truncate text-[10px] text-[#DDEFE7]">{meta.sub}</p>
             </div>
           </div>
         </div>
@@ -75,7 +93,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
       <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label={`${title} navigation`}>
         {groups.map((g, gi) => (
           <div key={g.name + gi}>
-            {g.name && !collapsed && <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#B9E5D5]/70">{g.name}</p>}
+            {g.name && !collapsed && <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#DDEFE7]/70">{g.name}</p>}
             {g.name && collapsed && gi > 0 && <div className="mx-auto mb-2 h-px w-6 bg-white/15" />}
             <div className="space-y-0.5">
               {g.items.map((n) => {
@@ -83,13 +101,13 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
                 return (
                   <Link
                     key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={isActive ? "page" : undefined} title={collapsed ? n.label : undefined}
-                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${collapsed ? "justify-center px-2" : ""} ${isActive ? "font-bold text-[#075B49] shadow-[0_10px_22px_-12px_rgba(253,235,200,0.55)]" : "font-medium text-white/75 hover:bg-white/10 hover:text-white"}`}
+                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${collapsed ? "justify-center px-2" : ""} ${isActive ? "font-bold text-[#075443] shadow-[0_10px_22px_-12px_rgba(242,213,138,0.65)]" : "font-medium text-white/80 hover:translate-x-0.5 hover:bg-white/10 hover:text-white"}`}
                   >
                     {isActive && (
-                      <motion.span layoutId="dash-active-pill" className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#FDEBC8] to-[#FFF6DE]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />
+                      <motion.span layoutId="dash-active-pill" className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#F7F7F1] to-[#F2D58A]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />
                     )}
-                    {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#0B896B]" aria-hidden="true" />}
-                    <span className={`relative z-10 shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? "text-[#075B49]" : "text-[#B9E5D5]"}`}>{n.icon}</span>
+                    {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#087A60]" aria-hidden="true" />}
+                    <span className={`relative z-10 shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? "text-[#075443]" : "text-[#DDEFE7]"}`}>{n.icon}</span>
                     {!collapsed && <span className="relative z-10 flex-1 truncate">{n.label}</span>}
                     {!collapsed && isActive && <ChevronRight className="relative z-10 h-3.5 w-3.5" />}
                   </Link>
@@ -106,7 +124,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${meta.avatar} text-xs font-extrabold text-white shadow-sm`}>{initials}</span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-white">{user?.name || "User"}</p>
-              <p className="truncate text-[10.5px] uppercase tracking-[0.1em] text-[#B9E5D5]">{user?.role || role}</p>
+              <p className="truncate text-[10.5px] uppercase tracking-[0.1em] text-[#DDEFE7]">{user?.role || role}</p>
             </div>
           </div>
         )}
@@ -127,7 +145,7 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
       <AnimatePresence>
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div className="absolute inset-0 bg-[#075B49]/45 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
+            <motion.div className="absolute inset-0 bg-[#075443]/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
             <motion.aside className="sidebar-emerald absolute bottom-0 left-0 top-0 flex w-[17.5rem] max-w-[86vw] flex-col rounded-r-[1.5rem] shadow-2xl" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
               <button onClick={() => setOpen(false)} className="absolute right-3 top-4 z-10 rounded-xl p-1.5 text-white/70 hover:bg-white/10 hover:text-white" aria-label="Close menu"><X className="h-5 w-5" /></button>
               {renderSidebar(false)}
@@ -137,36 +155,99 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-border/80 bg-card/85 px-3 py-3 shadow-[0_10px_30px_-18px_rgba(0,61,50,0.35)] backdrop-blur-xl sm:gap-3 sm:px-5 md:px-6">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-border/80 bg-card/85 px-3 py-3 shadow-[0_10px_30px_-18px_rgba(7,84,67,0.35)] backdrop-blur-xl sm:gap-3 sm:px-5 md:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button className="rounded-xl p-2 text-primary transition hover:bg-light-blue lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-            <button className="hidden rounded-xl p-2 text-muted transition hover:bg-light-blue hover:text-primary lg:inline-flex" onClick={() => setDesktopCollapsed((v) => !v)} aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
+            <button className="hidden rounded-xl p-2 text-muted transition hover:bg-light-blue hover:text-primary lg:inline-flex" onClick={toggleCollapsed} aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
               {desktopCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
             </button>
             <div className="min-w-0">
+              <p className="hidden items-center gap-1 truncate text-[11px] font-semibold text-muted md:flex" aria-label="Breadcrumb">
+                <span>{meta.label}</span>
+                <ChevronRight className="h-3 w-3 shrink-0 text-accent-dark" />
+                <span className="text-royal-dark">{activeItem?.label || title}</span>
+              </p>
               <h1 className="truncate font-display text-[16px] font-extrabold tracking-tight text-primary sm:text-[17px] md:text-lg">{activeItem?.label || title}</h1>
               <p className="truncate text-[11px] text-muted sm:hidden">{meta.label}</p>
-              <p className="hidden truncate text-[11.5px] text-muted sm:block">{meta.label} · {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+              <p className="hidden items-center gap-1.5 truncate text-[11.5px] text-muted sm:flex md:hidden"><CalendarDays className="h-3.5 w-3.5 shrink-0" />{todayKarachi}</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="relative hidden xl:block">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
+                onKeyDown={(e) => { if (e.key === "Escape") { setSearch(""); e.currentTarget.blur(); } }}
+                placeholder="Search pages…"
+                aria-label="Search dashboard pages"
+                className="w-52 rounded-full border border-border bg-ivory py-2 pl-9 pr-3 text-sm text-charcoal outline-none transition placeholder:text-muted focus:w-64 focus:border-royal focus:bg-white focus:ring-4 focus:ring-royal/15"
+              />
+              {searchFocused && search.trim() && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-border bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(7,84,67,0.45)]">
+                  {searchResults.length ? searchResults.map((n) => (
+                    <Link key={n.href} href={n.href} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-charcoal transition hover:bg-pale-mint hover:text-deep-emerald">
+                      <span className="shrink-0 text-royal">{n.icon}</span>
+                      <span className="truncate">{n.label}</span>
+                    </Link>
+                  )) : <p className="px-3 py-2.5 text-sm text-muted">No pages match “{search.trim()}”.</p>}
+                </div>
+              )}
+            </div>
+            <p className="mr-1 hidden items-center gap-1.5 rounded-full border border-border bg-pale-mint px-3 py-1.5 text-[11.5px] font-semibold text-deep-emerald lg:flex">
+              <CalendarDays className="h-3.5 w-3.5 text-royal" />{todayKarachi}
+            </p>
             <Link href="/notifications" className="relative rounded-xl p-2 text-muted transition hover:bg-light-blue hover:text-primary" aria-label="Notifications">
               <Bell className="h-5 w-5" />
             </Link>
-            <div className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-1 sm:pr-3.5">
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br ${meta.avatar} text-[10px] font-extrabold text-white shadow-sm sm:h-7 sm:w-7`}>{initials}</span>
-              <div className="hidden leading-tight sm:block">
-                <p className="max-w-[9rem] truncate text-xs font-bold text-primary">{user?.name}</p>
-                <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted">{role}</p>
-              </div>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={profileOpen}
+                aria-label="Open profile menu"
+                className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-1.5 transition hover:border-royal/40 hover:bg-pale-mint sm:pr-2.5"
+              >
+                <span className={`flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br ${meta.avatar} text-[10px] font-extrabold text-white shadow-sm sm:h-7 sm:w-7`}>{initials}</span>
+                <span className="hidden leading-tight sm:block">
+                  <span className="block max-w-[9rem] truncate text-left text-xs font-bold text-primary">{user?.name}</span>
+                  <span className="block text-left text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted">{role}</span>
+                </span>
+                <ChevronDown className={`hidden h-3.5 w-3.5 text-muted transition-transform sm:block ${profileOpen ? "rotate-180" : ""}`} />
+              </button>
+              {profileOpen && (
+                <>
+                  <button type="button" aria-label="Close profile menu" className="fixed inset-0 z-40 cursor-default" onClick={() => setProfileOpen(false)} />
+                  <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-border bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(7,84,67,0.45)]">
+                    <div className="border-b border-border px-3 py-2.5">
+                      <p className="truncate text-sm font-bold text-charcoal">{user?.name || "User"}</p>
+                      <p className="truncate text-xs text-muted">{user?.email || meta.label}</p>
+                    </div>
+                    {ROLE_LINKS[role].profile && (
+                      <Link role="menuitem" href={ROLE_LINKS[role].profile} className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-charcoal transition hover:bg-pale-mint hover:text-deep-emerald">
+                        <UserRound className="h-4 w-4 text-royal" /> My Profile
+                      </Link>
+                    )}
+                    <Link role="menuitem" href={ROLE_LINKS[role].settings} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-charcoal transition hover:bg-pale-mint hover:text-deep-emerald">
+                      <Settings className="h-4 w-4 text-royal" /> Settings
+                    </Link>
+                    <button role="menuitem" type="button" onClick={logout} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-charcoal transition hover:bg-pale-mint hover:text-deep-emerald">
+                      <LogOut className="h-4 w-4 text-royal" /> Sign out
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </header>
 
         <main className="relative flex-1 overflow-hidden p-3.5 sm:p-5 md:p-6 lg:p-8">
           <div className="pointer-events-none absolute inset-0 bg-dots opacity-40" aria-hidden="true" />
-          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#B9E5D5]/25 blur-3xl" aria-hidden="true" />
-          <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[#F5C45E]/8 blur-3xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#DDEFE7]/25 blur-3xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[#E5B94F]/10 blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto w-full max-w-7xl">
             <PageTransition>{children}</PageTransition>
           </div>

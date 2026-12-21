@@ -1,247 +1,188 @@
 "use client";
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Users, GraduationCap, BookOpen, ClipboardList, CalendarCheck, Award, ArrowRight, UserPlus, Layers, FileText, ShieldCheck, Sparkles, QrCode, UserCheck, UserX, Clock3 } from "@/components/icons";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
-import { Badge } from "@/components/ui/Badge";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Award, BookOpen, Briefcase, ClipboardList, Clock3, FileText, GraduationCap,
+  Layers, UserCheck, UserX, Users,
+} from "@/components/icons";
 import { ResourceError } from "@/components/ui/ResourceError";
-import { CountUp } from "@/components/motion/CountUp";
-import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
+import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
+import { Hero } from "@/components/hr-overview/Hero";
+import { AttendanceSection, type RangeKey } from "@/components/hr-overview/AttendanceSection";
+import {
+  AcademicSection, ActivityAttentionSection, CommandPanel, PeopleSection,
+  SpotlightSection, SystemSection,
+} from "@/components/hr-overview/Sections";
+import {
+  hasNum, num, SectionHeader, StatCard, type IconType, type OverviewData,
+} from "@/components/hr-overview/shared";
 
-const PIE_COLORS = ["#075B49", "#08745B", "#F5C45E", "#16A36A", "#0879D5", "#DC4545", "#0879D5"];
+const KPI_DEFS: Array<{
+  key: keyof NonNullable<OverviewData["kpis"]>;
+  label: string; caption: string; icon: IconType; href: string;
+  accent: "emerald" | "gold" | "danger" | "mint";
+}> = [
+  { key: "totalStudents", label: "Total Students", caption: "All student accounts", icon: Users, href: "/hr/users", accent: "emerald" },
+  { key: "activeStudents", label: "Active Students", caption: "Learning right now", icon: UserCheck, href: "/hr/users", accent: "emerald" },
+  { key: "totalStaff", label: "Staff Members", caption: "Running the platform", icon: Briefcase, href: "/hr/users", accent: "mint" },
+  { key: "totalMentors", label: "Mentors", caption: "Guiding students", icon: GraduationCap, href: "/hr/users", accent: "gold" },
+  { key: "presentToday", label: "Present Today", caption: "Checked in today", icon: UserCheck, href: "/hr/attendance", accent: "emerald" },
+  { key: "absentToday", label: "Absent Today", caption: "Not checked in yet", icon: UserX, href: "/hr/attendance", accent: "danger" },
+  { key: "lateToday", label: "Late Today", caption: "Arrived after start time", icon: Clock3, href: "/hr/attendance", accent: "gold" },
+  { key: "pendingApplications", label: "Pending Applications", caption: "Waiting for review", icon: ClipboardList, href: "/hr/applications", accent: "gold" },
+  { key: "activeBootcamps", label: "Active Bootcamps", caption: "Programs running", icon: BookOpen, href: "/hr/bootcamps", accent: "emerald" },
+  { key: "activeBatches", label: "Active Batches", caption: "Cohorts in session", icon: Layers, href: "/hr/batches", accent: "mint" },
+  { key: "assignmentsPublished", label: "Assignments Published", caption: "Shared with students", icon: FileText, href: "/hr/assignments", accent: "mint" },
+  { key: "certificatesIssued", label: "Certificates Issued", caption: "Completions awarded", icon: Award, href: "/hr/certificates", accent: "gold" },
+];
+
+function OverviewSkeleton() {
+  return (
+    <div className="space-y-6 sm:space-y-8" role="status" aria-label="Loading HR overview">
+      <div className="skeleton h-64 rounded-3xl sm:h-72" />
+      <div>
+        <div className="skeleton mb-4 h-8 w-64 max-w-full" />
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
+          {Array.from({ length: 12 }).map((_, i) => <div key={i} className="skeleton h-36 rounded-3xl" />)}
+        </div>
+      </div>
+      <div className="skeleton h-96 rounded-3xl" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="skeleton h-72 rounded-3xl" />
+        <div className="skeleton h-72 rounded-3xl" />
+      </div>
+      <span className="sr-only">Loading your command center…</span>
+    </div>
+  );
+}
 
 export default function HrOverview() {
-  const [stats, setStats] = useState<any>(null);
-  const [apps, setApps] = useState<any[]>([]);
-  const [roster, setRoster] = useState<any>(null);
+  const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [range, setRange] = useState<RangeKey>("today");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const hasDataRef = useRef(false);
+
+  const load = useCallback(async (r: RangeKey, f: string, t: string) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    if (hasDataRef.current) setRefreshing(true);
+    try {
+      const params = new URLSearchParams({ range: r });
+      if (r === "custom") { params.set("from", f); params.set("to", t); }
+      const res = await fetch(`/api/hr/overview?${params.toString()}`, {
+        credentials: "include",
+        signal: controller.signal,
+        headers: { Accept: "application/json" },
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json || json.success === false) {
+        throw new Error(
+          (json && typeof json.error === "string" && json.error) ||
+          `Could not load the HR overview (HTTP ${res.status}).`,
+        );
+      }
+      const payload = (json.data ?? json) as OverviewData;
+      if (!payload || typeof payload !== "object") throw new Error("The overview response was empty.");
+      setData(payload);
+      hasDataRef.current = true;
+      setError("");
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      setError(e instanceof Error ? e.message : "Could not load the HR overview.");
+    } finally {
+      if (!controller.signal.aborted) { setLoading(false); setRefreshing(false); }
+    }
+  }, []);
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/stats", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/applications", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/attendance/roster", { credentials: "include" }).then((r) => r.json()),
-    ]).then(([s, a, r]) => { if (!s.success) throw new Error(s.error || "Could not load overview stats"); setStats(s.data); setApps((a.data?.items || []).slice(0, 6)); setRoster(r.data); }).catch((e) => setError(e.message || "Could not load overview")).finally(() => setLoading(false));
-  }, [reloadKey]);
+    if (range === "custom" && (!from || !to)) return; // wait for both dates
+    void load(range, from, to); // eslint-disable-line react-hooks/set-state-in-effect -- data fetch syncs UI with the API
+  }, [range, from, to, reloadKey, load]);
 
-  if (loading) return <div className="space-y-6"><div className="skeleton h-20 w-72" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <div key={i} className="skeleton h-32" />)}</div><div className="skeleton h-72" /></div>;
-  if (!stats) return <ResourceError error={error || "Overview data unavailable."} onRetry={() => { setLoading(true); setError(""); setReloadKey((k) => k + 1); }} />;
-  const t = stats?.totals || {};
-  const cards = [
-    { label: "Students", value: t.students ?? 0, icon: Users, tone: "bg-[#075B49]/10 text-[#075B49] dark:text-[#7FC1EA]", href: "/hr/users" },
-    { label: "Present Today", value: stats?.todayAttendance?.present ?? 0, icon: UserCheck, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", href: "/hr/attendance" },
-    { label: "Late Today", value: stats?.todayAttendance?.late ?? 0, icon: Clock3, tone: "bg-[#F5C45E]/18 text-[#96600F] dark:text-[#F8D488]", href: "/hr/attendance" },
-    { label: "Absent Today", value: stats?.todayAttendance?.absent ?? 0, icon: UserX, tone: "bg-[#DC4545]/12 text-[#B42323] dark:text-[#F3B4B4]", href: "/hr/attendance" },
-    { label: "Mentors", value: t.mentors ?? 0, icon: GraduationCap, tone: "bg-[#F5C45E]/18 text-[#96600F] dark:text-[#F8D488]", href: "/hr/users" },
-    { label: "Staff", value: t.staff ?? 0, icon: UserPlus, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", href: "/hr/users" },
-    { label: "Bootcamps", value: t.bootcamps ?? 0, icon: BookOpen, tone: "bg-[#08745B]/12 text-[#075B49] dark:text-[#7FC1EA]", href: "/hr/bootcamps" },
-    { label: "Batches", value: t.batches ?? 0, icon: Layers, tone: "bg-[#0879D5]/14 text-[#065E9E] dark:text-[#BFE0F5]", href: "/hr/batches" },
-    { label: "Applications", value: t.applications ?? 0, icon: ClipboardList, tone: "bg-[#F5C45E]/18 text-[#96600F] dark:text-[#F8D488]", href: "/hr/applications" },
-    { label: "Enrollments", value: t.enrollments ?? 0, icon: FileText, tone: "bg-[#0879D5]/18 text-[#075B49] dark:text-[#8fc0ee]", href: "/hr/batches" },
-    { label: "Certificates", value: t.certificates ?? 0, icon: Award, tone: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", href: "/hr/certificates" },
-  ];
-  const pieData = Object.entries(stats?.statusDist || {}).map(([name, value]) => ({ name: name.replace(/_/g, " "), value: Number(value) }));
-  const barData = Object.entries(stats?.monthlyEnrollments || {}).map(([name, value]) => ({ name, value: Number(value) }));
-  const quickActions = [
-    { href: "/hr/users", label: "Manage users", desc: "Create accounts & roles", icon: Users },
-    { href: "/hr/applications", label: "Review applications", desc: "Move applicants forward", icon: ClipboardList },
-    { href: "/hr/attendance", label: "Attendance policy", desc: "Shift, GPS & corrections", icon: CalendarCheck },
-    { href: "/hr/certificates", label: "Certificates", desc: "Issue and verify", icon: Award },
-    { href: "/hr/bootcamps", label: "Bootcamps", desc: "Publish programs", icon: BookOpen },
-    { href: "/hr/reports", label: "Reports", desc: "Live platform data", icon: ShieldCheck },
-  ];
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const retry = useCallback(() => {
+    setError("");
+    if (!hasDataRef.current) setLoading(true);
+    setReloadKey((k) => k + 1);
+  }, []);
+
+  if (loading && !data) return <OverviewSkeleton />;
+  if (!data) {
+    return (
+      <div className="space-y-6">
+        <ResourceError error={error || "Overview data is unavailable right now."} onRetry={retry} />
+      </div>
+    );
+  }
+
+  const kpis = data.kpis ?? {};
 
   return (
-    <div className="space-y-6 sm:space-y-7">
-      <ResourceError error={error} onRetry={() => { setLoading(true); setError(""); setReloadKey((k) => k + 1); }} />
-      <div className="dash-hero relative overflow-hidden rounded-[1.85rem] p-5 text-white shadow-[0_30px_70px_-30px_rgba(6,78,59,0.75)] sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#F5C45E]/30 blur-3xl animate-blob" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-0 bg-grid opacity-15" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-0 bg-dots opacity-20" aria-hidden="true" />
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="dash-chip"><Sparkles className="h-3.5 w-3.5 text-[#F8D488]" /> HR Command Center</span>
-            <h2 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-[-0.03em] sm:text-[2.35rem]">Platform overview</h2>
-            <p className="mt-2 max-w-xl text-sm text-white/80">A live snapshot of people, academics and operations. Every number comes from the database.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/hr/users?new=1" className="btn btn-white btn-sm group"><UserPlus className="h-4 w-4" /> New user</Link>
-            <Link href="/hr/bootcamps" className="btn btn-outline-light btn-sm"><BookOpen className="h-4 w-4" /> Edit program</Link>
-          </div>
-        </div>
-      </div>
+    <div className="min-w-0 space-y-8 sm:space-y-10">
+      {error && <ResourceError error={`Could not refresh: ${error} Showing the last loaded data.`} onRetry={retry} />}
 
-      <StaggerGroup className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4" stagger={0.06}>
-        {cards.map((c) => (
-          <StaggerItem key={c.label} className="h-full">
-            <Link href={c.href} className="card card-hover group relative flex h-full flex-col overflow-hidden p-4 sm:p-5">
-              <span className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-royal via-royal/60 to-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
-              <span className={`flex h-11 w-11 items-center justify-center rounded-xl shadow-sm ring-1 ring-black/5 ${c.tone} transition-transform duration-300 group-hover:scale-110`}><c.icon className="h-5 w-5" /></span>
-              <p className="mt-4 font-display text-[1.9rem] font-extrabold leading-none tracking-tight text-primary"><CountUp value={c.value} /></p>
-              <p className="mt-1.5 text-xs font-semibold text-muted sm:text-[13px]">{c.label}</p>
-            </Link>
-          </StaggerItem>
-        ))}
-      </StaggerGroup>
+      {/* 1 · Welcome hero */}
+      <Reveal y={18}><Hero data={data} /></Reveal>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Reveal className="lg:col-span-2">
-          <div className="card h-full p-5 sm:p-6">
-            <div className="mb-4">
-              <h3 className="font-display text-[16px] font-bold text-primary">Monthly enrollments</h3>
-              <p className="text-xs text-muted">Enrollments created per month.</p>
-            </div>
-            <div className="h-64">
-              {barData.length === 0 ? <div className="flex h-full items-center justify-center text-sm text-muted">No enrollment data yet.</div> : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={barData} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
-                    <Tooltip cursor={{ fill: "color-mix(in srgb, var(--color-royal) 8%, transparent)" }} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12, fontSize: 12, color: "var(--color-primary)" }} />
-                    <Bar dataKey="value" fill="#08745B" radius={[8, 8, 0, 0]} maxBarSize={46} animationDuration={900} />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-          </div>
-        </Reveal>
+      {/* 2 · KPI snapshot */}
+      <section aria-label="Your platform at a glance">
+        <SectionHeader
+          eyebrow="Overview"
+          title="Your Platform at a Glance"
+          subtitle="A live snapshot of your bootcamp ecosystem."
+        />
+        <StaggerGroup className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4" stagger={0.045}>
+          {KPI_DEFS.map((k) => (
+            <StaggerItem key={k.key} className="h-full">
+              <StatCard
+                label={k.label}
+                value={hasNum(kpis[k.key]) ? num(kpis[k.key]) : null}
+                caption={k.caption}
+                icon={k.icon}
+                href={k.href}
+                accent={k.accent}
+              />
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
+      </section>
 
-        <Reveal delay={0.08}>
-          <div className="card flex h-full flex-col p-5 sm:p-6">
-            <div className="mb-2">
-              <h3 className="font-display text-[16px] font-bold text-primary">Attendance rate</h3>
-              <p className="text-xs text-muted">Last 7 days · present share</p>
-            </div>
-            <div className="flex flex-1 flex-col items-center justify-center py-4">
-              <div className="relative flex h-40 w-40 items-center justify-center rounded-full" style={{ background: `conic-gradient(#08745B ${stats?.attendanceRate ?? 0}%, var(--color-light-blue) 0)` }}>
-                <div className="flex h-[7.7rem] w-[7.7rem] flex-col items-center justify-center rounded-full bg-card shadow-inner">
-                  <span className="font-display text-3xl font-extrabold text-primary"><CountUp value={stats?.attendanceRate ?? 0} suffix="%" /></span>
-                  <span className="text-xs text-muted">present</span>
-                </div>
-              </div>
-              <Link href="/hr/attendance" className="btn btn-secondary btn-sm mt-5"><CalendarCheck className="h-4 w-4" /> Open attendance</Link>
-            </div>
-          </div>
-        </Reveal>
-      </div>
+      {/* 3 · Attendance intelligence */}
+      <AttendanceSection
+        attendance={data.attendance}
+        range={range}
+        onRange={setRange}
+        from={from}
+        to={to}
+        onFrom={setFrom}
+        onTo={setTo}
+        refreshing={refreshing}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Reveal>
-          <div className="card h-full p-5 sm:p-6">
-            <div className="mb-4">
-              <h3 className="font-display text-[16px] font-bold text-primary">Application status</h3>
-              <p className="text-xs text-muted">Distribution of all applications.</p>
-            </div>
-            <div className="h-60">
-              {pieData.length === 0 ? <div className="flex h-full items-center justify-center text-sm text-muted">No applications yet.</div> : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={pieData} dataKey="value" nameKey="name" outerRadius={84} innerRadius={48} paddingAngle={3} animationDuration={900}>
-                      {pieData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} stroke="var(--color-card)" strokeWidth={2} />)}
-                    </Pie>
-                    <Tooltip contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12, fontSize: 12, color: "var(--color-primary)" }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-            {pieData.length > 0 && (
-              <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-muted">
-                {pieData.map((p, i) => <span key={p.name} className="inline-flex items-center gap-1.5 capitalize"><span className="h-2 w-2 rounded-full" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />{p.name} ({p.value})</span>)}
-              </div>
-            )}
-          </div>
-        </Reveal>
+      {/* 4 · People & community */}
+      <PeopleSection people={data.people} />
 
-        <Reveal delay={0.08}>
-          <div className="card h-full p-5 sm:p-6">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="font-display text-[16px] font-bold text-primary">Recent applications</h3>
-                <p className="text-xs text-muted">Latest submissions.</p>
-              </div>
-              <Link href="/hr/applications" className="text-sm font-semibold text-royal-dark hover:underline dark:text-royal">View all</Link>
-            </div>
-            {apps.length === 0 ? <p className="py-8 text-center text-sm text-muted">No applications yet.</p> : (
-              <div className="space-y-1">
-                {apps.map((a) => (
-                  <div key={a._id} className="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 transition hover:bg-light-blue/50">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-primary">{a.applicantName}</p>
-                      <p className="truncate text-xs text-muted">{a.applicantEmail} · {a.reference}</p>
-                    </div>
-                    <Badge status={a.status}>{a.status.replace(/_/g, " ")}</Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </Reveal>
-      </div>
+      {/* 5 · Academic performance */}
+      <AcademicSection academic={data.academic} />
 
-      <Reveal>
-        <div className="card p-5 sm:p-6">
-          <h3 className="font-display text-[16px] font-bold text-primary">Quick actions</h3>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {quickActions.map((q) => (
-              <Link key={q.href} href={q.href} className="group flex items-center gap-3 rounded-2xl border border-border bg-bg/40 p-3.5 transition hover:border-royal/40 hover:bg-light-blue/50">
-                <span className="icon-tile h-10 w-10 rounded-xl transition-colors group-hover:bg-royal group-hover:text-white"><q.icon className="h-4.5 w-4.5" /></span>
-                <div className="min-w-0 flex-1"><p className="text-sm font-bold text-primary">{q.label}</p><p className="truncate text-xs text-muted">{q.desc}</p></div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </Reveal>
+      {/* 6 · Bootcamp spotlight */}
+      <SpotlightSection academic={data.academic} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Reveal>
-          <div className="card h-full p-5 sm:p-6">
-            <div className="flex items-center gap-2.5">
-              <span className="icon-tile h-10 w-10 rounded-xl"><QrCode className="h-5 w-5" /></span>
-              <div><h3 className="font-display text-[16px] font-bold text-primary">Dynamic QR attendance</h3><p className="text-xs text-muted">Users show a 45-second one-time QR. HR scans it with the laptop camera.</p></div>
-            </div>
-            <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-bg/40 px-6 py-8 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-light-blue text-royal"><QrCode className="h-7 w-7" /></span>
-              <p className="max-w-xs text-xs leading-relaxed text-muted">Open the HR QR Scanner, press <strong className="text-primary">Start Scanner</strong> and hold the user&apos;s QR in front of the camera. Each code is one-time and verified on the server.</p>
-              <Link href="/hr/attendance?tab=scanner" className="btn btn-primary btn-sm"><QrCode className="h-4 w-4" /> Open QR Scanner</Link>
-            </div>
-          </div>
-        </Reveal>
+      {/* 7 · What's happening + 8 · Needs your attention */}
+      <ActivityAttentionSection activity={data.activity} attention={data.attention} />
 
-        <Reveal delay={0.08}>
-          <div className="card h-full p-5 sm:p-6">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="font-display text-[16px] font-bold text-primary">Absent today</h3>
-                <p className="text-xs text-muted">Students who have not checked in yet.</p>
-              </div>
-              <span className="rounded-full bg-[#DC4545]/12 px-3 py-1 text-xs font-bold text-[#B42323]">{roster?.absentCount ?? 0}</span>
-            </div>
-            <div className="max-h-72 space-y-1 overflow-y-auto">
-              {(roster?.absent || []).length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted">Everyone has checked in.</p>
-              ) : (roster.absent).map((a: any) => (
-                <div key={a.student.id} className="flex items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-light-blue/50">
-                  {a.student.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.student.avatarUrl} alt="" className="h-9 w-9 rounded-xl object-cover" />
-                  ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#DC4545]/20 to-[#F5C45E]/20 font-display text-xs font-extrabold text-[#B42323]">{a.student.name?.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-primary">{a.student.name}</p>
-                    <p className="truncate text-xs text-muted">{a.student.email}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-      </div>
+      {/* 9 · Quick action command panel */}
+      <CommandPanel />
+
+      {/* 10 · System health & security */}
+      <SystemSection system={data.system} generatedAt={data.generatedAt} />
     </div>
   );
 }

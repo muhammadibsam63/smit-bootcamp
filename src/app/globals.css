@@ -2,46 +2,73 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* SMIT BOOTCAMP — Premium Emerald design system
-   Deep Emerald #075B49 · Dark Forest #08745B · Mint #B9E5D5 · Ivory #F7F7F2
-   Gold #F5C45E · Royal accent #0879D5 · Charcoal #26332E */
+/* SMIT BOOTCAMP — Premium Emerald + Ivory + Gold design system
+   Deep Emerald #075443 · Primary Emerald #087A60 · Forest #126B50
+   Soft Mint #DDEFE7 · Pale Mint #EDF6F0 · Ivory #F7F7F1 · White #FFFFFF
+   Premium Gold #E5B94F · Soft Gold #F2D58A · Charcoal #26342F
+   Secondary #74817B · Border #E4EAE5 */
 :root {
-  --color-emerald: #0B896B;
-  --color-fresh-emerald: #0B896B;
-  --color-soft-emerald: #08745B;
-  --color-deep-emerald: #075B49;
-  --color-pale-mint: #E7F4ED;
-  --color-light-mint: #B9E5D5;
-  --color-soft-gold: #F5C45E;
-  --color-forest: #08745B;
-  --color-mint: #B9E5D5;
-  --color-mint-soft: #E7F4ED;
-  --color-ivory: #F7F7F2;
-  --color-gold: #F5C45E;
-  --color-royal-accent: #0879D5;
-  --color-charcoal: #26332E;
-  /* Semantic tokens (legacy names kept so every page inherits the new theme) */
-  --color-royal: #0B896B;
-  --color-royal-dark: #08745B;
-  --color-primary: #08745B;
-  --color-accent: #F5C45E;
-  --color-accent-dark: #D9A62E;
-  --color-light-blue: #E7F4ED;
-  --color-success: #16A36A;
-  --color-bg: #F7F7F2;
-  --color-card: #ffffff;
-  --color-text: #26332E;
-  --color-muted: #68766F;
-  --color-border: #DDE7E0;
+  /* Exact palette */
+  --color-deep-emerald: #075443;
+  --color-primary-emerald: #087A60;
+  --color-forest: #126B50;
+  --color-soft-mint: #DDEFE7;
+  --color-pale-mint: #EDF6F0;
+  --color-ivory: #F7F7F1;
+  --color-white: #FFFFFF;
+  --color-premium-gold: #E5B94F;
+  --color-soft-gold: #F2D58A;
+  --color-charcoal: #26342F;
+  --color-secondary: #74817B;
+  --color-border: #E4EAE5;
+  /* Palette aliases (older names used across pages) */
+  --color-emerald: #087A60;
+  --color-fresh-emerald: #087A60;
+  --color-soft-emerald: #126B50;
+  --color-light-mint: #DDEFE7;
+  --color-mint: #DDEFE7;
+  --color-mint-soft: #EDF6F0;
+  --color-gold: #E5B94F;
+  --color-royal-accent: #087A60;
+  /* Semantic tokens (legacy names kept so every page inherits the theme).
+     Ivory page background, white cards, balanced medium emerald actions. */
+  --color-royal: #087A60;
+  --color-royal-dark: #075443;
+  --color-primary: #075443;
+  --color-accent: #E5B94F;
+  /* Darker gold derived from the palette for readable gold text on light surfaces */
+  --color-accent-dark: color-mix(in srgb, #E5B94F 68%, #26342F);
+  --color-light-blue: #EDF6F0;
+  --color-success: #087A60;
+  --color-bg: #F7F7F1;
+  --color-card: #FFFFFF;
+  --color-text: #26342F;
+  --color-muted: #74817B;
   --color-danger: #DC4545;
-  --color-warning: #E6A23C;
-  --color-white: #ffffff;
-  --color-ink: #26332E;
-  --shadow-card: 0 1px 2px rgba(7, 91, 73, 0.04), 0 10px 28px -16px rgba(8, 116, 91, 0.18);
-  --shadow-hover: 0 4px 10px rgba(7, 91, 73, 0.06), 0 22px 46px -20px rgba(8, 116, 91, 0.32);
-  --shadow-pop: 0 24px 60px -22px rgba(7, 91, 73, 0.4);
-  --gradient-brand: linear-gradient(135deg, #075B49 0%, #08745B 55%, #0B896B 100%);
-  --gradient-soft: linear-gradient(160deg, #F7F7F2 0%, #E7F4ED 60%, #ffffff 100%);
+  --color-warning: color-mix(in srgb, #E5B94F 78%, #26342F);
+  --color-ink: #26342F;
+  --shadow-card: 0 1px 2px rgba(7, 84, 67, 0.04), 0 10px 28px -16px rgba(8, 122, 96, 0.18);
+  --shadow-hover: 0 4px 10px rgba(7, 84, 67, 0.06), 0 22px 46px -20px rgba(8, 122, 96, 0.32);
+  --shadow-pop: 0 24px 60px -22px rgba(7, 84, 67, 0.4);
+  --gradient-brand: linear-gradient(135deg, #075443 0%, #126B50 55%, #087A60 100%);
+  --gradient-soft: linear-gradient(160deg, #F7F7F1 0%, #EDF6F0 60%, #FFFFFF 100%);
+}
+
+/* Dark mode: same emerald/gold family, deep surfaces with ivory text */
+.dark {
+  --color-bg: color-mix(in srgb, #075443 32%, #26342F);
+  --color-card: color-mix(in srgb, #075443 22%, #26342F);
+  --color-text: #F7F7F1;
+  --color-ink: #F7F7F1;
+  --color-primary: #DDEFE7;
+  --color-royal: color-mix(in srgb, #087A60 55%, #DDEFE7);
+  --color-royal-dark: #DDEFE7;
+  --color-muted: color-mix(in srgb, #74817B 45%, #DDEFE7);
+  --color-secondary: color-mix(in srgb, #74817B 45%, #DDEFE7);
+  --color-border: color-mix(in srgb, #E4EAE5 18%, transparent);
+  --color-light-blue: color-mix(in srgb, #126B50 55%, #26342F);
+  --color-accent-dark: #F2D58A;
+  --gradient-soft: linear-gradient(160deg, color-mix(in srgb, #075443 32%, #26342F) 0%, color-mix(in srgb, #126B50 45%, #26342F) 60%, color-mix(in srgb, #075443 22%, #26342F) 100%);
 }
 
 
@@ -61,11 +88,18 @@
   --color-danger: var(--color-danger);
   --color-warning: var(--color-warning);
   --color-emerald: var(--color-emerald);
+  --color-deep-emerald: var(--color-deep-emerald);
+  --color-primary-emerald: var(--color-primary-emerald);
   --color-forest: var(--color-forest);
+  --color-soft-mint: var(--color-soft-mint);
+  --color-pale-mint: var(--color-pale-mint);
   --color-mint: var(--color-mint);
   --color-ivory: var(--color-ivory);
   --color-gold: var(--color-gold);
+  --color-premium-gold: var(--color-premium-gold);
+  --color-soft-gold: var(--color-soft-gold);
   --color-charcoal: var(--color-charcoal);
+  --color-secondary: var(--color-secondary);
   --font-sans: var(--font-inter), var(--font-geist-sans), system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -76,7 +110,7 @@
 html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 
 body {
-  background: radial-gradient(1200px 600px at 50% -10%, rgba(8, 116, 91, 0.07), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(245, 196, 94, 0.05), transparent 55%), var(--color-bg);
+  background: radial-gradient(1200px 600px at 50% -10%, rgba(8, 122, 96, 0.07), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(229, 185, 79, 0.05), transparent 55%), var(--color-bg);
   background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-inter), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
@@ -90,7 +124,7 @@ h1, h2, h3, h4, h5, .font-display {
   letter-spacing: -0.02em;
 }
 
-::selection { background: rgba(8, 116, 91, 0.22); }
+::selection { background: rgba(8, 122, 96, 0.22); }
 
 :focus-visible {
   outline: 2px solid var(--color-royal);
@@ -112,7 +146,7 @@ h1, h2, h3, h4, h5, .font-display {
   @media (min-width: 768px) { .container-page { padding: 0 2rem; } }
 
   .card {
-    background: linear-gradient(180deg, #ffffff 0%, #FDFDF9 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #F7F7F1 100%);
     border: 1px solid color-mix(in srgb, var(--color-border) 88%, #ffffff);
     border-radius: 1.5rem;
     box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -138,27 +172,27 @@ h1, h2, h3, h4, h5, .font-display {
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-primary {
     position: relative; overflow: hidden;
-    background: linear-gradient(135deg, #0B896B 0%, #08745B 100%);
+    background: linear-gradient(135deg, #087A60 0%, #126B50 100%);
     background-size: 160% 160%; background-position: 0% 50%;
-    color: #fff; box-shadow: 0 12px 26px -12px rgba(8, 116, 91, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    color: #fff; box-shadow: 0 12px 26px -12px rgba(8, 122, 96, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
   .btn-primary::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
     transform: translateX(-120%); transition: transform 0.6s ease;
   }
-  .btn-primary:hover:not(:disabled) { background-position: 100% 50%; box-shadow: 0 16px 32px -12px rgba(8, 116, 91, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+  .btn-primary:hover:not(:disabled) { background-position: 100% 50%; box-shadow: 0 16px 32px -12px rgba(8, 122, 96, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
   .btn-primary:hover:not(:disabled)::after { transform: translateX(120%); }
-  .btn-secondary { background: var(--color-card); color: var(--color-royal-dark); border-color: color-mix(in srgb, var(--color-royal) 26%, var(--color-border)); box-shadow: 0 6px 16px -12px rgba(7, 91, 73, 0.35); }
-  .btn-secondary:hover:not(:disabled) { background: var(--color-light-blue); border-color: color-mix(in srgb, var(--color-royal) 48%, var(--color-border)); transform: translateY(-1px); box-shadow: 0 10px 22px -14px rgba(8, 116, 91, 0.6); }
+  .btn-secondary { background: var(--color-card); color: var(--color-royal-dark); border-color: color-mix(in srgb, var(--color-royal) 26%, var(--color-border)); box-shadow: 0 6px 16px -12px rgba(7, 84, 67, 0.35); }
+  .btn-secondary:hover:not(:disabled) { background: var(--color-light-blue); border-color: color-mix(in srgb, var(--color-royal) 48%, var(--color-border)); transform: translateY(-1px); box-shadow: 0 10px 22px -14px rgba(8, 122, 96, 0.6); }
   .btn-danger { background: var(--color-danger); color: #fff; }
   .btn-danger:hover:not(:disabled) { filter: brightness(1.05); }
   .btn-ghost { background: transparent; color: var(--color-primary); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-light-blue); }
-  .btn-accent { background: linear-gradient(135deg, #F5C45E, #F8D488); color: #075B49; box-shadow: 0 12px 24px -12px rgba(201, 143, 54, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-  .btn-accent:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); box-shadow: 0 16px 30px -12px rgba(201, 143, 54, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
-  .btn-white { background: #fff; color: #08745B; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35); }
-  .btn-white:hover:not(:disabled) { background: #EFF6F1; transform: translateY(-1px); }
+  .btn-accent { background: linear-gradient(135deg, #E5B94F, #F2D58A); color: #075443; box-shadow: 0 12px 24px -12px rgba(229, 185, 79, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .btn-accent:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); box-shadow: 0 16px 30px -12px rgba(229, 185, 79, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  .btn-white { background: #fff; color: #126B50; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35); }
+  .btn-white:hover:not(:disabled) { background: #EDF6F0; transform: translateY(-1px); }
   .btn-outline-light { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.32); }
   .btn-outline-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
   .btn-sm { padding: 0.42rem 0.85rem; font-size: 0.8rem; border-radius: 0.65rem; }
@@ -171,7 +205,7 @@ h1, h2, h3, h4, h5, .font-display {
   }
   .input::placeholder { color: color-mix(in srgb, var(--color-muted) 72%, transparent); }
   .input:hover { border-color: color-mix(in srgb, var(--color-royal) 35%, var(--color-border)); }
-  .input:focus { outline: none; border-color: var(--color-royal); box-shadow: 0 0 0 4px rgba(8, 116, 91, 0.15); background: var(--color-card); }
+  .input:focus { outline: none; border-color: var(--color-royal); box-shadow: 0 0 0 4px rgba(8, 122, 96, 0.15); background: var(--color-card); }
   select.input { appearance: auto; }
 
   .label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-primary); }
@@ -211,16 +245,16 @@ h1, h2, h3, h4, h5, .font-display {
     color: var(--color-royal-dark);
     background: color-mix(in srgb, var(--color-light-blue) 70%, #ffffff);
     border: 1px solid color-mix(in srgb, var(--color-royal) 14%, transparent);
-    box-shadow: 0 6px 16px -12px rgba(8, 116, 91, 0.5);
+    box-shadow: 0 6px 16px -12px rgba(8, 122, 96, 0.5);
   }
 
   .gradient-text {
-    background: linear-gradient(115deg, #075B49 0%, #08745B 45%, #0B896B 100%);
+    background: linear-gradient(115deg, #075443 0%, #126B50 45%, #087A60 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
   .gradient-text-vivid {
-    background: linear-gradient(100deg, #08745B 0%, #0B896B 38%, #16A36A 62%, #08745B 100%);
+    background: linear-gradient(100deg, #126B50 0%, #087A60 38%, #087A60 62%, #126B50 100%);
     background-size: 200% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: gradient-pan 8s ease-in-out infinite;
@@ -228,10 +262,10 @@ h1, h2, h3, h4, h5, .font-display {
 
   .hero-glow {
     background:
-      radial-gradient(55% 60% at 12% 8%, rgba(8, 116, 91, 0.18), transparent 70%),
-      radial-gradient(45% 50% at 92% 12%, rgba(245, 196, 94, 0.17), transparent 70%),
-      radial-gradient(50% 55% at 70% 95%, rgba(8, 116, 91, 0.10), transparent 72%),
-      linear-gradient(180deg, #FDFDF9 0%, var(--color-bg) 100%);
+      radial-gradient(55% 60% at 12% 8%, rgba(8, 122, 96, 0.18), transparent 70%),
+      radial-gradient(45% 50% at 92% 12%, rgba(229, 185, 79, 0.17), transparent 70%),
+      radial-gradient(50% 55% at 70% 95%, rgba(8, 122, 96, 0.10), transparent 72%),
+      linear-gradient(180deg, #F7F7F1 0%, var(--color-bg) 100%);
   }
 
   .bg-dots {
@@ -242,9 +276,9 @@ h1, h2, h3, h4, h5, .font-display {
 
   .panel-brand {
     background:
-      radial-gradient(60% 80% at 88% 8%, rgba(245, 196, 94, 0.28), transparent 60%),
-      radial-gradient(55% 70% at 8% 92%, rgba(8, 116, 91, 0.35), transparent 62%),
-      linear-gradient(135deg, #075B49 0%, #08745B 48%, #075B49 100%);
+      radial-gradient(60% 80% at 88% 8%, rgba(229, 185, 79, 0.28), transparent 60%),
+      radial-gradient(55% 70% at 8% 92%, rgba(8, 122, 96, 0.35), transparent 62%),
+      linear-gradient(135deg, #075443 0%, #126B50 48%, #075443 100%);
   }
 
   .bg-brand { background: var(--gradient-brand); }
@@ -266,7 +300,7 @@ h1, h2, h3, h4, h5, .font-display {
     height: 2.85rem; width: 2.85rem; border-radius: 0.95rem; flex-shrink: 0;
     background: linear-gradient(140deg, #ffffff 0%, var(--color-light-blue) 100%);
     color: var(--color-royal-dark);
-    box-shadow: 0 8px 18px -12px rgba(8, 116, 91, 0.55), inset 0 0 0 1px color-mix(in srgb, var(--color-royal) 10%, transparent);
+    box-shadow: 0 8px 18px -12px rgba(8, 122, 96, 0.55), inset 0 0 0 1px color-mix(in srgb, var(--color-royal) 10%, transparent);
   }
 
   .chip {
@@ -325,23 +359,23 @@ h1, h2, h3, h4, h5, .font-display {
 
 .dash-hero {
   background:
-    radial-gradient(60% 80% at 92% 0%, rgba(245, 196, 94, 0.28), transparent 58%),
-    radial-gradient(55% 70% at 4% 100%, rgba(185, 229, 213, 0.22), transparent 62%),
-    linear-gradient(135deg, #075B49 0%, #08745B 55%, #0B896B 100%);
+    radial-gradient(60% 80% at 92% 0%, rgba(229, 185, 79, 0.28), transparent 58%),
+    radial-gradient(55% 70% at 4% 100%, rgba(221, 239, 231, 0.22), transparent 62%),
+    linear-gradient(135deg, #075443 0%, #126B50 55%, #087A60 100%);
 }
 
 .dash-hero-mentor {
   background:
-    radial-gradient(60% 80% at 90% 0%, rgba(245, 196, 94, 0.34), transparent 58%),
-    radial-gradient(55% 70% at 4% 100%, rgba(185, 229, 213, 0.2), transparent 62%),
-    linear-gradient(135deg, #08745B 0%, #075B49 60%, #08745B 100%);
+    radial-gradient(60% 80% at 90% 0%, rgba(229, 185, 79, 0.34), transparent 58%),
+    radial-gradient(55% 70% at 4% 100%, rgba(221, 239, 231, 0.2), transparent 62%),
+    linear-gradient(135deg, #126B50 0%, #075443 60%, #126B50 100%);
 }
 
 .dash-hero-staff {
   background:
-    radial-gradient(60% 80% at 90% 0%, rgba(245, 196, 94, 0.26), transparent 58%),
-    radial-gradient(55% 70% at 4% 100%, rgba(185, 229, 213, 0.24), transparent 62%),
-    linear-gradient(135deg, #08745B 0%, #0B896B 55%, #16A36A 100%);
+    radial-gradient(60% 80% at 90% 0%, rgba(229, 185, 79, 0.26), transparent 58%),
+    radial-gradient(55% 70% at 4% 100%, rgba(221, 239, 231, 0.24), transparent 62%),
+    linear-gradient(135deg, #126B50 0%, #087A60 55%, #087A60 100%);
 }
 
 .dash-chip {
@@ -358,14 +392,14 @@ h1, h2, h3, h4, h5, .font-display {
 /* Premium emerald hero surface (homepage / auth brand panel) */
 .hero-emerald {
   background:
-    radial-gradient(55% 65% at 88% 4%, rgba(245, 196, 94, 0.16), transparent 62%),
-    radial-gradient(50% 60% at 6% 96%, rgba(185, 229, 213, 0.14), transparent 64%),
-    linear-gradient(140deg, #075B49 0%, #08745B 58%, #08745B 100%);
-  color: #F7F7F2;
+    radial-gradient(55% 65% at 88% 4%, rgba(229, 185, 79, 0.16), transparent 62%),
+    radial-gradient(50% 60% at 6% 96%, rgba(221, 239, 231, 0.14), transparent 64%),
+    linear-gradient(140deg, #075443 0%, #126B50 58%, #126B50 100%);
+  color: #F7F7F1;
 }
 .sidebar-emerald {
   background:
-    radial-gradient(70% 40% at 100% 0%, rgba(245, 196, 94, 0.10), transparent 60%),
-    linear-gradient(180deg, #08745B 0%, #075B49 130%);
-  color: #F7F7F2;
+    radial-gradient(70% 40% at 100% 0%, rgba(229, 185, 79, 0.10), transparent 60%),
+    linear-gradient(180deg, #126B50 0%, #075443 130%);
+  color: #F7F7F1;
 }
