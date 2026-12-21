@@ -1,13 +1,12 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
-import { Batch, Enrollment } from "@/lib/models/Academic";
+import { Batch, Bootcamp, Campus, Enrollment } from "@/lib/models/Academic";
 import { User } from "@/lib/models/User";
 import { getSession } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/permissions";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { audit } from "@/lib/audit";
-import { ensureCanonicalBootcamp } from "@/lib/bootcamp";
 import { isValidObjectId } from "mongoose";
 
 const updateSchema = z.object({
@@ -22,6 +21,8 @@ const updateSchema = z.object({
   capacity: z.number().int().min(1).max(1000).optional(),
   status: z.enum(["planned", "active", "completed", "archived"]).optional(),
   archive: z.boolean().optional(),
+  bootcampId: z.string().optional().or(z.literal("")),
+  campusId: z.string().nullable().optional().or(z.literal("")),
 });
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -31,7 +32,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     const { id } = await params;
     if (!isValidObjectId(id)) return fail("Not found", 404);
     await connectDB();
-    const item = await Batch.findById(id).populate("mentorIds", "name email profile").lean();
+    const item = await Batch.findById(id).populate("mentorIds", "name email profile").populate("bootcampId", "name").populate("campusId", "name").lean();
     if (!item) return fail("Not found", 404);
     if (s.role === "mentor" && !(item.mentorIds as any[]).some((m: any) => String(m._id || m) === s.id)) return fail("Forbidden", 403);
     if (s.role === "student") {
@@ -54,9 +55,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const parsed = updateSchema.safeParse(await req.json());
     if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
     await connectDB();
-    const bootcamp = await ensureCanonicalBootcamp();
-    const item = await Batch.findOne({ _id: id, bootcampId: bootcamp._id });
-    if (!item) return fail("Batch not found under Blockchain 8.0.", 404);
+    const item = await Batch.findById(id);
+    if (!item) return fail("Batch not found.", 404);
     const data = parsed.data;
 
     const set: Record<string, unknown> = {};
@@ -88,10 +88,25 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       if (data.capacity < enrolled) return fail(`Capacity cannot be lower than the ${enrolled} enrolled students.`, 400);
       set.capacity = data.capacity;
     }
+    if (data.bootcampId) {
+      if (!isValidObjectId(data.bootcampId)) return fail("Selected bootcamp is not valid.", 400);
+      const bc = await Bootcamp.findById(data.bootcampId).select("_id").lean();
+      if (!bc) return fail("Selected bootcamp does not exist.", 400);
+      set.bootcampId = bc._id;
+    }
+    if (data.campusId !== undefined) {
+      if (!data.campusId) set.campusId = null;
+      else {
+        if (!isValidObjectId(data.campusId)) return fail("Selected campus is not valid.", 400);
+        const cp = await Campus.findById(data.campusId).select("_id").lean();
+        if (!cp) return fail("Selected campus does not exist.", 400);
+        set.campusId = cp._id;
+      }
+    }
     if (data.archive) set.status = "archived";
     else if (data.status !== undefined) set.status = data.status;
 
-    const updated = await Batch.findByIdAndUpdate(item._id, { $set: set }, { returnDocument: "after" }).populate("mentorIds", "name email profile");
+    const updated = await Batch.findByIdAndUpdate(item._id, { $set: set }, { returnDocument: "after" }).populate("mentorIds", "name email profile").populate("bootcampId", "name").populate("campusId", "name");
     await audit(s, data.archive ? "batch.archived" : "batch.updated", "Batch", item._id.toString(), { fields: Object.keys(set) });
     return ok({ item: updated });
   } catch (e) {

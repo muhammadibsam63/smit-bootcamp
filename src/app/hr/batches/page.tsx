@@ -14,14 +14,17 @@ type Mentor = { _id: string; name: string; email: string };
 type Batch = {
   _id: string; name: string; code: string; description?: string; schedule?: string; shift?: string;
   startDate?: string; endDate?: string; mentorIds: Mentor[]; status: string; capacity?: number; enrolledCount?: number;
+  bootcampId?: string | { _id: string; name?: string }; campusId?: string | { _id: string; name?: string };
 };
 type StudentRow = { _id: string; name: string; email: string; status?: string; emailVerified?: boolean; currentBatchId?: string | null; profile?: { phone?: string } };
 
-const EMPTY_FORM = { name: "", code: "", description: "", schedule: "", shift: "05:00 PM – 11:00 PM", startDate: "", endDate: "", capacity: 30, status: "planned", mentorIds: [] as string[] };
+const EMPTY_FORM = { name: "", code: "", description: "", schedule: "", shift: "05:00 PM – 11:00 PM", startDate: "", endDate: "", capacity: 30, status: "planned", mentorIds: [] as string[], bootcampId: "", campusId: "" };
 
 export default function BatchesPage() {
   const [items, setItems] = useState<Batch[]>([]);
   const [mentors, setMentors] = useState<Mentor[]>([]);
+  const [bootcamps, setBootcamps] = useState<any[]>([]);
+  const [campuses, setCampuses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -65,6 +68,12 @@ export default function BatchesPage() {
   }, []);
 
   useEffect(() => { load(); loadMentors(); }, [load, loadMentors]);
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/bootcamps", { credentials: "include" }).then((r) => r.json()).catch(() => null),
+      fetch("/api/campuses", { credentials: "include" }).then((r) => r.json()).catch(() => null),
+    ]).then(([b, c]) => { setBootcamps(b?.data?.items || []); setCampuses(c?.data?.items || []); });
+  }, []);
 
   const filtered = useMemo(() => {
     return items.filter((b) => {
@@ -85,6 +94,8 @@ export default function BatchesPage() {
       startDate: b.startDate ? b.startDate.slice(0, 10) : "", endDate: b.endDate ? b.endDate.slice(0, 10) : "",
       capacity: b.capacity || 30, status: b.status === "archived" ? "archived" : b.status,
       mentorIds: (b.mentorIds || []).map((m) => m._id),
+      bootcampId: (typeof b.bootcampId === "object" ? b.bootcampId?._id : b.bootcampId) || "",
+      campusId: (typeof b.campusId === "object" ? b.campusId?._id : b.campusId) || "",
     });
     setFormError(""); setOpen(true);
   };
@@ -98,13 +109,13 @@ export default function BatchesPage() {
       schedule: form.schedule.trim(), shift: form.shift.trim(),
       startDate: form.startDate || undefined, endDate: form.endDate || undefined,
       capacity: Number(form.capacity) || undefined, status: form.status === "archived" && !editing ? "planned" : form.status,
-      mentorIds: form.mentorIds,
+      mentorIds: form.mentorIds, bootcampId: form.bootcampId || undefined, campusId: form.campusId || undefined,
     };
     try {
       const res = await fetch(editing ? `/api/batches/${editing._id}` : "/api/batches", {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" }, credentials: "include",
-        body: JSON.stringify(editing ? { ...payload, startDate: form.startDate || null, endDate: form.endDate || null } : payload),
+        body: JSON.stringify(editing ? { ...payload, campusId: form.campusId || null, startDate: form.startDate || null, endDate: form.endDate || null } : payload),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not save batch");
@@ -250,6 +261,20 @@ export default function BatchesPage() {
             <div>
               <label className="label" htmlFor="batch-code">Batch code</label>
               <Input id="batch-code" required minLength={2} placeholder="e.g. BC8-2026-01" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
+            </div>
+            <div>
+              <label className="label" htmlFor="batch-bootcamp">Bootcamp</label>
+              <Select id="batch-bootcamp" value={form.bootcampId} onChange={(e) => setForm({ ...form, bootcampId: e.target.value })}>
+                <option value="">Blockchain 8.0 (default)</option>
+                {bootcamps.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
+              </Select>
+            </div>
+            <div>
+              <label className="label" htmlFor="batch-campus">Campus</label>
+              <Select id="batch-campus" value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value })}>
+                <option value="">— None —</option>
+                {campuses.map((c) => <option key={c._id} value={c._id}>{c.name}{c.city ? ` · ${c.city}` : ""}</option>)}
+              </Select>
             </div>
             <div>
               <label className="label" htmlFor="batch-start">Start date</label>

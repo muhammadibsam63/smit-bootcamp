@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
-import { Batch, Enrollment } from "@/lib/models/Academic";
+import { Batch, Bootcamp, Campus, Enrollment } from "@/lib/models/Academic";
 import { User } from "@/lib/models/User";
 import { getSession } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -21,6 +21,8 @@ const createSchema = z.object({
   mentorIds: z.array(z.string()).max(20).optional(),
   capacity: z.number().int().min(1).max(1000).optional(),
   status: z.enum(["planned", "active", "completed", "archived"]).optional(),
+  bootcampId: z.string().optional().or(z.literal("")),
+  campusId: z.string().optional().or(z.literal("")),
 });
 
 export async function GET(req: NextRequest) {
@@ -31,7 +33,8 @@ export async function GET(req: NextRequest) {
     const bootcamp = await ensureCanonicalBootcamp();
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
-    const filter: Record<string, unknown> = { bootcampId: bootcamp._id };
+    const privileged = s.role === "hr" || hasPermission(s, "academic.manage");
+    const filter: Record<string, unknown> = privileged ? {} : { bootcampId: bootcamp._id };
     if (status) filter.status = status;
     if (s.role === "mentor") filter.mentorIds = s.id;
     if (s.role === "student") {
@@ -43,7 +46,7 @@ export async function GET(req: NextRequest) {
       filter._id = { $in: enrollments.map((e) => e.batchId) };
     }
     const [items, counts] = await Promise.all([
-      Batch.find(filter).sort({ status: 1, startDate: -1, createdAt: -1 }).limit(200).populate("mentorIds", "name email profile").lean(),
+      Batch.find(filter).sort({ status: 1, startDate: -1, createdAt: -1 }).limit(200).populate("mentorIds", "name email profile").populate("bootcampId", "name").populate("campusId", "name").lean(),
       Enrollment.aggregate([
         { $match: { status: "active" } },
         { $group: { _id: "$batchId", count: { $sum: 1 } } },
@@ -83,8 +86,23 @@ export async function POST(req: NextRequest) {
     const exists = await Batch.findOne({ code: { $regex: `^${data.code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, $options: "i" } }).lean();
     if (exists) return fail("A batch with this code already exists.", 409);
 
+    let bootcampId = bootcamp._id;
+    if (data.bootcampId) {
+      if (!isValidObjectId(data.bootcampId)) return fail("Selected bootcamp is not valid.", 400);
+      const bc = await Bootcamp.findById(data.bootcampId).select("_id").lean();
+      if (!bc) return fail("Selected bootcamp does not exist.", 400);
+      bootcampId = bc._id as any;
+    }
+    let campusId: string | undefined;
+    if (data.campusId) {
+      if (!isValidObjectId(data.campusId)) return fail("Selected campus is not valid.", 400);
+      const cp = await Campus.findById(data.campusId).select("_id").lean();
+      if (!cp) return fail("Selected campus does not exist.", 400);
+      campusId = String(cp._id);
+    }
     const item = await Batch.create({
-      bootcampId: bootcamp._id,
+      bootcampId,
+      campusId,
       name: data.name,
       code: data.code.toUpperCase(),
       description: data.description,
@@ -97,7 +115,7 @@ export async function POST(req: NextRequest) {
       status: data.status || "planned",
     });
     await audit(s, "batch.created", "Batch", item._id.toString(), { code: item.code, name: item.name });
-    const populated = await Batch.findById(item._id).populate("mentorIds", "name email profile").lean();
+    const populated = await Batch.findById(item._id).populate("mentorIds", "name email profile").populate("bootcampId", "name").populate("campusId", "name").lean();
     return ok({ item: populated, items: [populated] }, 201);
   } catch (e) {
     return handleApiError(e);
