@@ -59,12 +59,14 @@ describe("central permission service", () => {
     expect(hasPermission({ ...staff, permissions: ["attendance.qr.scan"] }, "attendance.qr.scan")).toBe(false);
     expect(hasPermission(hr, "attendance.qr.scan")).toBe(true);
     expect(hasPermission(staff, "attendance.approve")).toBe(true);
-    expect(hasPermission(staff, "users.read")).toBe(true);
+    // users.* is HR-only under role profiles, even if stored on a staff account.
+    expect(hasPermission(staff, "users.read")).toBe(false);
     expect(hasPermission(staff, "users.create")).toBe(false);
     expect(hasPermission(staff, "users.delete")).toBe(false);
   });
   it("gives legacy mentor accounts default teaching permissions only", () => {
-    expect(hasPermission(mentorLegacy, "attendance.mark")).toBe(true);
+    expect(hasPermission(mentorLegacy, "attendance.read")).toBe(true);
+    expect(hasPermission(mentorLegacy, "attendance.mark")).toBe(false);
     expect(hasPermission(mentorLegacy, "grading.manage")).toBe(true);
     expect(hasPermission(mentorLegacy, "users.create")).toBe(false);
     expect(hasPermission(mentorLegacy, "finance.manage")).toBe(false);

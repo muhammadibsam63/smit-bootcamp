@@ -18,25 +18,36 @@ export function batchLabel(b: BatchOption): string {
 }
 
 /**
- * Batches HR may assign: planned/active only. Prefer batches matching the
- * selected bootcamp; if none match (e.g. legacy batches linked to another
- * bootcamp record) fall back to all assignable batches so HR is never stuck
- * with an empty dropdown while real batches exist. Campus matches sort first.
+ * Batches HR may assign to a student: planned/active only, and ONLY batches
+ * linked to the selected bootcamp and (when selected) the selected campus.
+ *
+ * There is deliberately NO fallback to other bootcamps' batches. The old
+ * fallback let HR assign e.g. a Mobile App Dev batch to a Blockchain 8.0
+ * student, after which enrollment/QR disagreed with the student's
+ * bootcamp. When nothing matches, the UI must show create guidance
+ * (see noBatchGuidance) instead of offering a wrong batch.
+ *
+ * `fallback` is kept in the return shape for existing callers and is
+ * always false now.
  */
 export function eligibleBatches(
   batches: BatchOption[],
   bootcampId?: string,
-  campusId?: string
+  campusId?: string,
+  _opts?: { strict?: boolean }
 ): { options: BatchOption[]; fallback: boolean } {
-  const assignable = (batches || []).filter((b) => !["archived", "cancelled", "completed"].includes(b.status || ""));
-  let options = bootcampId ? assignable.filter((b) => idOf(b.bootcampId) === bootcampId) : assignable;
-  let fallback = false;
-  if (bootcampId && options.length === 0 && assignable.length > 0) {
-    options = assignable;
-    fallback = true;
-  }
-  if (campusId) {
-    options = [...options].sort((a, b) => Number(idOf(b.campusId) === campusId) - Number(idOf(a.campusId) === campusId));
-  }
-  return { options, fallback };
+  let options = (batches || []).filter((b) => b.status === "planned" || b.status === "active");
+  if (bootcampId) options = options.filter((b) => idOf(b.bootcampId) === bootcampId);
+  if (campusId) options = options.filter((b) => idOf(b.campusId) === campusId);
+  return { options, fallback: false };
+}
+
+/** Basic-English guidance shown when no batch matches the selection. */
+export function noBatchGuidance(bootcampName?: string | null, campusName?: string | null): string {
+  const bootcamp = bootcampName?.trim();
+  const campus = campusName?.trim();
+  if (bootcamp && campus) return `No batch exists for ${bootcamp} at ${campus}. Create a batch first.`;
+  if (bootcamp) return `No batch exists for ${bootcamp}. Create a batch first.`;
+  if (campus) return `No batch exists at ${campus}. Create a batch first.`;
+  return "No batch exists yet. Create a batch first.";
 }

@@ -13,7 +13,10 @@ rec("Single canonical bootcamp", bc.status === 200 && bc.json?.data?.items?.leng
 const newBc = await api("/api/bootcamps", { method: "POST", body: { name: "X", slug: "x" } });
 rec("Extra bootcamp creation blocked", newBc.status === 405, `HTTP ${newBc.status}`);
 const tag = Date.now();
-const b = await api("/api/batches", { method: "POST", body: { name: "Smoke Batch", code: `SMK-${tag}`, schedule: "Mon-Fri", shift: "05:00 PM – 11:00 PM", capacity: 5, status: "active" } });
+const campuses = await api("/api/campuses");
+const bootcampId = bc.json?.data?.items?.[0]?._id;
+const campusId = campuses.json?.data?.items?.[0]?._id || campuses.json?.data?.[0]?._id;
+const b = await api("/api/batches", { method: "POST", body: { name: "Smoke Batch", code: `SMK-${tag}`, bootcampId, campusId, schedule: "Mon-Fri", shift: "05:00 PM – 11:00 PM", capacity: 5, status: "active" } });
 rec("Create batch under Blockchain 8.0", b.status === 201 && !!b.json?.data?.item?._id, `HTTP ${b.status} ${b.json?.error || ""}`);
 const bid = b.json?.data?.item?._id;
 if (bid) {

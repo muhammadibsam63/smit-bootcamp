@@ -1,7 +1,8 @@
 import { connectDB } from "@/lib/db";
 import { Attendance } from "@/lib/models/Attendance";
 import { AttendanceEvent, QRChallenge } from "@/lib/models/AttendanceEvents";
-import { Batch, Bootcamp, Enrollment } from "@/lib/models/Academic";
+import { Batch, Bootcamp, Campus, Enrollment } from "@/lib/models/Academic";
+import { ensureStudentEnrollment } from "@/lib/enrollment-repair";
 import { User } from "@/lib/models/User";
 import { SecurityEvent } from "@/lib/models/AuditLog";
 import type { SessionUser } from "@/lib/auth/session";
@@ -72,6 +73,14 @@ export interface EligibilityFacts {
   hasBatchId?: boolean;
   /** Mentor: listed in some Batch.mentorIds, or has a batchId assigned. */
   mentorAssigned?: boolean;
+  /** Student: User.batchId is set (distinguishes "no batch" from "enrollment drift"). */
+  hasAssignedBatch?: boolean;
+  /** Student: status of the enrollment row for the assigned batch, if any. */
+  enrollmentStatus?: string | null;
+  /** Student: precise blocked reason from enrollment repair, when self-heal could not fix it. */
+  repairBlockedReason?: string | null;
+  /** Mentor: status of the assigned batch; archived/cancelled/completed cannot use QR. */
+  assignmentBatchStatus?: string | null;
 }
 
 /**
@@ -87,9 +96,16 @@ export function eligibilityError(role: string, facts: EligibilityFacts): string 
   }
   if (role === "hr") return "HR accounts do not have a personal attendance QR. HR scans other users' QR codes.";
   if (role === "student") {
-    if (!facts.hasActiveEnrollment) return "No active enrollment found. Ask HR to assign you to a batch.";
+    if (!facts.hasActiveEnrollment) {
+      if (facts.repairBlockedReason) return facts.repairBlockedReason;
+      if (facts.enrollmentStatus === "suspended") return "Your enrollment is suspended. Ask HR to reactivate your enrollment.";
+      if (facts.enrollmentStatus === "completed") return "Your enrollment is completed. Ask HR to assign you to a new batch.";
+      if (!facts.hasAssignedBatch) return "No batch is assigned to you yet. Ask HR to assign you to a batch.";
+      return "No active enrollment found. Ask HR to assign you to a batch.";
+    }
+    if (facts.batchStatus === "planned") return "Your batch has not started yet. Ask HR when your batch will become active.";
     if (facts.batchStatus !== "active") return "Your batch is not active. Ask HR to check your batch assignment.";
-    if (!facts.hasBootcamp) return "Your bootcamp was not found. Ask HR to check your batch assignment.";
+    if (!facts.hasBootcamp) return "Your batch is not linked to a bootcamp. Ask HR to check your batch.";
     return null;
   }
   if (role === "staff") {
@@ -102,6 +118,9 @@ export function eligibilityError(role: string, facts: EligibilityFacts): string 
     if (!facts.mentorAssigned && !facts.hasBatchId) {
       return "No mentor assignment found. Ask HR to assign you to a batch.";
     }
+    if (["archived", "cancelled", "completed"].includes(facts.assignmentBatchStatus || "")) {
+      return "Your assigned batch is not active. Ask HR to assign you to an active batch.";
+    }
     return null;
   }
   return "This account cannot use a personal attendance QR.";
@@ -111,11 +130,15 @@ interface ResolvedAssignment {
   error: string | null;
   batch: any | null;
   bootcamp: any | null;
+  campus: any | null;
   batchId: any | undefined;
 }
 
 /** Loads enrollment / batch / bootcamp facts for a user document and applies eligibilityError. */
-async function resolveAssignment(user: any): Promise<ResolvedAssignment> {
+async function resolveAssignment(
+  user: any,
+  opts?: { actor?: SessionUser | null; ip?: string }
+): Promise<ResolvedAssignment> {
   const facts: EligibilityFacts = {
     accountStatus: user.status,
     deletedAt: user.deletedAt ?? null,
@@ -125,14 +148,31 @@ async function resolveAssignment(user: any): Promise<ResolvedAssignment> {
   };
   let batch: any = null;
   let bootcamp: any = null;
+  let campus: any = null;
 
   if (user.role === "student") {
+    facts.hasAssignedBatch = !!user.batchId;
+    // Self-heal enrollment drift (batch assigned but enrollment missing /
+    // withdrawn) only when batch + bootcamp + campus are all valid and
+    // active. Otherwise the plan gives the precise blocked reason.
+    const repair = await ensureStudentEnrollment(user, {
+      mode: "qr_self_heal",
+      actor: opts?.actor ?? null,
+      ip: opts?.ip,
+    }).catch(() => null);
+    if (repair?.plan.action === "blocked") facts.repairBlockedReason = repair.plan.reason;
     const enrollment = await Enrollment.findOne({ studentId: user._id, status: "active" }).sort({ createdAt: -1 });
     facts.hasActiveEnrollment = !!enrollment;
+    if (!enrollment && user.batchId) {
+      const own = await Enrollment.findOne({ studentId: user._id, batchId: user.batchId }).select("status").lean();
+      facts.enrollmentStatus = (own as any)?.status ?? null;
+    }
     if (enrollment) batch = await Batch.findById(enrollment.batchId);
+    if (!batch && repair?.batch) batch = repair.batch;
     facts.batchStatus = batch ? batch.status : null;
     if (batch?.bootcampId) bootcamp = await Bootcamp.findById(batch.bootcampId);
-    facts.hasBootcamp = !!bootcamp;
+    facts.hasBootcamp = !!bootcamp && bootcamp.status !== "archived";
+    if (batch?.campusId) campus = await Campus.findById(batch.campusId).catch(() => null);
   } else if (user.role === "mentor") {
     batch = await Batch.findOne({ mentorIds: user._id }).sort({ status: 1, createdAt: -1 });
     facts.mentorAssigned = !!batch || !!user.batchId;
@@ -145,10 +185,15 @@ async function resolveAssignment(user: any): Promise<ResolvedAssignment> {
     if (bootcampId) bootcamp = await Bootcamp.findById(bootcampId);
   }
 
+  if (user.role === "mentor") facts.assignmentBatchStatus = batch ? batch.status : null;
+  if (!campus && batch?.campusId) campus = await Campus.findById(batch.campusId).catch(() => null);
+  if (!campus && user.campusId) campus = await Campus.findById(user.campusId).catch(() => null);
+
   return {
     error: eligibilityError(user.role, facts),
     batch,
     bootcamp,
+    campus,
     batchId: batch?._id || user.batchId || undefined,
   };
 }
@@ -168,6 +213,7 @@ function profileOf(user: any, assignment: ResolvedAssignment) {
     department: user.profile?.department ?? user.profile?.designation ?? null,
     batch: serializeBatch(assignment.batch),
     bootcamp: serializeBootcamp(assignment.bootcamp),
+    campus: assignment.campus ? { id: String(assignment.campus._id), name: assignment.campus.name } : null,
   };
 }
 
@@ -269,7 +315,7 @@ export async function issuePersonalQr(
   await connectDB();
   const now = opts?.now ?? new Date();
   const user = await loadUserOr404(session.id);
-  const assignment = await resolveAssignment(user);
+  const assignment = await resolveAssignment(user, { actor: session, ip: opts?.ip });
   if (assignment.error) throw new PersonalQrError(assignment.error, 403, "NOT_ELIGIBLE");
 
   const { policy } = await getPolicy();
@@ -350,6 +396,7 @@ export async function myQrData(session: SessionUser, opts?: { now?: Date }) {
 
   return {
     profile: profileOf(user, assignment),
+    eligibility: { eligible: !assignment.error, error: assignment.error },
     today: {
       ...todayOf(existing, now, policy),
       shiftLabel: `${formatHHMM(policy.shiftStart)} – ${formatHHMM(policy.shiftEnd)}`,
@@ -364,7 +411,8 @@ export async function myQrData(session: SessionUser, opts?: { now?: Date }) {
 /* HR scan: preview, then explicit confirm                             */
 /* ------------------------------------------------------------------ */
 
-function assertHr(session: SessionUser) {
+/** Exported for tests: scanning is HR-only, no permission grants it to other roles. */
+export function assertHrScanner(session: SessionUser) {
   // HR only — an attendance.qr.scan permission never grants non-HR scanning.
   if (session.role !== "hr") {
     throw new PersonalQrError("Only HR can scan attendance QR codes.", 403, "HR_ONLY_SCAN");
@@ -404,7 +452,7 @@ async function validateScan(
   ip: string | undefined,
   correlationId: string
 ): Promise<ValidatedScan> {
-  assertHr(hr);
+  assertHrScanner(hr);
   const parsedQr = parseQrPayload(payload);
   if (!parsedQr) {
     await logScanFailure(hr, "Invalid or modified QR code.", ip, correlationId);
@@ -427,7 +475,7 @@ async function validateScan(
 
   const user = await User.findById(challenge.userId);
   if (!user) return fail("User account not found.", 404, "USER_NOT_FOUND");
-  const assignment = await resolveAssignment(user);
+  const assignment = await resolveAssignment(user, { actor: hr, ip });
   if (assignment.error) return fail(assignment.error, 403, "NOT_ELIGIBLE");
 
   const { policy } = await getPolicy();

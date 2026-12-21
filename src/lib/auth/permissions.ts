@@ -1,48 +1,42 @@
 import type { SessionUser } from "./session";
 import { PERMISSION_CATALOG } from "@/lib/permissions-catalog";
+import {
+  ALL_PERMISSION_KEYS,
+  allowedCustomPermissions,
+  expandLegacyPermissions,
+  isForbiddenForNonHr,
+  profilePermissionsForRole,
+} from "@/lib/role-permissions";
 
 export { PERMISSION_CATALOG };
 
 /**
- * Central permission service. Deny-by-default for every non-HR account.
- * HR always passes. Staff, Mentor and Student only get what HR explicitly assigned.
+ * Central permission service. Role profiles live in @/lib/role-permissions
+ * and are auto-assigned on creation / role change / HR repair.
+ * HR always passes. Staff/Mentor get their profile plus any custom extras HR
+ * granted; Students get no admin keys (own-data access is role-based).
+ * `attendance.qr.scan` and `users.*` are HR-only even if stored on a non-HR
+ * account by an older version.
  */
 
-/** Legacy permission keys from earlier versions mapped to the new explicit keys. */
-const LEGACY_MAP: Record<string, string[]> = {
-  "users.manage": ["users.read", "users.create", "users.update", "users.suspend", "users.delete"],
-  "roles.manage": ["users.update"],
-  // NOTE: attendance.qr.scan is deliberately absent — personal-QR scanning is HR-only
-  // and must never be granted to Staff/Mentor/Student, legacy keys included.
-  "attendance.manage": ["attendance.read", "attendance.mark", "attendance.correct", "attendance.approve", "attendance.policy"],
-  "academic.manage": ["bootcamps.manage", "academic.manage"],
-  "finance.manage": ["finance.manage"],
-  "notifications.manage": ["notifications.manage"],
-};
-
-export const ALL_PERMISSIONS = PERMISSION_CATALOG.map((p) => p.key);
+export const ALL_PERMISSIONS = ALL_PERMISSION_KEYS;
 
 export function expandPermissions(list: string[] | undefined | null): Set<string> {
-  const out = new Set<string>();
-  (list || []).forEach((p) => {
-    out.add(p);
-    (LEGACY_MAP[p] || []).forEach((n) => out.add(n));
-  });
-  return out;
+  return expandLegacyPermissions(list);
 }
 
 export function hasPermission(user: SessionUser, perm: string): boolean {
   if (!user) return false;
   if (user.role === "hr") return true;
-  // Personal-QR scanning is HR-only: even an explicitly stored
-  // attendance.qr.scan on a non-HR account grants nothing.
-  if (perm === "attendance.qr.scan") return false;
+  if (isForbiddenForNonHr(perm)) return false;
+  if (user.role === "student") return false;
   const explicit = expandPermissions(user.permissions);
   if (explicit.has(perm)) return true;
-  // Legacy accounts created before explicit permissions existed inherit role defaults
-  // until HR customises them. Accounts created by HR always have permissionsCustomized = true.
+  // Legacy accounts created before explicit permissions existed inherit their
+  // role profile until HR repairs/customises them. Accounts created by HR
+  // always store the profile explicitly (permissionsCustomized = true).
   if (!user.permissionsCustomized && (user.permissions || []).length === 0) {
-    return defaultPermissionsForRole(user.role).includes(perm);
+    return profilePermissionsForRole(user.role).includes(perm);
   }
   return false;
 }
@@ -59,16 +53,12 @@ export function requireRole(user: SessionUser, roles: string[]): void {
   if (!roles.includes(user.role)) throw new Error("FORBIDDEN");
 }
 
-/** Permissions that make sense for a role in the admin UI. */
+/** Automatic permission profile for a role (HR = all catalog keys). */
 export function defaultPermissionsForRole(role: string): string[] {
-  if (role === "mentor") return ["attendance.read", "attendance.mark", "grading.manage", "assignments.manage"];
-  if (role === "staff") return ["admissions.manage", "academic.manage", "attendance.read", "attendance.mark", "users.read", "reports.view", "notifications.manage"];
-  return [];
+  return profilePermissionsForRole(role);
 }
 
+/** Filter a requested list down to custom extras policy allows for the role. */
 export function sanitizePermissions(role: string, perms: string[]): string[] {
-  if (role === "hr") return [];
-  const valid = new Set(ALL_PERMISSIONS);
-  // attendance.qr.scan is HR-only and is never stored on non-HR accounts.
-  return Array.from(new Set(perms.filter((p) => valid.has(p) && p !== "attendance.qr.scan")));
+  return allowedCustomPermissions(role, perms);
 }

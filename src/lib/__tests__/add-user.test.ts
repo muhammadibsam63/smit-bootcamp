@@ -70,6 +70,20 @@ describe("HR Add User", () => {
     expect(verification.deliveryId).toBe("brevo-msg-1");
   });
 
+  it("auto-assigns the role permission profile and strips HR-only keys", async () => {
+    const res = await createUser(req({
+      name: "Mentor One", email: "mentor1@example.com", role: "mentor",
+      permissions: ["attendance.qr.scan", "users.create", "reports.export"],
+    }));
+    expect(res.status).toBe(201);
+    const created = mocks.createUser.mock.calls[0][0];
+    expect(created.permissions).toEqual(expect.arrayContaining([
+      "attendance.read", "assignments.manage", "grading.manage", "reports.view", "reports.export",
+    ]));
+    expect(created.permissions).not.toContain("attendance.qr.scan");
+    expect(created.permissions.some((p: string) => p.startsWith("users."))).toBe(false);
+  });
+
   it("rejects a duplicate email + role with 409 and sends nothing", async () => {
     mocks.findOne.mockResolvedValue({ _id: "existing" });
     const res = await createUser(req({ name: "Test User", email: "dup@example.com", role: "student" }));

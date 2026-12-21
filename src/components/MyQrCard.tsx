@@ -11,15 +11,23 @@ import {
  * POST /api/attendance/qr/challenge -> { success, data: ChallengeData }
  * Errors -> { success: false, error: "precise reason" }
  */
+type NamedRef = string | { id?: string; name?: string | null; code?: string | null } | null | undefined;
 type Profile = {
   name?: string | null;
   role?: string | null;
   userCode?: string | null;
   avatarUrl?: string | null;
   department?: string | null;
-  batch?: string | null;
-  bootcamp?: string | null;
+  // Server sends { id, name } objects; older payloads sent plain strings.
+  batch?: NamedRef;
+  bootcamp?: NamedRef;
+  campus?: NamedRef;
 };
+
+function refName(v: NamedRef): string {
+  if (!v) return "";
+  return typeof v === "string" ? v : v.name || "";
+}
 type TodayInfo = {
   date?: string | null;
   status?: string | null;
@@ -91,7 +99,7 @@ function fmtDuration(minutes?: number | null) {
 
 function initials(name?: string | null) {
   const parts = (name || "").trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "?";
+  if (!parts.length) return "";
   return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
 }
 
@@ -118,16 +126,21 @@ export function MyQrCard({
 }) {
   const reduce = useReducedMotion();
   const [data, setData] = useState<ChallengeData | null>(null);
+  // Profile/today/history/monthly: present on success AND on eligibility
+  // errors. Keeping them separate from the QR payload is what stops the
+  // header collapsing to a "?" placeholder when the student is ineligible.
+  const [page, setPage] = useState<Partial<ChallengeData> | null>(null);
+  const [errorCode, setErrorCode] = useState("");
   const [qrImage, setQrImage] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [errorStatus, setErrorStatus] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [avatarBroken, setAvatarBroken] = useState(false);
   const inFlight = useRef(false);
   const mounted = useRef(true);
   const dataRef = useRef<ChallengeData | null>(null);
+  const completeRef = useRef(false);
   useEffect(() => { dataRef.current = data; }, [data]);
 
   const load = useCallback(async (manual = false) => {
@@ -138,7 +151,11 @@ export function MyQrCard({
       const res = await fetch("/api/attendance/qr/challenge", { method: "POST", credentials: "include" });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success || !json?.data?.payload) {
-        throw Object.assign(new Error(json?.error || "Could not load your QR code. Please try again."), { status: res.status });
+        throw Object.assign(new Error(json?.error || "Could not load your QR code. Please try again."), {
+          status: res.status,
+          code: json?.code || "",
+          pageData: json?.data || null,
+        });
       }
       const next = json.data as ChallengeData;
       const QRCode = (await import("qrcode")).default;
@@ -148,17 +165,19 @@ export function MyQrCard({
       });
       if (!mounted.current) return;
       setData(next);
+      setPage(next);
       setQrImage(image);
       setAvatarBroken(false);
       setError("");
-      setErrorStatus(0);
+      setErrorCode("");
       setNow(Date.now());
       onChanged?.();
     } catch (e) {
       if (!mounted.current) return;
-      const err = e as Error & { status?: number };
+      const err = e as Error & { status?: number; code?: string; pageData?: Partial<ChallengeData> | null };
       setError(err.message || "Could not load your QR code. Please try again.");
-      setErrorStatus(err.status || 0);
+      setErrorCode(err.code || "");
+      if (err.pageData) setPage(err.pageData);
     } finally {
       inFlight.current = false;
       if (mounted.current) {
@@ -185,6 +204,15 @@ export function MyQrCard({
   const expired = !!data && remaining <= 0;
 
   // Auto-refresh shortly before expiry; also catch up when the tab wakes up.
+  // If a refresh failed and the code has expired, keep retrying every 5s
+  // instead of leaving a dead QR on screen.
+  const lastAttempt = useRef(0);
+  useEffect(() => {
+    if (expired && !completeRef.current && Date.now() - lastAttempt.current > 5000) {
+      lastAttempt.current = Date.now();
+      load();
+    }
+  }, [expired, now, load]);
   useEffect(() => {
     if (!data || error) return;
     const delay = expiresMs - REFRESH_BEFORE_MS - Date.now();
@@ -199,16 +227,23 @@ export function MyQrCard({
     };
   }, [data, error, expiresMs, load]);
 
-  const profile = data?.profile;
-  const today = data?.today;
+  const profile = page?.profile ?? data?.profile;
+  const today = page?.today ?? data?.today;
   const tz = today?.timezone || TZ;
-  const checkout = (typeof data?.checkout === "object" && data.checkout) || null;
+  const checkout =
+    (typeof page?.checkout === "object" && page.checkout) ||
+    (typeof data?.checkout === "object" && data.checkout) ||
+    null;
+  // Only a real completion counts. CHECKOUT_TOO_EARLY is also HTTP 409 and
+  // must not be shown as "Attendance complete".
   const complete =
     (!!today?.checkInAt && !!today?.checkOutAt) ||
-    errorStatus === 409 ||
+    errorCode === "ATTENDANCE_COMPLETE" ||
     /attendance (is )?complete|already (checked out|completed)/i.test(error);
+  useEffect(() => { completeRef.current = complete; }, [complete]);
   const needsHr = /enrol|assign|batch|bootcamp|department|not found|no active/i.test(error) && !complete;
-  const tooEarly = /too early|eligible|available at|minimum/i.test(error) && !complete;
+  const tooEarly =
+    (errorCode === "CHECKOUT_TOO_EARLY" || /too early|eligible|available at|minimum/i.test(error)) && !complete;
   const actionLabel = data?.action === "check_out" ? "Check-out QR" : "Check-in QR";
   const statusLabel = today?.checkOutAt
     ? "Checked out"
@@ -222,9 +257,12 @@ export function MyQrCard({
       : null);
   const ttl = data?.ttlSeconds && data.ttlSeconds > 0 ? data.ttlSeconds : Math.max(remaining, 1);
   const progress = Math.min(100, Math.max(0, (remaining / ttl) * 100));
-  const history = (data?.history || []).slice(0, 10);
-  const monthly = data?.monthly;
-  const place = [profile?.bootcamp, profile?.batch].filter(Boolean).join(" · ") || profile?.department || "";
+  const history = (page?.history ?? data?.history ?? []).slice(0, 10);
+  const monthly = page?.monthly ?? data?.monthly;
+  const place =
+    [refName(profile?.bootcamp), refName(profile?.batch), refName(profile?.campus)].filter(Boolean).join(" · ") ||
+    profile?.department ||
+    "";
 
   return (
     <section id="my-qr" aria-labelledby="my-qr-heading" className="card scroll-mt-24 overflow-hidden">
@@ -257,7 +295,7 @@ export function MyQrCard({
             />
           ) : (
             <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#E7F4ED] font-display text-lg font-extrabold text-[#075B49] ring-2 ring-white/30">
-              {initials(profile?.name)}
+              {initials(profile?.name) || <QrCode className="h-6 w-6" aria-hidden="true" />}
             </span>
           )}
           <div className="min-w-0">
@@ -272,7 +310,7 @@ export function MyQrCard({
             </p>
             {place && (
               <p className="mt-1 flex items-center gap-1 truncate text-xs text-white/70">
-                {profile?.bootcamp || profile?.batch
+                {refName(profile?.bootcamp) || refName(profile?.batch)
                   ? <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   : <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                 <span className="truncate">{place}</span>
@@ -326,9 +364,10 @@ export function MyQrCard({
         {/* QR / states */}
         <div className="mt-5 flex flex-col items-center">
           {loading && !data ? (
-            <div className="flex h-60 w-60 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-border bg-bg/40 text-center" role="status">
-              <Loader2 className="h-8 w-8 text-royal motion-safe:animate-spin" aria-hidden="true" />
-              <p className="px-6 text-xs text-muted">Loading your QR code…</p>
+            <div className="flex flex-col items-center gap-3" role="status" aria-label="Loading your QR code">
+              <div className="skeleton h-60 w-60 rounded-3xl" aria-hidden="true" />
+              <div className="skeleton h-3 w-40" aria-hidden="true" />
+              <p className="text-xs text-muted">Loading your QR code…</p>
             </div>
           ) : complete ? (
             <motion.div
@@ -351,9 +390,14 @@ export function MyQrCard({
             <div className="flex w-full max-w-sm flex-col items-center rounded-3xl bg-[#DC4545]/8 px-5 py-7 text-center" role="alert">
               <AlertCircle className="h-9 w-9 text-[#DC4545]" aria-hidden="true" />
               <p className="mt-2.5 text-sm font-bold leading-snug text-primary">{error}</p>
-              {needsHr && (
+              {(needsHr || errorCode === "NOT_ELIGIBLE") && (
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                  Your QR cannot be created until this is fixed. Please contact HR and ask them to check your enrollment or assignment.
+                  Next step: contact HR and ask them to check your batch and enrollment. After HR fixes it, press Try again.
+                </p>
+              )}
+              {!needsHr && errorCode !== "NOT_ELIGIBLE" && !tooEarly && (
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                  Next step: check your internet connection, then press Try again.
                 </p>
               )}
               {tooEarly && checkout?.eligibleAt && (
@@ -364,7 +408,7 @@ export function MyQrCard({
             <div className="flex h-60 w-60 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#DC4545]/40 bg-[#DC4545]/5 px-6 text-center" role="status">
               <Timer className="h-9 w-9 text-[#DC4545]" aria-hidden="true" />
               <p className="font-display text-base font-extrabold text-primary">QR expired</p>
-              <p className="text-xs leading-relaxed text-muted">This code is no longer valid. Press Refresh to get a new one.</p>
+              <p className="text-xs leading-relaxed text-muted">This code is no longer valid. A new code is loading automatically. If it does not appear, press Refresh QR.</p>
             </div>
           ) : data && qrImage ? (
             <motion.div

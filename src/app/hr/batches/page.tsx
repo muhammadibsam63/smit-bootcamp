@@ -103,19 +103,22 @@ export default function BatchesPage() {
   const toggleMentor = (id: string) => setForm((f) => ({ ...f, mentorIds: f.mentorIds.includes(id) ? f.mentorIds.filter((x) => x !== id) : [...f.mentorIds, id] }));
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setSaving(true); setFormError("");
+    e.preventDefault();
+    if (!form.bootcampId) { setFormError("Select a bootcamp for this batch."); return; }
+    if (!form.campusId) { setFormError("Select a campus for this batch."); return; }
+    setSaving(true); setFormError("");
     const payload = {
       name: form.name.trim(), code: form.code.trim().toUpperCase(), description: form.description.trim(),
       schedule: form.schedule.trim(), shift: form.shift.trim(),
       startDate: form.startDate || undefined, endDate: form.endDate || undefined,
       capacity: Number(form.capacity) || undefined, status: form.status === "archived" && !editing ? "planned" : form.status,
-      mentorIds: form.mentorIds, bootcampId: form.bootcampId || undefined, campusId: form.campusId || undefined,
+      mentorIds: form.mentorIds, bootcampId: form.bootcampId, campusId: form.campusId,
     };
     try {
       const res = await fetch(editing ? `/api/batches/${editing._id}` : "/api/batches", {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" }, credentials: "include",
-        body: JSON.stringify(editing ? { ...payload, campusId: form.campusId || null, startDate: form.startDate || null, endDate: form.endDate || null } : payload),
+        body: JSON.stringify(editing ? { ...payload, startDate: form.startDate || null, endDate: form.endDate || null } : payload),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not save batch");
@@ -263,16 +266,16 @@ export default function BatchesPage() {
               <Input id="batch-code" required minLength={2} placeholder="e.g. BC8-2026-01" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
             </div>
             <div>
-              <label className="label" htmlFor="batch-bootcamp">Bootcamp</label>
-              <Select id="batch-bootcamp" value={form.bootcampId} onChange={(e) => setForm({ ...form, bootcampId: e.target.value })}>
-                <option value="">Blockchain 8.0 (default)</option>
+              <label className="label" htmlFor="batch-bootcamp">Bootcamp (required)</label>
+              <Select id="batch-bootcamp" required value={form.bootcampId} onChange={(e) => setForm({ ...form, bootcampId: e.target.value })}>
+                <option value="">Select bootcamp</option>
                 {bootcamps.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
               </Select>
             </div>
             <div>
-              <label className="label" htmlFor="batch-campus">Campus</label>
-              <Select id="batch-campus" value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value })}>
-                <option value="">— None —</option>
+              <label className="label" htmlFor="batch-campus">Campus (required)</label>
+              <Select id="batch-campus" required value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value })}>
+                <option value="">Select campus</option>
                 {campuses.map((c) => <option key={c._id} value={c._id}>{c.name}{c.city ? ` · ${c.city}` : ""}</option>)}
               </Select>
             </div>

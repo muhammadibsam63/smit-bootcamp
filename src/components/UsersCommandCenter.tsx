@@ -12,7 +12,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/Spinner";
 import { PERMISSION_CATALOG } from "@/lib/permissions-catalog";
-import { batchLabel, eligibleBatches } from "@/lib/batch-options";
+import { isForbiddenForNonHr, profilePermissionLabels, profilePermissionsForRole, resolvePermissionsForEdit } from "@/lib/role-permissions";
+import { batchLabel, eligibleBatches, noBatchGuidance } from "@/lib/batch-options";
 
 type Row = any;
 
@@ -105,6 +106,23 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
     return () => { cancelled = true; };
   }, [role, status, debouncedQ, sort, order, page, refreshKey]);
 
+  const [repairing, setRepairing] = useState(false);
+  const repairPermissions = async () => {
+    if (repairing) return;
+    setRepairing(true);
+    try {
+      const res = await fetch("/api/users/repair-permissions", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({}) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not repair permissions");
+      const d = json.data;
+      toast.success(d.repaired === 0
+        ? `All ${d.checked} account(s) already have the correct role permissions.`
+        : `Permissions repaired for ${d.repaired} account(s). ${d.alreadyCorrect} already correct.`);
+      reload();
+    } catch (e: any) { toast.error(e.message); }
+    setRepairing(false);
+  };
+
   const counts = data.counts || {};
   const roleCounts = counts.roles || {};
   const statusCounts = counts.statuses || {};
@@ -177,7 +195,12 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
             <h2 className="mt-3 font-display text-[1.9rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">Users &amp; Roles</h2>
             <p className="mt-2 max-w-2xl text-sm text-white/80">Create accounts, send real email verification codes, manage permissions and control every session. Only HR can manage accounts.</p>
           </div>
-          <button onClick={() => setCreateOpen(true)} className="btn btn-white btn-sm"><UserPlus className="h-4 w-4" /> New User</button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={repairPermissions} disabled={repairing} className="btn btn-white btn-sm" title="Fill missing role permissions on existing accounts and remove HR-only keys from non-HR accounts. Safe to run again.">
+              {repairing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} {repairing ? "Repairing…" : "Repair permissions"}
+            </button>
+            <button onClick={() => setCreateOpen(true)} className="btn btn-white btn-sm"><UserPlus className="h-4 w-4" /> New User</button>
+          </div>
         </div>
       </div>
 
@@ -375,7 +398,7 @@ function CreateUserModal({
   onCreated: () => void;
 }) {
   const toast = useToast();
-  const empty = { name: "", email: "", phone: "", role: "student", bootcampId: "", batchId: "", campusId: "", permissions: [] as string[] };
+  const empty = { name: "", email: "", phone: "", role: "", bootcampId: "", batchId: "", campusId: "" };
   const [form, setForm] = useState(empty);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -383,13 +406,12 @@ function CreateUserModal({
 
   useEffect(() => { if (open) { setForm(empty); setError(""); setResult(null); } }, [open]);
 
-  const togglePerm = (p: string) => setForm((f) => ({ ...f, permissions: f.permissions.includes(p) ? f.permissions.filter((x) => x !== p) : [...f.permissions, p] }));
-  const { options: filteredBatches, fallback: batchFallback } = useMemo(() => eligibleBatches(batches, form.bootcampId, form.campusId), [batches, form.bootcampId, form.campusId]);
-  const groups = useMemo(() => {
-    const out: Record<string, typeof PERMISSION_CATALOG> = {};
-    PERMISSION_CATALOG.forEach((p) => { (out[p.group] = out[p.group] || []).push(p); });
-    return out;
-  }, []);
+  // Strict: only batches matching the selected bootcamp AND campus.
+  const { options: filteredBatches } = useMemo(
+    () => eligibleBatches(batches, form.bootcampId, form.campusId, { strict: true }),
+    [batches, form.bootcampId, form.campusId]
+  );
+  const rolePermissionLabels = form.role ? profilePermissionLabels(form.role) : [];
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setError(""); setBusy(true);
@@ -443,71 +465,74 @@ function CreateUserModal({
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="cu-name">Full name *</label>
-                <input id="cu-name" className="input" required minLength={2} placeholder="e.g. Ayesha Khan" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <label className="label" htmlFor="cu-name">Full Name *</label>
+                <input id="cu-name" className="input" required minLength={2} placeholder="Enter full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </div>
               <div>
-                <label className="label" htmlFor="cu-email">Email *</label>
-                <input id="cu-email" className="input" type="email" required placeholder="Enter your email address" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                <label className="label" htmlFor="cu-email">Email Address *</label>
+                <input id="cu-email" className="input" type="email" required placeholder="Enter email address" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </div>
               <div>
-                <label className="label" htmlFor="cu-phone"><Phone className="mr-1 inline h-3.5 w-3.5" /> Phone (optional)</label>
-                <input id="cu-phone" className="input" placeholder="03xx-xxxxxxx" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                <label className="label" htmlFor="cu-phone"><Phone className="mr-1 inline h-3.5 w-3.5" /> Phone Number</label>
+                <input id="cu-phone" className="input" placeholder="Enter phone number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
               </div>
               <div className="sm:col-span-2">
-                <label className="label">Role *</label>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {["hr", "staff", "mentor", "student"].map((r) => (
-                    <button type="button" key={r} onClick={() => setForm({ ...form, role: r })} className={`rounded-xl border px-3 py-2.5 text-sm font-bold capitalize transition ${form.role === r ? "border-royal bg-light-blue text-royal-dark shadow-sm" : "border-border text-muted hover:bg-light-blue/50"}`}>{r}</button>
-                  ))}
-                </div>
+                <label className="label" htmlFor="cu-role"><ShieldCheck className="mr-1 inline h-3.5 w-3.5" /> Role *</label>
+                <select id="cu-role" className="input" required value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                  <option value="">Select account role</option>
+                  <option value="hr">HR</option>
+                  <option value="staff">Staff</option>
+                  <option value="mentor">Mentor</option>
+                  <option value="student">Student</option>
+                </select>
+                {form.role && (
+                  <div className="mt-2 rounded-xl border border-[#BFE3D6] bg-[#E9F6F1] px-3.5 py-3 dark:border-[#08745B]/40 dark:bg-[#08745B]/10" aria-live="polite">
+                    <p className="text-xs font-bold text-[#075B49] dark:text-[#7FD1B9]">
+                      <ShieldCheck className="mr-1 inline h-3.5 w-3.5" />
+                      Permissions are assigned automatically for this role:
+                    </p>
+                    {form.role === "hr" ? (
+                      <p className="mt-1.5 text-xs text-muted">Full access — all permissions, including scanning QR codes and managing users.</p>
+                    ) : form.role === "student" ? (
+                      <p className="mt-1.5 text-xs text-muted">No admin permissions. Students can only see their own attendance, assignments and results.</p>
+                    ) : (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {rolePermissionLabels.map((label) => (
+                          <span key={label} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#075B49] ring-1 ring-[#BFE3D6] dark:bg-white/10 dark:text-[#A7E8D2]">{label}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div>
+                <label className="label" htmlFor="cu-campus"><MapPin className="mr-1 inline h-3.5 w-3.5" /> Campus</label>
+                <select id="cu-campus" className="input" value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value, batchId: "" })}>
+                  <option value="">Select campus</option>
+                  {campuses.map((c) => <option key={c._id} value={c._id}>{c.name}{c.city ? ` · ${c.city}` : ""}</option>)}
+                </select>
               </div>
               <div>
                 <label className="label" htmlFor="cu-bootcamp"><BookOpen className="mr-1 inline h-3.5 w-3.5" /> Bootcamp</label>
                 <select id="cu-bootcamp" className="input" value={form.bootcampId} onChange={(e) => setForm({ ...form, bootcampId: e.target.value, batchId: "" })}>
-                  <option value="">— None —</option>
+                  <option value="">Select bootcamp</option>
                   {bootcamps.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
                 </select>
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <label className="label" htmlFor="cu-batch"><Layers className="mr-1 inline h-3.5 w-3.5" /> Batch</label>
                 <select id="cu-batch" className="input" value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })}>
-                  <option value="">— None —</option>
+                  <option value="">Select batch</option>
                   {filteredBatches.map((b) => <option key={b._id} value={b._id}>{batchLabel(b)}</option>)}
                 </select>
-                {filteredBatches.length === 0 && <p className="mt-1 text-xs text-amber-600">No batch exists yet. <Link href="/hr/batches" className="font-semibold underline">Create a batch first</Link>, then assign it here.</p>}
-                {batchFallback && <p className="mt-1 text-xs text-muted">Showing all batches — none is linked to the selected bootcamp yet. Saving will link this user to the batch you choose.</p>}
-              </div>
-              <div className="sm:col-span-2">
-                <label className="label" htmlFor="cu-campus"><MapPin className="mr-1 inline h-3.5 w-3.5" /> Campus</label>
-                <select id="cu-campus" className="input" value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value })}>
-                  <option value="">— None —</option>
-                  {campuses.map((c) => <option key={c._id} value={c._id}>{c.name}{c.city ? ` · ${c.city}` : ""}</option>)}
-                </select>
+                {filteredBatches.length === 0 && (
+                  <p className="mt-1.5 text-xs text-amber-600">
+                    {noBatchGuidance(bootcamps.find((b) => b._id === form.bootcampId)?.name, campuses.find((c) => c._id === form.campusId)?.name)}{" "}
+                    <Link href="/hr/batches" className="font-semibold underline">Create a batch</Link>, then come back and select it here.
+                  </p>
+                )}
               </div>
             </div>
-
-            {form.role !== "hr" && (
-              <div>
-                <label className="label"><ShieldCheck className="mr-1 inline h-4 w-4 text-royal" /> Assigned permissions</label>
-                <div className="max-h-52 space-y-3 overflow-y-auto rounded-xl border border-border p-3">
-                  {Object.entries(groups).map(([group, perms]) => (
-                    <div key={group}>
-                      <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{group}</p>
-                      <div className="grid gap-1.5 sm:grid-cols-2">
-                        {perms.map((p) => (
-                          <label key={p.key} className="flex cursor-pointer items-start gap-2 rounded-lg p-1.5 text-xs hover:bg-light-blue/50">
-                            <input type="checkbox" className="mt-0.5 accent-[#08745B]" checked={form.permissions.includes(p.key)} onChange={() => togglePerm(p.key)} />
-                            <span><span className="font-semibold text-primary">{p.label}</span><span className="block text-[10.5px] text-muted">{p.description}</span></span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-1.5 text-[11px] text-muted">Deny-by-default: this {form.role} gets only the permissions you tick.</p>
-              </div>
-            )}
 
             {error && <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#DC4545]/10 px-3 py-2 text-sm text-[#B42323]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -593,7 +618,7 @@ function UserDrawer({
   };
 
   const togglePerm = (p: string) => setForm((f: any) => ({ ...f, permissions: f.permissions.includes(p) ? f.permissions.filter((x: string) => x !== p) : [...f.permissions, p] }));
-  const { options: formBatches, fallback: formBatchFallback } = useMemo(() => eligibleBatches(batches, form?.bootcampId, form?.campusId), [batches, form]);
+  const { options: formBatches } = useMemo(() => eligibleBatches(batches, form?.bootcampId, form?.campusId), [batches, form]);
   const permGroups = useMemo(() => {
     const out: Record<string, typeof PERMISSION_CATALOG> = {};
     PERMISSION_CATALOG.forEach((p) => { (out[p.group] = out[p.group] || []).push(p); });
@@ -655,7 +680,7 @@ function UserDrawer({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div><label className="label">Name</label><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
                 <div><label className="label">Role</label>
-                  <select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                  <select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value, permissions: resolvePermissionsForEdit(e.target.value, form.permissions) })}>
                     {["hr", "staff", "mentor", "student"].map((r) => <option key={r} value={r}>{r}</option>)}
                   </select>
                 </div>
@@ -665,7 +690,7 @@ function UserDrawer({
                   </select>
                 </div>
                 <div><label className="label">Campus</label>
-                  <select className="input" value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value })}>
+                  <select className="input" value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value, batchId: "" })}>
                     <option value="">— None —</option>{campuses.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
                   </select>
                 </div>
@@ -678,29 +703,41 @@ function UserDrawer({
                   <select className="input" value={form.batchId} onChange={(e) => setForm({ ...form, batchId: e.target.value })}>
                     <option value="">— None —</option>{formBatches.map((b) => <option key={b._id} value={b._id}>{batchLabel(b)}</option>)}
                   </select>
-                  {formBatches.length === 0 && <p className="mt-1 text-xs text-amber-600">No batch exists for this bootcamp and campus. <Link href="/hr/batches" className="font-semibold underline">Create a batch first</Link>, then assign it here.</p>}
-                  {formBatchFallback && <p className="mt-1 text-xs text-muted">Showing all batches — none is linked to the selected bootcamp yet. Saving will link this user to the batch you choose and activate enrollment.</p>}
+                  {formBatches.length === 0 && <p className="mt-1 text-xs text-amber-600">{noBatchGuidance(bootcamps.find((b) => b._id === form.bootcampId)?.name, campuses.find((c) => c._id === form.campusId)?.name)} <Link href="/hr/batches" className="font-semibold underline">Create a batch</Link>, then assign it here.</p>}
                 </div>
                 <div><label className="label">Phone</label><input className="input" value={form.profile.phone} onChange={(e) => setForm({ ...form, profile: { ...form.profile, phone: e.target.value } })} /></div>
                 <div><label className="label">Designation</label><input className="input" value={form.profile.designation} onChange={(e) => setForm({ ...form, profile: { ...form.profile, designation: e.target.value } })} /></div>
               </div>
-              {form.role !== "hr" && (
+              {form.role === "student" ? (
+                <p className="mt-4 rounded-xl border border-[#BFE3D6] bg-[#E9F6F1] px-3.5 py-3 text-xs text-muted dark:border-[#08745B]/40 dark:bg-[#08745B]/10">
+                  <ShieldCheck className="mr-1 inline h-3.5 w-3.5 text-[#075B49]" />
+                  Students have no admin permissions. They can only see their own attendance, assignments and results.
+                </p>
+              ) : form.role !== "hr" && (
                 <div className="mt-4">
                   <label className="label">Permissions</label>
+                  <p className="mb-2 text-[11px] text-muted">Role permissions are automatic and locked. You can add extra permissions below. QR scanning and user management are HR-only.</p>
                   <div className="max-h-56 space-y-3 overflow-y-auto rounded-xl border border-border bg-card p-3">
-                    {Object.entries(permGroups).map(([group, perms]) => (
+                    {Object.entries(permGroups).map(([group, perms]) => {
+                      const visible = perms.filter((p) => !isForbiddenForNonHr(p.key));
+                      if (visible.length === 0) return null;
+                      return (
                       <div key={group}>
                         <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{group}</p>
                         <div className="grid gap-1 sm:grid-cols-2">
-                          {perms.map((p) => (
-                            <label key={p.key} className="flex cursor-pointer items-start gap-2 rounded-lg p-1.5 text-xs hover:bg-light-blue/50">
-                              <input type="checkbox" className="mt-0.5 accent-[#08745B]" checked={form.permissions.includes(p.key)} onChange={() => togglePerm(p.key)} />
-                              <span><span className="font-semibold text-primary">{p.label}</span><span className="block text-[10.5px] text-muted">{p.description}</span></span>
+                          {visible.map((p) => {
+                            const locked = profilePermissionsForRole(form.role).includes(p.key);
+                            return (
+                            <label key={p.key} className={`flex items-start gap-2 rounded-lg p-1.5 text-xs ${locked ? "bg-[#E9F6F1] dark:bg-[#08745B]/10" : "cursor-pointer hover:bg-light-blue/50"}`}>
+                              <input type="checkbox" className="mt-0.5 accent-[#08745B]" disabled={locked} checked={locked || form.permissions.includes(p.key)} onChange={() => togglePerm(p.key)} />
+                              <span><span className="font-semibold text-primary">{p.label}</span>{locked && <span className="ml-1 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-[#075B49] ring-1 ring-[#BFE3D6]">AUTO</span>}<span className="block text-[10.5px] text-muted">{p.description}</span></span>
                             </label>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -715,7 +752,9 @@ function UserDrawer({
                 <div>
                   <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-muted">Assigned permissions</p>
                   <div className="flex flex-wrap gap-1.5">
-                    {(u.permissions || []).length === 0 ? <span className="text-xs text-muted">No explicit permissions assigned.</span> : (u.permissions || []).map((p: string) => <span key={p} className="chip">{p}</span>)}
+                    {(u.permissions || []).length === 0
+                      ? <span className="text-xs text-muted">{u.role === "student" ? "No admin permissions — own data only." : "No permissions stored yet. Use “Repair permissions” to apply the role profile."}</span>
+                      : (u.permissions || []).map((p: string) => <span key={p} className="chip">{PERMISSION_CATALOG.find((c) => c.key === p)?.label || p}</span>)}
                   </div>
                 </div>
               )}

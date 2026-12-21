@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
         // Keep the original error response.
       }
       if (Object.keys(data).length > 0) {
-        return NextResponse.json({ success: false, error: e.message, data }, { status: e.status });
+        return NextResponse.json({ success: false, error: e.message, code: e.code, data }, { status: e.status });
       }
       return fail(e.message, e.status);
     }

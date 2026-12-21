@@ -26,6 +26,7 @@ export interface IUser extends Document {
   profile: {
     phone?: string;
     avatarUrl?: string;
+    avatarPublicId?: string;
     bio?: string;
     department?: string;
     designation?: string;
@@ -66,7 +67,7 @@ const UserSchema = new Schema<IUser>(
     bootcampId: { type: Schema.Types.ObjectId, ref: "Bootcamp", index: true },
     batchId: { type: Schema.Types.ObjectId, ref: "Batch", index: true },
     campusId: { type: Schema.Types.ObjectId, ref: "Campus", index: true },
-    profile: { phone: String, avatarUrl: String, bio: String, department: String, designation: String },
+    profile: { phone: String, avatarUrl: String, avatarPublicId: String, bio: String, department: String, designation: String },
     preferences: {
       emailNotifications: { type: Boolean, default: true },
       attendanceReminders: { type: Boolean, default: true },

@@ -21,8 +21,10 @@ const createSchema = z.object({
   mentorIds: z.array(z.string()).max(20).optional(),
   capacity: z.number().int().min(1).max(1000).optional(),
   status: z.enum(["planned", "active", "completed", "archived"]).optional(),
-  bootcampId: z.string().optional().or(z.literal("")),
-  campusId: z.string().optional().or(z.literal("")),
+  // A batch must be linked to a bootcamp AND a campus. No silent default:
+  // an unlinked batch is what left students with "Batch None" / no QR.
+  bootcampId: z.string().trim().min(1, "Select a bootcamp for this batch."),
+  campusId: z.string().trim().min(1, "Select a campus for this batch."),
 });
 
 export async function GET(req: NextRequest) {
@@ -70,7 +72,6 @@ export async function POST(req: NextRequest) {
     const data = parsed.data;
 
     await connectDB();
-    const bootcamp = await ensureCanonicalBootcamp();
     const startDate = data.startDate ? new Date(data.startDate) : undefined;
     const endDate = data.endDate ? new Date(data.endDate) : undefined;
     if (startDate && endDate && endDate < startDate) return fail("End date must be on or after the start date.", 400);
@@ -86,20 +87,15 @@ export async function POST(req: NextRequest) {
     const exists = await Batch.findOne({ code: { $regex: `^${data.code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, $options: "i" } }).lean();
     if (exists) return fail("A batch with this code already exists.", 409);
 
-    let bootcampId = bootcamp._id;
-    if (data.bootcampId) {
-      if (!isValidObjectId(data.bootcampId)) return fail("Selected bootcamp is not valid.", 400);
-      const bc = await Bootcamp.findById(data.bootcampId).select("_id").lean();
-      if (!bc) return fail("Selected bootcamp does not exist.", 400);
-      bootcampId = bc._id as any;
-    }
-    let campusId: string | undefined;
-    if (data.campusId) {
-      if (!isValidObjectId(data.campusId)) return fail("Selected campus is not valid.", 400);
-      const cp = await Campus.findById(data.campusId).select("_id").lean();
-      if (!cp) return fail("Selected campus does not exist.", 400);
-      campusId = String(cp._id);
-    }
+    if (!isValidObjectId(data.bootcampId)) return fail("Selected bootcamp is not valid.", 400);
+    const bc = await Bootcamp.findById(data.bootcampId).select("_id status").lean();
+    if (!bc) return fail("Selected bootcamp does not exist.", 400);
+    if ((bc as any).status === "archived") return fail("This bootcamp is archived. Choose an active bootcamp.", 400);
+    const bootcampId = bc._id as any;
+    if (!isValidObjectId(data.campusId)) return fail("Selected campus is not valid.", 400);
+    const cp = await Campus.findById(data.campusId).select("_id").lean();
+    if (!cp) return fail("Selected campus does not exist.", 400);
+    const campusId = String(cp._id);
     const item = await Batch.create({
       bootcampId,
       campusId,
@@ -114,7 +110,7 @@ export async function POST(req: NextRequest) {
       capacity: data.capacity,
       status: data.status || "planned",
     });
-    await audit(s, "batch.created", "Batch", item._id.toString(), { code: item.code, name: item.name });
+    await audit(s, "batch.created", "Batch", item._id.toString(), { code: item.code, name: item.name, bootcampId: String(bootcampId), campusId });
     const populated = await Batch.findById(item._id).populate("mentorIds", "name email profile").populate("bootcampId", "name").populate("campusId", "name").lean();
     return ok({ item: populated, items: [populated] }, 201);
   } catch (e) {

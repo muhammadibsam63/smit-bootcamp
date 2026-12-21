@@ -88,20 +88,29 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       if (data.capacity < enrolled) return fail(`Capacity cannot be lower than the ${enrolled} enrolled students.`, 400);
       set.capacity = data.capacity;
     }
-    if (data.bootcampId) {
+    if (data.bootcampId !== undefined) {
+      if (!data.bootcampId) return fail("Select a bootcamp for this batch.", 400);
       if (!isValidObjectId(data.bootcampId)) return fail("Selected bootcamp is not valid.", 400);
-      const bc = await Bootcamp.findById(data.bootcampId).select("_id").lean();
+      const bc = await Bootcamp.findById(data.bootcampId).select("_id status").lean();
       if (!bc) return fail("Selected bootcamp does not exist.", 400);
+      if ((bc as any).status === "archived") return fail("This bootcamp is archived. Choose an active bootcamp.", 400);
       set.bootcampId = bc._id;
     }
     if (data.campusId !== undefined) {
-      if (!data.campusId) set.campusId = null;
-      else {
-        if (!isValidObjectId(data.campusId)) return fail("Selected campus is not valid.", 400);
-        const cp = await Campus.findById(data.campusId).select("_id").lean();
-        if (!cp) return fail("Selected campus does not exist.", 400);
-        set.campusId = cp._id;
-      }
+      if (!data.campusId) return fail("Select a campus for this batch.", 400);
+      if (!isValidObjectId(data.campusId)) return fail("Selected campus is not valid.", 400);
+      const cp = await Campus.findById(data.campusId).select("_id").lean();
+      if (!cp) return fail("Selected campus does not exist.", 400);
+      set.campusId = cp._id;
+    }
+    // Final linkage must be complete (archive-only requests are exempt so a
+    // legacy unlinked batch can still be archived). This forces HR to fix
+    // the bootcamp/campus link the next time a legacy batch is edited.
+    if (!data.archive) {
+      const finalBootcampId = (set.bootcampId as any) ?? item.bootcampId;
+      const finalCampusId = (set.campusId as any) ?? item.campusId;
+      if (!finalBootcampId) return fail("Select a bootcamp for this batch.", 400);
+      if (!finalCampusId) return fail("Select a campus for this batch.", 400);
     }
     if (data.archive) set.status = "archived";
     else if (data.status !== undefined) set.status = data.status;

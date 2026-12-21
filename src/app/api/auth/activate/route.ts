@@ -3,7 +3,7 @@ import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models/User";
 import { Invitation } from "@/lib/models/Identity";
-import { Enrollment } from "@/lib/models/Academic";
+import { ensureStudentEnrollment } from "@/lib/enrollment-repair";
 import { hashPassword, passwordPolicy } from "@/lib/auth/password";
 import { hashToken } from "@/lib/auth/tokens";
 import { revokeUserSessions } from "@/lib/auth/session";
@@ -80,13 +80,11 @@ export async function POST(req: NextRequest) {
     await user.save();
     await revokeUserSessions(user._id.toString());
 
-    // If HR assigned a batch to a student, create the enrollment now that the account is active.
+    // If HR assigned a batch to a student, ensure the enrollment now that
+    // the account is active. (The old $setOnInsert-only upsert left a
+    // previously withdrawn enrollment withdrawn forever.)
     if (user.role === "student" && user.batchId) {
-      await Enrollment.updateOne(
-        { studentId: user._id, batchId: user.batchId },
-        { $setOnInsert: { status: "active", enrolledAt: new Date() } },
-        { upsert: true }
-      );
+      await ensureStudentEnrollment(user, { mode: "hr_save", actor: null, ip });
     }
 
     await audit(

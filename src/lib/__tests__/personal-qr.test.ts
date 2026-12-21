@@ -1,23 +1,45 @@
 import { describe, expect, it } from "vitest";
-import { eligibilityError, personalQrState, userCode, PERSONAL_QR_TTL_SECONDS } from "@/lib/personal-qr";
+import {
+  assertHrScanner,
+  eligibilityError,
+  personalQrState,
+  userCode,
+  PersonalQrError,
+  PERSONAL_QR_TTL_SECONDS,
+} from "@/lib/personal-qr";
 import { generateChallenge, parseQrPayload, signQrChallenge } from "@/lib/auth/tokens";
 
 const active = { accountStatus: "active" };
 
 describe("personal QR eligibility", () => {
   it("student: requires active enrollment, active batch and bootcamp", () => {
+    // No batch assigned at all (production "checking" case): precise next step.
     expect(eligibilityError("student", { ...active })).toBe(
-      "No active enrollment found. Ask HR to assign you to a batch."
+      "No batch is assigned to you yet. Ask HR to assign you to a batch."
     );
+    // Batch assigned but enrollment missing and self-heal blocked: repair reason wins.
+    expect(
+      eligibilityError("student", {
+        ...active,
+        hasAssignedBatch: true,
+        repairBlockedReason: "Your batch is not linked to a campus. Ask HR to add a campus to your batch.",
+      })
+    ).toMatch(/not linked to a campus/i);
+    expect(
+      eligibilityError("student", { ...active, hasAssignedBatch: true, enrollmentStatus: "suspended" })
+    ).toMatch(/enrollment is suspended/i);
+    expect(
+      eligibilityError("student", { ...active, hasAssignedBatch: true, enrollmentStatus: "completed" })
+    ).toMatch(/enrollment is completed/i);
     expect(eligibilityError("student", { ...active, hasActiveEnrollment: true, batchStatus: "planned" })).toMatch(
-      /batch is not active/i
+      /has not started yet/i
     );
     expect(eligibilityError("student", { ...active, hasActiveEnrollment: true, batchStatus: null })).toMatch(
       /batch is not active/i
     );
     expect(
       eligibilityError("student", { ...active, hasActiveEnrollment: true, batchStatus: "active", hasBootcamp: false })
-    ).toMatch(/bootcamp was not found/i);
+    ).toMatch(/not linked to a bootcamp/i);
     expect(
       eligibilityError("student", { ...active, hasActiveEnrollment: true, batchStatus: "active", hasBootcamp: true })
     ).toBeNull();
@@ -39,6 +61,12 @@ describe("personal QR eligibility", () => {
     );
     expect(eligibilityError("mentor", { ...active, mentorAssigned: true })).toBeNull();
     expect(eligibilityError("mentor", { ...active, hasBatchId: true })).toBeNull();
+    expect(
+      eligibilityError("mentor", { ...active, mentorAssigned: true, assignmentBatchStatus: "archived" })
+    ).toMatch(/assigned batch is not active/i);
+    expect(
+      eligibilityError("mentor", { ...active, mentorAssigned: true, assignmentBatchStatus: "active" })
+    ).toBeNull();
   });
 
   it("suspended, deleted and inactive accounts are never eligible", () => {
@@ -125,5 +153,29 @@ describe("userCode", () => {
     expect(userCode("507f1f77bcf86cd799439011")).toBe("SMIT-439011");
     expect(userCode("507f1f77bcf86cd79943abcd")).toBe("SMIT-43ABCD");
     expect(userCode("")).toMatch(/^SMIT-[A-Z0-9]{6}$/);
+  });
+});
+
+
+describe("HR-only scanning", () => {
+  const session = (role: string) =>
+    ({ id: "u1", email: "a@b.c", name: "A", role, permissions: ["attendance.qr.scan"], permissionsCustomized: true }) as any;
+
+  it("allows HR", () => {
+    expect(() => assertHrScanner(session("hr"))).not.toThrow();
+  });
+
+  it("hard-denies student/staff/mentor even with a scan permission (scan != attendance)", () => {
+    for (const role of ["student", "staff", "mentor"]) {
+      try {
+        assertHrScanner(session(role));
+        expect.unreachable(`${role} must not scan`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(PersonalQrError);
+        expect((e as PersonalQrError).status).toBe(403);
+        expect((e as PersonalQrError).code).toBe("HR_ONLY_SCAN");
+        expect((e as Error).message).toBe("Only HR can scan attendance QR codes.");
+      }
+    }
   });
 });

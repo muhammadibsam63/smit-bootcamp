@@ -4,15 +4,17 @@ import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models/User";
 import { EmailVerification } from "@/lib/models/Identity";
 import { getSession } from "@/lib/auth/session";
-import { hasPermission, sanitizePermissions, ALL_PERMISSIONS } from "@/lib/auth/permissions";
+import { hasPermission, ALL_PERMISSIONS } from "@/lib/auth/permissions";
+import { resolvePermissionsForCreate } from "@/lib/role-permissions";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { audit, newCorrelationId } from "@/lib/audit";
 import { SecurityEvent } from "@/lib/models/AuditLog";
-import { Batch } from "@/lib/models/Academic";
+import { Batch, Enrollment } from "@/lib/models/Academic";
 import { isValidObjectId } from "mongoose";
 import { generateOtp, hashOtp } from "@/lib/auth/tokens";
 import { sendEmail, otpEmail, appBaseUrl } from "@/lib/email";
 import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
+import { ensureStudentEnrollment } from "@/lib/enrollment-repair";
 
 function escapeRegex(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -135,18 +137,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Validate batch and sync bootcamp/campus from it (batch is source of truth).
+    // Validate bootcamp/campus/batch. A chosen batch must belong to the
+    // selected bootcamp and campus (the New User form only offers matching
+    // batches; enforce the same rule server-side), then sync from the batch.
     let bootcampId = d.bootcampId || undefined;
     let campusId = d.campusId || undefined;
+    if (bootcampId && !isValidObjectId(bootcampId)) return fail("Selected bootcamp is not valid.", 400);
+    if (campusId && !isValidObjectId(campusId)) return fail("Selected campus is not valid.", 400);
     if (d.batchId) {
       if (!isValidObjectId(d.batchId)) return fail("Selected batch is not valid.", 400);
       const batch = await Batch.findById(d.batchId).select("bootcampId campusId status").lean();
       if (!batch) return fail("Selected batch does not exist. Create a batch first, then assign it.", 400);
       if (["archived", "cancelled", "completed"].includes(batch.status)) return fail("This batch is not active. Choose a planned or active batch.", 400);
+      if (bootcampId && String(batch.bootcampId) !== bootcampId) return fail("This batch does not belong to the selected bootcamp. Choose a matching batch.", 400);
+      if (campusId && batch.campusId && String(batch.campusId) !== campusId) return fail("This batch is not at the selected campus. Choose a matching batch.", 400);
       bootcampId = String(batch.bootcampId);
       if (batch.campusId) campusId = String(batch.campusId);
     }
-    const permissions = d.role === "hr" ? [] : sanitizePermissions(d.role, d.permissions);
+    // Role profile is always applied server-side. Any frontend-supplied keys
+    // are only custom extras, filtered by policy (never qr.scan / users.*).
+    const permissions = resolvePermissionsForCreate(d.role, d.permissions);
     let user;
     try {
       user = await User.create({
@@ -167,6 +177,12 @@ export async function POST(req: NextRequest) {
     } catch (err: any) {
       if (err?.code === 11000) return fail(`A ${d.role} account with this email already exists.`, 409);
       throw err;
+    }
+
+    // Student created with a batch: create the enrollment now (idempotent),
+    // instead of waiting for activation, so HR lists and QR agree from day one.
+    if (user.role === "student" && user.batchId) {
+      await ensureStudentEnrollment(user, { mode: "hr_save", actor: s, ip });
     }
 
     const otp = generateOtp();
@@ -208,6 +224,7 @@ export async function POST(req: NextRequest) {
         email,
         role: d.role,
         status: user.status,
+        permissions,
         emailSent: sent.ok,
         emailError: sent.ok ? undefined : sent.error || "The email provider could not deliver the verification code.",
       },

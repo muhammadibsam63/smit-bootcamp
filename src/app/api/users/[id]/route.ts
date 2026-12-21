@@ -8,10 +8,13 @@ import { Batch, Enrollment } from "@/lib/models/Academic";
 import { isValidObjectId } from "mongoose";
 import { AuditLog, SecurityEvent } from "@/lib/models/AuditLog";
 import { getSession, revokeUserSessions } from "@/lib/auth/session";
-import { hasPermission, sanitizePermissions } from "@/lib/auth/permissions";
+import { hasPermission } from "@/lib/auth/permissions";
+import { resolvePermissionsForEdit, selfRoleOrPermissionChangeError } from "@/lib/role-permissions";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { audit, newCorrelationId } from "@/lib/audit";
 import { clientIp } from "@/lib/rate-limit";
+import { ensureStudentEnrollment } from "@/lib/enrollment-repair";
+import { mergeProfilePatch, profileDisplayFields } from "@/lib/uploads";
 
 async function activeHrCount() {
   return User.countDocuments({ role: "hr", status: "active", deletedAt: { $exists: false } });
@@ -68,6 +71,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       recentAttendance,
       auditHistory,
       mfaEnabled: (user as any).mfaEnabled,
+      display: profileDisplayFields(user as any),
     });
   } catch (e) {
     return handleApiError(e);
@@ -88,7 +92,8 @@ const patchSchema = z.object({
       designation: z.string().max(80).optional(),
       department: z.string().max(80).optional(),
       bio: z.string().max(600).optional(),
-      avatarUrl: z.string().max(500).optional(),
+      avatarUrl: z.string().max(500).nullable().optional(),
+      avatarPublicId: z.string().max(300).nullable().optional(),
     })
     .optional(),
 });
@@ -116,7 +121,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       const parsed = selfSchema.safeParse(body);
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input", 400);
       if (parsed.data.name) user.name = parsed.data.name;
-      if (parsed.data.profile) user.profile = { ...(user.profile || {}), ...parsed.data.profile } as any;
+      if (parsed.data.profile) user.profile = mergeProfilePatch(user.profile as any, parsed.data.profile) as any;
       await user.save();
       return ok({ updated: true });
     }
@@ -145,14 +150,24 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
     if (d.status === "suspended" && s.id === id) return fail("You cannot suspend your own account.", 400);
 
+    // Nobody may change their own role or permissions, HR included.
+    const selfError = selfRoleOrPermissionChangeError(s.id, id, {
+      roleChanged: d.role !== undefined && d.role !== before.role,
+      permissionsChanged: d.permissions !== undefined,
+    });
+    if (selfError) return fail(selfError, 403);
+
     if (d.name !== undefined) user.name = d.name;
     if (d.role !== undefined) user.role = d.role;
-    if (d.permissions !== undefined) {
-      user.permissions = user.role === "hr" ? [] : sanitizePermissions(user.role, d.permissions);
-      user.permissionsCustomized = true;
+    // Role change re-applies the new role profile (legit custom extras are
+    // preserved, forbidden keys stripped). An explicit permission list from
+    // Edit defines the custom extras; profile keys always stay.
+    if (d.role !== undefined || d.permissions !== undefined) {
+      user.permissions = resolvePermissionsForEdit(user.role, before.permissions, d.permissions);
+      user.permissionsCustomized = user.role !== "hr";
     }
     if (d.role === "hr") { user.permissions = []; user.permissionsCustomized = false; }
-    if (d.profile) user.profile = { ...(user.profile || {}), ...d.profile } as any;
+    if (d.profile) user.profile = mergeProfilePatch(user.profile as any, d.profile) as any;
     if (d.bootcampId !== undefined) user.bootcampId = (d.bootcampId || null) as any;
     if (d.batchId !== undefined) user.batchId = (d.batchId || null) as any;
     if (d.campusId !== undefined) user.campusId = (d.campusId || null) as any;
@@ -163,6 +178,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       const batch = await Batch.findById(d.batchId).select("bootcampId campusId status").lean();
       if (!batch) return fail("Selected batch does not exist. Create a batch first, then assign it.", 400);
       if (["archived", "cancelled", "completed"].includes(batch.status)) return fail("This batch is not active. Choose a planned or active batch.", 400);
+      if (d.bootcampId && String(batch.bootcampId) !== d.bootcampId) {
+        return fail("This batch belongs to a different bootcamp. Choose a batch for the selected bootcamp, or create one first.", 400);
+      }
+      if (d.campusId && batch.campusId && String(batch.campusId) !== d.campusId) {
+        return fail("This batch belongs to a different campus. Choose a batch for the selected campus, or create one first.", 400);
+      }
       user.bootcampId = batch.bootcampId as any;
       if (batch.campusId) user.campusId = batch.campusId as any;
     }
@@ -190,20 +211,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (d.role !== undefined && d.role !== before.role) revokeSessions = true;
 
     await user.save();
-    // Keep the Enrollment record in sync when HR assigns/changes a student's batch.
-    // (Root cause of "No active enrollment found": batch was set on User only.)
-    if (user.role === "student" && d.batchId !== undefined) {
+    // Keep the Enrollment record in sync on EVERY HR save of a student,
+    // not only when batchId changed in this request: a student whose
+    // enrollment drifted (missing/withdrawn while batchId stayed set) is
+    // repaired here, idempotently, and the repair is audit-logged.
+    if (user.role === "student") {
       if (user.batchId) {
-        await Enrollment.updateMany(
-          { studentId: user._id, batchId: { $ne: user.batchId }, status: "active" },
-          { $set: { status: "withdrawn" }, $push: { history: { status: "withdrawn", at: new Date(), by: s.id, note: "Batch changed by HR" } } }
-        );
-        await Enrollment.updateOne(
-          { studentId: user._id, batchId: user.batchId },
-          { $set: { status: "active" }, $setOnInsert: { enrolledAt: new Date() }, $push: { history: { status: "active", at: new Date(), by: s.id, note: "Assigned by HR" } } },
-          { upsert: true }
-        );
-      } else {
+        await ensureStudentEnrollment(user, { mode: "hr_save", actor: s, ip });
+      } else if (d.batchId !== undefined) {
         await Enrollment.updateMany(
           { studentId: user._id, status: "active" },
           { $set: { status: "withdrawn" }, $push: { history: { status: "withdrawn", at: new Date(), by: s.id, note: "Batch removed by HR" } } }

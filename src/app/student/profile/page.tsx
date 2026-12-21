@@ -4,9 +4,10 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   UserRound, Mail, Phone, Camera, Save, Loader2, CheckCircle2, AlertCircle, Lock, Eye, EyeOff,
-  ShieldCheck, MonitorSmartphone, Bell, Loader2 as Spinner, LogOut, KeyRound, Globe, Trash2, Info,
+  ShieldCheck, MonitorSmartphone, Bell, Loader2 as Spinner, LogOut, KeyRound, Globe, Trash2, Info, RefreshCw,
 } from "@/components/icons";
 import { useAuth } from "@/components/AuthContext";
+import { extractProfileRecord, profileDisplayFields } from "@/lib/uploads";
 
 type Msg = { type: "ok" | "err"; text: string } | null;
 
@@ -59,6 +60,8 @@ export default function StudentProfile() {
   const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [avatarMsg, setAvatarMsg] = useState<Msg>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [lastFile, setLastFile] = useState<File | null>(null);
 
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [showPw, setShowPw] = useState({ current: false, next: false, confirm: false });
@@ -87,7 +90,7 @@ export default function StudentProfile() {
         const res = await fetch(`/api/users/${user.id}`, { credentials: "include" });
         const json = await res.json();
         if (!cancelled && res.ok) {
-          const u = json.data;
+          const u: any = extractProfileRecord(json);
           setRecord(u);
           setName(u.name || "");
           setPhone(u.profile?.phone || "");
@@ -105,8 +108,10 @@ export default function StudentProfile() {
     setAvatarMsg(null);
     if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) { setAvatarMsg({ type: "err", text: "Use a PNG, JPG, WEBP or GIF image." }); return; }
     if (file.size > 5 * 1024 * 1024) { setAvatarMsg({ type: "err", text: "Image is too large. Maximum size is 5 MB." }); return; }
+    setLastFile(file);
+    setPreviewUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(file); });
     setUploadPct(1);
-    const fd = new FormData(); fd.append("file", file);
+    const fd = new FormData(); fd.append("file", file); fd.append("purpose", "profile");
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/uploads"); xhr.withCredentials = true;
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) setUploadPct(Math.round((e.loaded / e.total) * 100)); };
@@ -116,10 +121,10 @@ export default function StudentProfile() {
         const json = JSON.parse(xhr.responseText);
         if (xhr.status < 200 || xhr.status >= 300 || !json.success) throw new Error(json.error || "Upload failed");
         const url = json.data.url;
-        const res = await fetch(`/api/users/${user!.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ profile: { avatarUrl: url } }) });
-        const pj = await res.json();
-        if (!res.ok) throw new Error(pj.error || "Could not save photo");
+        // Server already saved avatarUrl + publicId to the profile.
         setAvatarUrl(url);
+        setPreviewUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return ""; });
+        setLastFile(null);
         setRecord((r: any) => ({ ...r, profile: { ...(r?.profile || {}), avatarUrl: url } }));
         setAvatarMsg({ type: "ok", text: "Profile photo updated." });
       } catch (e: any) { setAvatarMsg({ type: "err", text: e.message || "Could not upload photo" }); }
@@ -133,7 +138,7 @@ export default function StudentProfile() {
     if (!user) return;
     setSavingProfile(true); setProfileMsg(null);
     try {
-      const res = await fetch(`/api/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ name: name.trim(), profile: { phone: phone.trim(), bio: bio.trim(), avatarUrl } }) });
+      const res = await fetch(`/api/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ name: name.trim() || record?.name, profile: { phone: phone.trim(), bio: bio.trim(), ...(avatarUrl.trim() ? { avatarUrl: avatarUrl.trim() } : {}) } }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not save profile");
       await refresh();
@@ -197,6 +202,7 @@ export default function StudentProfile() {
     return <div className="space-y-6"><div className="skeleton h-40" /><div className="grid gap-6 lg:grid-cols-3"><div className="skeleton h-80 lg:col-span-2" /><div className="skeleton h-80" /></div></div>;
   }
 
+  const display = profileDisplayFields(record);
   const initials = (record?.name || user?.name || "U").split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase();
   const pwInputs = [
     { key: "current" as const, label: "Current password", auto: "current-password" },
@@ -214,16 +220,16 @@ export default function StudentProfile() {
 
       {/* Identity card */}
       <div className="card overflow-hidden">
-        <div className="relative h-24 bg-gradient-to-br from-[#075B49] via-[#08745B] to-[#08745B]">
+        <div className="relative h-24 bg-gradient-to-br from-[#DFF3E8] via-[#B9E5D5] to-[#F7EBC8]">
           <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
           <div className="absolute -right-6 -top-10 h-32 w-32 rounded-full bg-[#F5C45E]/30 blur-2xl" aria-hidden="true" />
         </div>
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <div className="relative -mt-12 h-24 w-24 shrink-0">
-              {avatarUrl ? (
+              {(previewUrl || avatarUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarUrl} alt="Profile photo" className="h-24 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-card" />
+                <img src={previewUrl || avatarUrl} alt="Profile photo" className="h-24 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-card" />
               ) : (
                 <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F5C45E] to-[#F5C45E] font-display text-2xl font-extrabold text-[#075B49] shadow-xl ring-4 ring-card">{initials}</span>
               )}
@@ -233,11 +239,14 @@ export default function StudentProfile() {
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadAvatar(f); e.target.value = ""; }} />
             </div>
             <div className="min-w-0 sm:pb-1">
-              <h3 className="truncate font-display text-xl font-extrabold text-primary">{record?.name || user?.name}</h3>
-              <p className="truncate text-sm text-muted">{record?.email || user?.email}</p>
+              <h3 className="truncate font-display text-xl font-extrabold text-primary">{display.name || user?.name}</h3>
+              <p className="truncate text-sm text-muted">{display.email || user?.email}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
-                <span className="badge bg-light-blue text-royal-dark dark:text-royal">{record?.role || user?.role}</span>
-                <span className="badge bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]">{record?.status || "active"}</span>
+                <span className="badge bg-light-blue text-royal-dark dark:text-royal">{display.role || user?.role}</span>
+                <span className="badge bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]">{display.status || "active"}</span>
+                <span className="badge bg-[#B9E5D5]/50 text-[#075B49] dark:text-[#B9E5D5]">{display.bootcamp}</span>
+                <span className="badge bg-[#B9E5D5]/50 text-[#075B49] dark:text-[#B9E5D5]">{display.batch}</span>
+                <span className="badge bg-[#F7EBC8]/70 text-[#7A5A12] dark:text-[#F5C45E]">{display.campus}</span>
               </div>
             </div>
           </div>
@@ -248,7 +257,16 @@ export default function StudentProfile() {
           </div>
         </div>
         {uploadPct != null && <div className="mx-5 mb-4 h-1.5 overflow-hidden rounded-full bg-light-blue sm:mx-6"><div className="h-full rounded-full bg-royal transition-all" style={{ width: `${uploadPct}%` }} /></div>}
-        {avatarMsg && <div className="px-5 pb-4 sm:px-6"><Notice msg={avatarMsg} /></div>}
+        {avatarMsg && (
+          <div className="flex flex-wrap items-center gap-3 px-5 pb-4 sm:px-6">
+            <div className="min-w-0 flex-1"><Notice msg={avatarMsg} /></div>
+            {avatarMsg.type === "err" && lastFile && uploadPct == null && (
+              <button type="button" onClick={() => uploadAvatar(lastFile)} className="btn btn-secondary btn-sm shrink-0">
+                <RefreshCw className="h-3.5 w-3.5" /> Retry upload
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
@@ -268,7 +286,7 @@ export default function StudentProfile() {
                 <label className="label" htmlFor="pf-email">Email address <span className="font-normal text-muted">(managed by HR)</span></label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <input id="pf-email" className="input cursor-not-allowed pl-10 opacity-70" value={record?.email || ""} readOnly aria-readonly="true" />
+                  <input id="pf-email" className="input cursor-not-allowed pl-10 opacity-70" value={display.email || user?.email || ""} readOnly aria-readonly="true" />
                 </div>
               </div>
               <div>
@@ -293,7 +311,7 @@ export default function StudentProfile() {
             <Notice msg={profileMsg} />
             <div className="flex flex-wrap items-center gap-3">
               <button type="submit" className="btn btn-primary" disabled={savingProfile}>{savingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {savingProfile ? "Saving…" : "Save changes"}</button>
-              {avatarUrl && <button type="button" className="btn btn-ghost btn-sm text-muted" onClick={() => setAvatarUrl("")}><Trash2 className="h-3.5 w-3.5" /> Remove photo URL</button>}
+              {avatarUrl && <button type="button" className="btn btn-ghost btn-sm text-muted" onClick={async () => { try { const r = await fetch(`/api/users/${user!.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ profile: { avatarUrl: null, avatarPublicId: null } }) }); if (!r.ok) throw new Error((await r.json()).error || "Could not remove photo"); setAvatarUrl(""); setAvatarMsg({ type: "ok", text: "Profile photo removed." }); } catch (e: any) { setAvatarMsg({ type: "err", text: e.message }); } }}><Trash2 className="h-3.5 w-3.5" /> Remove photo</button>}
             </div>
           </form>
 
@@ -347,6 +365,9 @@ export default function StudentProfile() {
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><dt className="text-muted">Role</dt><dd className="font-semibold capitalize text-primary">{record?.role || user?.role}</dd></div>
               <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><dt className="text-muted">Account status</dt><dd className="font-semibold capitalize text-success">{record?.status || "active"}</dd></div>
+              <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><dt className="text-muted">Bootcamp</dt><dd className="font-semibold text-primary">{display.bootcamp}</dd></div>
+              <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><dt className="text-muted">Batch</dt><dd className="font-semibold text-primary">{display.batch}</dd></div>
+              <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><dt className="text-muted">Campus</dt><dd className="font-semibold text-primary">{display.campus}</dd></div>
               <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><dt className="text-muted">Two-factor (MFA)</dt><dd className={`font-semibold ${record?.mfaEnabled ? "text-success" : "text-muted"}`}>{record?.mfaEnabled ? "Enabled" : "Not enabled"}</dd></div>
               <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><dt className="text-muted">Last sign-in</dt><dd className="font-semibold text-primary">{record?.lastLoginAt ? new Date(record.lastLoginAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}</dd></div>
               <div className="flex items-center justify-between gap-3"><dt className="text-muted">Member since</dt><dd className="font-semibold text-primary">{record?.createdAt ? new Date(record.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}</dd></div>
