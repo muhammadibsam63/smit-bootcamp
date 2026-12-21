@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Home, CalendarCheck, QrCode, FolderKanban, ClipboardList, LifeBuoy, UserRound } from "lucide-react";
 
@@ -11,6 +12,8 @@ const nav = [
   { label: "Help", href: "/student/help", icon: <LifeBuoy className="h-4 w-4" /> },
   { label: "Profile", href: "/student/profile", icon: <UserRound className="h-4 w-4" /> },
 ];
+
+export const metadata: Metadata = { title: { default: "Student Dashboard", template: "%s · SMIT BOOTCAMP" } };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <DashboardLayout title="Student Portal" role="student" nav={nav}>{children}</DashboardLayout>;

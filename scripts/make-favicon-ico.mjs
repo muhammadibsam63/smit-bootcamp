@@ -3,7 +3,7 @@ import path from "path";
 
 const dir = path.join(process.cwd(), "public");
 const sizes = [16, 32, 48];
-const pngs = sizes.map((s) => fs.readFileSync(path.join(dir, "icons", `icon-${s}.png`)));
+const pngs = sizes.map((s) => fs.readFileSync(path.join(dir, "icons", `icon-${s}x${s}.png`)));
 
 // ICO header
 const header = Buffer.alloc(6);

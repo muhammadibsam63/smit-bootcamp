@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ShieldCheck, MailCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
+import { LogoMark } from "@/components/Logo";
 
 function Inner() {
   const sp = useSearchParams();
@@ -27,9 +28,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="hero-glow flex min-h-screen items-center justify-center px-4 py-12">
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="w-full max-w-md">
-        <Link href="/" className="mb-6 flex items-center justify-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0B1F3A] to-[#1769E0] text-sm font-black text-white">S</span>
-          <span className="font-display text-lg font-extrabold tracking-tight text-primary">SMIT BOOTCAMP</span>
+        <Link href="/" className="mb-6 flex items-center justify-center gap-2.5" aria-label="SMIT BOOTCAMP home">
+          <LogoMark className="h-10 w-10" />
+          <span className="text-left leading-tight">
+            <span className="block font-display text-lg font-extrabold tracking-tight text-primary">SMIT BOOTCAMP</span>
+            <span className="block text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted">Learn · Build · Innovate</span>
+          </span>
         </Link>
         {children}
       </motion.div>

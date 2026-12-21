@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import {
   Home, Users, UserPlus, GraduationCap, UserRound, BookOpen, ClipboardList, CalendarCheck, FileText,
@@ -38,6 +39,8 @@ const nav = [
   { label: "Settings", href: "/hr/settings", icon: <Settings className="h-4 w-4" />, group: "System" },
   { label: "Profile Management", href: "/hr/profile", icon: <UserCog className="h-4 w-4" />, group: "System" },
 ];
+
+export const metadata: Metadata = { title: { default: "HR Dashboard", template: "%s · SMIT BOOTCAMP" } };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <DashboardLayout title="HR Command Center" role="hr" nav={nav}>{children}</DashboardLayout>;

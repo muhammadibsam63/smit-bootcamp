@@ -53,7 +53,7 @@
 html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 
 body {
-  background: radial-gradient(1200px 600px at 50% -10%, rgba(57, 127, 193, 0.07), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(227, 169, 79, 0.05), transparent 55%), var(--color-bg);
+  background: radial-gradient(1200px 600px at 50% -10%, rgba(23, 105, 224, 0.08), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(242, 190, 85, 0.07), transparent 55%), var(--color-bg);
   background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-inter), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
@@ -67,7 +67,7 @@ h1, h2, h3, h4, h5, .font-display {
   letter-spacing: -0.02em;
 }
 
-::selection { background: rgba(57, 127, 193, 0.22); }
+::selection { background: rgba(23, 105, 224, 0.22); }
 
 :focus-visible {
   outline: 2px solid var(--color-royal);
@@ -148,7 +148,7 @@ h1, h2, h3, h4, h5, .font-display {
   }
   .input::placeholder { color: color-mix(in srgb, var(--color-muted) 72%, transparent); }
   .input:hover { border-color: color-mix(in srgb, var(--color-royal) 35%, var(--color-border)); }
-  .input:focus { outline: none; border-color: var(--color-royal); box-shadow: 0 0 0 4px rgba(57, 127, 193, 0.15); background: var(--color-card); }
+  .input:focus { outline: none; border-color: var(--color-royal); box-shadow: 0 0 0 4px rgba(23, 105, 224, 0.16); background: var(--color-card); }
   select.input { appearance: auto; }
 
   .label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-primary); }
@@ -205,9 +205,9 @@ h1, h2, h3, h4, h5, .font-display {
 
   .hero-glow {
     background:
-      radial-gradient(55% 60% at 12% 8%, rgba(57, 127, 193, 0.18), transparent 70%),
-      radial-gradient(45% 50% at 92% 12%, rgba(227, 169, 79, 0.17), transparent 70%),
-      radial-gradient(50% 55% at 70% 95%, rgba(40, 104, 168, 0.10), transparent 72%),
+      radial-gradient(55% 60% at 12% 8%, rgba(23, 105, 224, 0.18), transparent 70%),
+      radial-gradient(45% 50% at 92% 12%, rgba(242, 190, 85, 0.17), transparent 70%),
+      radial-gradient(50% 55% at 70% 95%, rgba(18, 86, 184, 0.10), transparent 72%),
       linear-gradient(180deg, #F7FAFF 0%, var(--color-bg) 100%);
   }
 
@@ -219,7 +219,7 @@ h1, h2, h3, h4, h5, .font-display {
 
   .panel-brand {
     background:
-      radial-gradient(60% 80% at 88% 8%, rgba(227, 169, 79, 0.28), transparent 60%),
+      radial-gradient(60% 80% at 88% 8%, rgba(242, 190, 85, 0.28), transparent 60%),
       radial-gradient(55% 70% at 8% 92%, rgba(23, 105, 224, 0.35), transparent 62%),
       linear-gradient(135deg, #0B1F3A 0%, #10396f 48%, #1256B8 100%);
   }
@@ -302,21 +302,21 @@ h1, h2, h3, h4, h5, .font-display {
 
 .dash-hero {
   background:
-    radial-gradient(60% 80% at 92% 0%, rgba(227, 169, 79, 0.3), transparent 58%),
+    radial-gradient(60% 80% at 92% 0%, rgba(242, 190, 85, 0.3), transparent 58%),
     radial-gradient(55% 70% at 4% 100%, rgba(23, 105, 224, 0.4), transparent 62%),
     linear-gradient(135deg, #0B1F3A 0%, #10407d 50%, #1769E0 100%);
 }
 
 .dash-hero-mentor {
   background:
-    radial-gradient(60% 80% at 90% 0%, rgba(255, 255, 255, 0.28), transparent 58%),
-    radial-gradient(55% 70% at 4% 100%, rgba(18, 86, 184, 0.35), transparent 62%),
-    linear-gradient(135deg, #b97a1e 0%, #d3953a 45%, #edbd6c 100%);
+    radial-gradient(60% 80% at 90% 0%, rgba(255, 255, 255, 0.24), transparent 58%),
+    radial-gradient(55% 70% at 4% 100%, rgba(23, 105, 224, 0.35), transparent 62%),
+    linear-gradient(135deg, #6b3f0c 0%, #a86f1c 45%, #d9a84a 100%);
 }
 
 .dash-hero-staff {
   background:
-    radial-gradient(60% 80% at 90% 0%, rgba(227, 169, 79, 0.32), transparent 58%),
+    radial-gradient(60% 80% at 90% 0%, rgba(242, 190, 85, 0.28), transparent 58%),
     radial-gradient(55% 70% at 4% 100%, rgba(255, 255, 255, 0.18), transparent 62%),
     linear-gradient(135deg, #0f6f4c 0%, #16A36A 48%, #3aab88 100%);
 }

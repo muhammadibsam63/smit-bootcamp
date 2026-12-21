@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import {
   Home, QrCode, History, BookOpen, Users, FolderKanban, ClipboardList,
@@ -21,6 +22,8 @@ const nav = [
   { label: "Announcements", href: "/mentor/announcements", icon: <Bell className="h-4 w-4" />, group: "Account" },
   { label: "Profile", href: "/mentor/settings", icon: <UserRound className="h-4 w-4" />, group: "Account" },
 ];
+
+export const metadata: Metadata = { title: { default: "Mentor Dashboard", template: "%s · SMIT BOOTCAMP" } };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <DashboardLayout title="Mentor Studio" role="mentor" nav={nav}>{children}</DashboardLayout>;

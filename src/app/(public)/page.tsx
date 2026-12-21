@@ -277,7 +277,7 @@ export default function Home() {
                   </a>
                   <InstallApp variant="cta" />
                 </div>
-                <p className="mt-3 text-xs text-white/55">APK: Android 7.0+ · 1.1 MB · PWA: works on iPhone and desktop, no download needed.</p>
+                <p className="mt-3 text-xs text-white/55">APK: Android 7.0+ · 1.5 MB · PWA: works on iPhone and desktop, no download needed.</p>
 
                 <ul className="mt-7 grid gap-2.5 text-sm text-white/80 sm:grid-cols-2">
                   {[

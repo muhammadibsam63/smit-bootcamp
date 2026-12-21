@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { WifiOff, RotateCw, Home } from "lucide-react";
+import { RotateCw, Home } from "lucide-react";
+import { LogoMark } from "@/components/Logo";
 
 export default function OfflinePage() {
   return (
     <main className="hero-glow flex min-h-screen items-center justify-center px-5">
       <div className="card w-full max-w-md p-8 text-center">
-        <span className="icon-tile mx-auto h-14 w-14 rounded-2xl"><WifiOff className="h-6 w-6" /></span>
+        <LogoMark className="mx-auto h-14 w-14" />
         <h1 className="mt-5 text-2xl font-extrabold text-primary">You are offline</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           SMIT BOOTCAMP needs a connection to load live data such as attendance, assignments and dashboards. Check your connection and try again.

@@ -48,12 +48,13 @@ const writePng = async (file, size, padding, opts) => {
   await sharp(buf).png().toFile(file);
 };
 
-await writePng(path.join(out, "icon-16.png"), 16, 2);
-await writePng(path.join(out, "icon-32.png"), 32, 4);
-await writePng(path.join(out, "icon-48.png"), 48, 6);
-await writePng(path.join(out, "icon-192.png"), 192, 26);
-await writePng(path.join(out, "icon-512.png"), 512, 70);
+await writePng(path.join(out, "icon-16x16.png"), 16, 2);
+await writePng(path.join(out, "icon-32x32.png"), 32, 4);
+await writePng(path.join(out, "icon-48x48.png"), 48, 6);
+await writePng(path.join(out, "icon-192x192.png"), 192, 26);
+await writePng(path.join(out, "icon-512x512.png"), 512, 70);
 await writePng(path.join(out, "apple-touch-icon.png"), 180, 24);
+await writePng(path.join(process.cwd(), "public", "apple-touch-icon.png"), 180, 24);
 await writePng(path.join(out, "icon-maskable-512.png"), 512, 110, { maskable: true });
 await writePng(path.join(android, "foreground-512.png"), 512, 110, { transparent: true });
 await writePng(path.join(android, "background-512.png"), 512, 0);
