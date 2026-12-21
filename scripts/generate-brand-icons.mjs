@@ -40,4 +40,15 @@ const header=Buffer.alloc(6);header.writeUInt16LE(1,2);header.writeUInt16LE(3,4)
 let offset=6+48;const entries=[];
 sizes.forEach((s,i)=>{const e=Buffer.alloc(16);e.writeUInt8(s,0);e.writeUInt8(s,1);e.writeUInt16LE(1,4);e.writeUInt16LE(32,6);e.writeUInt32LE(pngs[i].length,8);e.writeUInt32LE(offset,12);offset+=pngs[i].length;entries.push(e);});
 fs.writeFileSync(`${pub}/favicon.ico`,Buffer.concat([header,...entries,...pngs]));
+
+// v3 versioned filenames: force browsers/installed PWAs past immutable caches of old icon URLs.
+await png(capSvg(false),512,`${pub}/icons/app-icon-v3-512.png`);
+await png(capSvg(false),192,`${pub}/icons/app-icon-v3-192.png`);
+await png(capSvg(true),512,`${pub}/icons/app-icon-v3-maskable-512.png`);
+await png(capSvg(true),192,`${pub}/icons/app-icon-v3-maskable-192.png`);
+// Overwrite legacy icon filenames so any stale reference serves the new identity, never the old blue book.
+await png(capSvg(false),512,`${pub}/icons/icon-512x512.png`);
+await png(capSvg(false),192,`${pub}/icons/icon-192x192.png`);
+await png(capSvg(true),512,`${pub}/icons/icon-maskable-512.png`);
+for(const s of [16,32,48]) await png(sSvg,s,`${pub}/icons/icon-${s}x${s}.png`);
 console.log("brand icons generated");

@@ -1,9 +1,9 @@
 /* SMIT BOOTCAMP service worker.
    Only public static assets and the offline page are cached.
    Never cache /api, dashboards, notifications or uploaded files. */
-const CACHE = "smit-static-v4";
+const CACHE = "smit-static-v5";
 const PRIVATE = ["/api/", "/hr", "/staff", "/mentor", "/student", "/notifications", "/uploads/", "/login", "/apply"];
-const PRECACHE = ["/offline", "/icons/app-icon-192.png", "/icons/app-icon-512.png", "/icons/app-icon-maskable-192.png", "/icons/app-icon-maskable-512.png", "/icons/favicon-32x32.png", "/apple-touch-icon.png"];
+const PRECACHE = ["/offline", "/icons/app-icon-v3-192.png", "/icons/app-icon-v3-512.png", "/icons/app-icon-v3-maskable-192.png", "/icons/app-icon-v3-maskable-512.png", "/icons/favicon-32x32.png?v=3", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).catch(() => undefined).then(() => self.skipWaiting()));
