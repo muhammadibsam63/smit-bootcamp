@@ -1,7 +1,11 @@
 /**
- * Shared upload + profile-photo helpers (server validation, Cloudinary
- * config/error mapping, profile field mapping). Pure functions so they can
- * be unit-tested without a live provider.
+ * Shared upload + profile-photo helpers (server validation, storage-provider
+ * selection for Vercel Blob / Cloudinary, config/error mapping, profile field
+ * mapping). Pure functions so they can be unit-tested without a live provider.
+ *
+ * Storage: Vercel Blob is primary when BLOB_READ_WRITE_TOKEN is present;
+ * Cloudinary is the fallback (token absent, or Blob upload fails while
+ * Cloudinary is configured). Secrets never leave the server.
  */
 
 export const ALLOWED_UPLOAD_TYPES: Record<string, string> = {
@@ -14,7 +18,37 @@ export const ALLOWED_UPLOAD_TYPES: Record<string, string> = {
   "text/plain": "txt",
   "text/markdown": "md",
 };
+/** Profile photos: JPEG/PNG/WebP only (no GIF). Other purposes keep ALLOWED_UPLOAD_TYPES. */
+export const PROFILE_IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+export function isProfileImageType(type: string): boolean {
+  return type in PROFILE_IMAGE_TYPES;
+}
+
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const MIN_UPLOAD_MAX_BYTES = 1 * 1024 * 1024;
+export const MAX_UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
+
+/**
+ * Configurable size limit via UPLOAD_MAX_BYTES (bytes). Defaults to 5 MB,
+ * clamped to 1–20 MB; unset/invalid/non-positive values use the default.
+ */
+export function uploadMaxBytes(env: Record<string, string | undefined> = process.env): number {
+  const raw = (env.UPLOAD_MAX_BYTES || "").trim();
+  if (!raw) return MAX_UPLOAD_BYTES;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) return MAX_UPLOAD_BYTES;
+  return Math.min(MAX_UPLOAD_MAX_BYTES, Math.max(MIN_UPLOAD_MAX_BYTES, Math.floor(parsed)));
+}
+
+export function formatMaxSize(maxBytes: number): string {
+  const mb = maxBytes / (1024 * 1024);
+  return `${Number.isInteger(mb) ? mb : mb.toFixed(1)} MB`;
+}
 
 export function magicMatches(mime: string, buf: Buffer): boolean {
   const hex = buf.subarray(0, 12).toString("hex");
@@ -31,9 +65,30 @@ export function magicMatches(mime: string, buf: Buffer): boolean {
 
 export type UploadValidation = { ok: true; ext: string } | { ok: false; status: number; error: string };
 
-export function validateUpload(type: string, size: number, buffer: Buffer): UploadValidation {
+export interface ValidateUploadOptions {
+  /** "profile" restricts to JPEG/PNG/WebP; anything else uses the general allow-list. */
+  purpose?: string;
+  maxBytes?: number;
+}
+
+export function validateUpload(
+  type: string,
+  size: number,
+  buffer: Buffer,
+  options: ValidateUploadOptions = {}
+): UploadValidation {
+  const maxBytes = options.maxBytes ?? MAX_UPLOAD_BYTES;
   if (size === 0) return { ok: false, status: 400, error: "The file is empty. Choose a file and try again." };
-  if (size > MAX_UPLOAD_BYTES) return { ok: false, status: 400, error: "File is too large. Maximum size is 5 MB." };
+  if (size > maxBytes)
+    return { ok: false, status: 400, error: `File is too large. Maximum size is ${formatMaxSize(maxBytes)}.` };
+  if (options.purpose === "profile") {
+    const ext = PROFILE_IMAGE_TYPES[type];
+    if (!ext)
+      return { ok: false, status: 400, error: "Profile photo must be a JPEG, PNG or WebP image." };
+    if (!magicMatches(type, buffer))
+      return { ok: false, status: 400, error: "File content does not match its type. Choose a real file of that type." };
+    return { ok: true, ext };
+  }
   const ext = ALLOWED_UPLOAD_TYPES[type];
   if (!ext)
     return { ok: false, status: 400, error: "File type not allowed. Use PNG, JPG, WEBP, GIF, PDF, ZIP, TXT or MD." };
@@ -66,6 +121,95 @@ export function cloudinaryConfig(env: Record<string, string | undefined> = proce
   return { cloud_name, api_key, api_secret };
 }
 
+export type UploadProvider = "vercel-blob" | "cloudinary";
+
+/**
+ * Cleaned Vercel Blob token, or null when absent/blank. Server-only: pass it
+ * straight to the Blob SDK, never log or return it.
+ */
+export function blobToken(env: Record<string, string | undefined> = process.env): string | null {
+  const token = cleanEnv(env.BLOB_READ_WRITE_TOKEN);
+  return token || null;
+}
+
+export function blobConfigured(env: Record<string, string | undefined> = process.env): boolean {
+  return blobToken(env) !== null;
+}
+
+/**
+ * Ordered providers to try: Vercel Blob first when its token is present,
+ * then Cloudinary when configured. Empty = storage not configured at all.
+ */
+export function uploadProviders(env: Record<string, string | undefined> = process.env): UploadProvider[] {
+  const providers: UploadProvider[] = [];
+  if (blobConfigured(env)) providers.push("vercel-blob");
+  if (cloudinaryConfig(env)) providers.push("cloudinary");
+  return providers;
+}
+
+/** Primary provider, or null when neither is configured. */
+export function selectUploadProvider(
+  env: Record<string, string | undefined> = process.env
+): UploadProvider | null {
+  return uploadProviders(env)[0] ?? null;
+}
+
+function safeSegment(value: string, fallback: string): string {
+  const cleaned = String(value || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+  return cleaned || fallback;
+}
+
+export interface UploadPathOptions {
+  isProfilePhoto: boolean;
+  targetUserId?: string;
+  role?: string;
+  ext: string;
+  timestamp: number;
+  /** Random hex (caller supplies crypto randomness); keeps pathnames unique. */
+  random: string;
+}
+
+/**
+ * Secure unique Blob pathname, e.g.
+ * smit-bootcamp/avatars/<userId>/<timestamp>-<random>.png
+ * (non-profile: smit-bootcamp/<role>/<timestamp>-<random>.<ext>).
+ * Segments are sanitized so no caller input can traverse or inject paths.
+ */
+export function buildBlobPathname(opts: UploadPathOptions): string {
+  const ext = safeSegment(opts.ext.toLowerCase(), "bin");
+  const random = safeSegment(opts.random, "0");
+  const file = `${opts.timestamp}-${random}.${ext}`;
+  return opts.isProfilePhoto
+    ? `smit-bootcamp/avatars/${safeSegment(opts.targetUserId || "", "user")}/${file}`
+    : `smit-bootcamp/${safeSegment(opts.role || "", "files")}/${file}`;
+}
+
+/** Cloudinary public_id: same layout, no file extension (Cloudinary convention). */
+export function buildCloudinaryPublicId(opts: UploadPathOptions): string {
+  return buildBlobPathname(opts).replace(/\.[A-Za-z0-9]+$/, "");
+}
+
+/**
+ * Which provider owns a stored asset, from its identifier (avatarPublicId /
+ * Media.publicId) and optionally its URL. Blob assets are stored as their
+ * pathname (with extension) or full blob URL; Cloudinary public_ids have no
+ * extension. Returns null when there is no identifier.
+ */
+export function detectAssetProvider(
+  identifier: string | null | undefined,
+  url?: string | null
+): UploadProvider | null {
+  const id = (identifier || "").trim();
+  const u = (url || "").trim();
+  const isBlobUrl = (v: string) => /^https?:\/\/[^/]*\.blob\.vercel-storage\.com\//i.test(v);
+  if (isBlobUrl(id) || isBlobUrl(u)) return "vercel-blob";
+  if (!id) return null;
+  if (/^https?:\/\//i.test(id)) return "cloudinary"; // non-Blob hosted URL (legacy Cloudinary)
+  // Blob pathname carries a known file extension; Cloudinary public_id does not.
+  if (/\.(png|jpe?g|webp|gif|pdf|zip|txt|md)$/i.test(id)) return "vercel-blob";
+  return "cloudinary";
+}
+
 export const STORAGE_NOT_CONFIGURED_MESSAGE =
   "Photo storage is not set up on the server yet. Please contact HR.";
 
@@ -86,7 +230,12 @@ export function providerErrorInfo(e: unknown): { code: string; message: string; 
     lower.includes("invalid signature") ||
     lower.includes("api_key mismatch") ||
     lower.includes("must supply api_key") ||
-    lower.includes("must supply cloud_name");
+    lower.includes("must supply cloud_name") ||
+    lower.includes("blob_read_write_token") ||
+    lower.includes("no token found") ||
+    lower.includes("invalid token") ||
+    lower.includes("blob store not found") ||
+    lower.includes("store not found");
   return {
     code,
     message,

@@ -9,11 +9,78 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { fail, ok, handleApiError } from "@/lib/api";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import {
+  blobToken,
+  buildBlobPathname,
+  buildCloudinaryPublicId,
   cloudinaryConfig,
+  detectAssetProvider,
+  isProfileImageType,
   providerErrorInfo,
+  uploadMaxBytes,
+  uploadProviders,
   validateUpload,
   STORAGE_NOT_CONFIGURED_MESSAGE,
+  type UploadProvider,
 } from "@/lib/uploads";
+
+interface UploadedAsset {
+  url: string;
+  /** Blob pathname or Cloudinary public_id; stored as avatarPublicId/Media.publicId. */
+  publicId: string;
+  provider: UploadProvider;
+}
+
+async function uploadToBlob(pathname: string, buffer: Buffer, contentType: string): Promise<UploadedAsset> {
+  const { put } = await import("@vercel/blob");
+  const token = blobToken();
+  const result = await put(pathname, buffer, {
+    access: "public",
+    addRandomSuffix: false, // pathname already carries timestamp + crypto random
+    contentType,
+    ...(token ? { token } : {}),
+  });
+  return { url: result.url, publicId: result.pathname, provider: "vercel-blob" };
+}
+
+async function uploadToCloudinary(publicId: string, buffer: Buffer): Promise<UploadedAsset> {
+  const cfg = cloudinaryConfig();
+  if (!cfg) throw new Error("Cloudinary is not configured");
+  const { v2: cloudinary } = await import("cloudinary");
+  cloudinary.config({ ...cfg, secure: true });
+  const uploaded = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: undefined, resource_type: "auto", public_id: publicId, overwrite: false, use_filename: false, unique_filename: false },
+      (err, result) => { if (err || !result) reject(err || new Error("Upload failed")); else resolve(result as any); }
+    );
+    stream.end(buffer);
+  });
+  return { url: uploaded.secure_url, publicId: uploaded.public_id, provider: "cloudinary" };
+}
+
+/** Best-effort delete of a stored asset on whichever provider owns it. Never throws. */
+async function deleteStoredAsset(identifier: string, url?: string | null): Promise<void> {
+  const provider = detectAssetProvider(identifier, url);
+  if (!provider || !identifier) return;
+  try {
+    if (provider === "vercel-blob") {
+      const { del } = await import("@vercel/blob");
+      const token = blobToken();
+      await del(identifier, token ? { token } : undefined);
+    } else {
+      const cfg = cloudinaryConfig();
+      if (!cfg) {
+        console.error(JSON.stringify({ event: "old_asset_delete_skipped", provider, reason: "cloudinary_not_configured" }));
+        return;
+      }
+      const { v2: cloudinary } = await import("cloudinary");
+      cloudinary.config({ ...cfg, secure: true });
+      await cloudinary.uploader.destroy(identifier);
+    }
+  } catch (e) {
+    const info = providerErrorInfo(e);
+    console.error(JSON.stringify({ event: "old_asset_delete_failed", provider, code: info.code, message: info.message }));
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -40,57 +107,83 @@ export async function POST(req: NextRequest) {
       if (!isValidObjectId(requestedTarget)) return fail("Selected user is not valid.", 400);
       targetUserId = requestedTarget;
     }
-    if (isProfilePhoto && !file.type.startsWith("image/")) {
-      return fail("Profile photo must be an image. Use PNG, JPG, WEBP or GIF.", 400);
+    if (isProfilePhoto && !isProfileImageType(file.type)) {
+      return fail("Profile photo must be a JPEG, PNG or WebP image.", 400);
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const validation = validateUpload(file.type, file.size, buffer);
+    const validation = validateUpload(file.type, file.size, buffer, {
+      purpose,
+      maxBytes: uploadMaxBytes(),
+    });
     if (!validation.ok) return fail(validation.error, validation.status);
 
-    const cfg = cloudinaryConfig();
-    if (!cfg) {
-      console.error(JSON.stringify({ event: "cloudinary_not_configured", missing: ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"].filter((n) => !process.env[n]?.trim()) }));
+    // Vercel Blob primary when BLOB_READ_WRITE_TOKEN is present, Cloudinary
+    // fallback. Storage-not-configured only when neither provider is set up.
+    const providers = uploadProviders();
+    if (providers.length === 0) {
+      console.error(JSON.stringify({ event: "upload_storage_not_configured", missing: ["BLOB_READ_WRITE_TOKEN", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"].filter((n) => !process.env[n]?.trim()) }));
       return fail(STORAGE_NOT_CONFIGURED_MESSAGE, 503);
     }
 
-    const { v2: cloudinary } = await import("cloudinary");
-    cloudinary.config({ ...cfg, secure: true });
-    const publicId = isProfilePhoto
-      ? `smit-bootcamp/avatars/${targetUserId}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}`
-      : `smit-bootcamp/${s.role}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}`;
-    let uploaded: { secure_url: string; public_id: string; bytes?: number };
-    try {
-      uploaded = await new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          { folder: undefined, resource_type: "auto", public_id: publicId, overwrite: false, use_filename: false, unique_filename: false },
-          (err, result) => { if (err || !result) reject(err || new Error("Upload failed")); else resolve(result as any); }
-        );
-        stream.end(buffer);
-      });
-    } catch (e) {
-      const info = providerErrorInfo(e);
-      // Structured log: provider code/message only, never credentials.
-      console.error(JSON.stringify({ event: "cloudinary_upload_failed", code: info.code, message: info.message }));
-      return fail(info.userMessage, 502);
+    // Resolve the profile target before uploading so a missing user never
+    // orphans an asset, and the previous photo stays untouched on failure.
+    let profileUser: any = null;
+    if (isProfilePhoto) {
+      await connectDB();
+      profileUser = await User.findById(targetUserId);
+      if (!profileUser) return fail("User not found", 404);
     }
 
-    await connectDB();
+    const pathOpts = {
+      isProfilePhoto,
+      targetUserId,
+      role: s.role,
+      ext: validation.ext,
+      timestamp: Date.now(),
+      random: crypto.randomBytes(8).toString("hex"),
+    };
 
-    // Persist profile photo (URL + publicId) and best-effort delete the old asset.
-    if (isProfilePhoto) {
-      const user = await User.findById(targetUserId);
-      if (!user) return fail("User not found", 404);
-      const oldPublicId = user.profile?.avatarPublicId;
-      user.profile = { ...(user.profile || {}), avatarUrl: uploaded.secure_url, avatarPublicId: uploaded.public_id } as any;
-      await user.save();
-      if (oldPublicId && oldPublicId !== uploaded.public_id) {
-        try {
-          await cloudinary.uploader.destroy(oldPublicId);
-        } catch (e) {
-          const info = providerErrorInfo(e);
-          console.error(JSON.stringify({ event: "cloudinary_destroy_old_avatar_failed", code: info.code, message: info.message }));
-        }
+    let uploaded: UploadedAsset | null = null;
+    let lastError: ReturnType<typeof providerErrorInfo> | null = null;
+    for (const [index, provider] of providers.entries()) {
+      try {
+        uploaded =
+          provider === "vercel-blob"
+            ? await uploadToBlob(buildBlobPathname(pathOpts), buffer, file.type)
+            : await uploadToCloudinary(buildCloudinaryPublicId(pathOpts), buffer);
+        break;
+      } catch (e) {
+        lastError = providerErrorInfo(e);
+        // Structured log: provider/code/message only, never credentials.
+        console.error(JSON.stringify({
+          event: "upload_provider_failed",
+          provider,
+          code: lastError.code,
+          message: lastError.message,
+          willFallback: index < providers.length - 1,
+        }));
+      }
+    }
+    if (!uploaded) return fail(lastError?.userMessage || "Cloud storage rejected the upload. Try again later or contact HR.", 502);
+
+    if (!isProfilePhoto) await connectDB();
+
+    // Persist profile photo (URL + identifier) only after a successful
+    // upload; delete the old asset only after the save succeeds.
+    if (isProfilePhoto && profileUser) {
+      const oldPublicId: string | undefined = profileUser.profile?.avatarPublicId;
+      const oldUrl: string | undefined = profileUser.profile?.avatarUrl;
+      profileUser.profile = { ...(profileUser.profile || {}), avatarUrl: uploaded.url, avatarPublicId: uploaded.publicId } as any;
+      try {
+        await profileUser.save();
+      } catch (e) {
+        // Roll back the new asset; the previous photo remains in place.
+        await deleteStoredAsset(uploaded.publicId, uploaded.url);
+        throw e;
+      }
+      if (oldPublicId && oldPublicId !== uploaded.publicId) {
+        await deleteStoredAsset(oldPublicId, oldUrl);
       }
     }
 
@@ -98,8 +191,8 @@ export async function POST(req: NextRequest) {
     try {
       const media = await Media.create({
         name: String(file.name || "file").slice(0, 180),
-        url: uploaded.secure_url,
-        publicId: uploaded.public_id,
+        url: uploaded.url,
+        publicId: uploaded.publicId,
         type: file.type,
         size: buffer.length,
         uploadedBy: s.id,
@@ -109,7 +202,7 @@ export async function POST(req: NextRequest) {
       console.error(JSON.stringify({ event: "media_record_failed", message: e instanceof Error ? e.message.slice(0, 200) : "unknown" }));
     }
 
-    return ok({ url: uploaded.secure_url, publicId: uploaded.public_id, mediaId, name: String(file.name || "file").slice(0, 180), size: buffer.length, type: file.type }, 201);
+    return ok({ url: uploaded.url, publicId: uploaded.publicId, provider: uploaded.provider, mediaId, name: String(file.name || "file").slice(0, 180), size: buffer.length, type: file.type }, 201);
   } catch (e) {
     return handleApiError(e);
   }

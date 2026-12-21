@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
-export type AuthUser = { id: string; email: string; name: string; role: "hr" | "staff" | "mentor" | "student"; permissions: string[] };
+export type AuthUser = { id: string; email: string; name: string; role: "hr" | "staff" | "mentor" | "student"; permissions: string[]; avatarUrl?: string | null };
 const Ctx = createContext<{ user: AuthUser | null; loading: boolean; refresh: () => Promise<void>; logout: () => Promise<void> }>({ user: null, loading: true, refresh: async () => {}, logout: async () => {} });
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);

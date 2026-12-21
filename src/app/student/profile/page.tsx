@@ -61,6 +61,7 @@ export default function StudentProfile() {
   const [avatarMsg, setAvatarMsg] = useState<Msg>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [loaded, setLoaded] = useState({ name: "", phone: "", bio: "", avatarUrl: "" });
   const [lastFile, setLastFile] = useState<File | null>(null);
 
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
@@ -96,6 +97,7 @@ export default function StudentProfile() {
           setPhone(u.profile?.phone || "");
           setBio(u.profile?.bio || "");
           setAvatarUrl(u.profile?.avatarUrl || "");
+          setLoaded({ name: u.name || "", phone: u.profile?.phone || "", bio: u.profile?.bio || "", avatarUrl: u.profile?.avatarUrl || "" });
           setPrefs({ emailNotifications: true, attendanceReminders: true, assignmentReminders: true, securityAlerts: true, ...(u.preferences || {}) });
         }
       } catch { /* ignore */ }
@@ -104,9 +106,13 @@ export default function StudentProfile() {
     return () => { cancelled = true; };
   }, [user?.id, loadSessions]);
 
+  const clearPreview = useCallback(() => {
+    setPreviewUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return ""; });
+  }, []);
+
   const uploadAvatar = (file: File) => {
     setAvatarMsg(null);
-    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) { setAvatarMsg({ type: "err", text: "Use a PNG, JPG, WEBP or GIF image." }); return; }
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) { setAvatarMsg({ type: "err", text: "Use a PNG, JPG or WEBP image." }); return; }
     if (file.size > 5 * 1024 * 1024) { setAvatarMsg({ type: "err", text: "Image is too large. Maximum size is 5 MB." }); return; }
     setLastFile(file);
     setPreviewUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(file); });
@@ -123,24 +129,42 @@ export default function StudentProfile() {
         const url = json.data.url;
         // Server already saved avatarUrl + publicId to the profile.
         setAvatarUrl(url);
-        setPreviewUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return ""; });
+        clearPreview();
         setLastFile(null);
+        setLoaded((l) => ({ ...l, avatarUrl: url }));
         setRecord((r: any) => ({ ...r, profile: { ...(r?.profile || {}), avatarUrl: url } }));
         setAvatarMsg({ type: "ok", text: "Profile photo updated." });
-      } catch (e: any) { setAvatarMsg({ type: "err", text: e.message || "Could not upload photo" }); }
+        await refresh(); // sidebar + header avatar update immediately
+      } catch (e: any) { clearPreview(); setAvatarMsg({ type: "err", text: e.message || "Could not upload photo" }); }
     };
-    xhr.onerror = () => { setUploadPct(null); setAvatarMsg({ type: "err", text: "Network error while uploading." }); };
+    xhr.onerror = () => { setUploadPct(null); clearPreview(); setAvatarMsg({ type: "err", text: "Network error while uploading." }); };
     xhr.send(fd);
+  };
+
+  const detailsDirty = name !== loaded.name || phone !== loaded.phone || bio !== loaded.bio || avatarUrl !== loaded.avatarUrl;
+
+  const resetDetails = () => {
+    setName(loaded.name); setPhone(loaded.phone); setBio(loaded.bio); setAvatarUrl(loaded.avatarUrl);
+    setProfileMsg(null);
   };
 
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    const photo = avatarUrl.trim();
+    if (photo) {
+      let valid = false;
+      try { valid = new URL(photo).protocol === "https:"; } catch { valid = false; }
+      if (!valid) { setProfileMsg({ type: "err", text: "Profile photo URL must be a valid https:// link, or upload a photo instead." }); return; }
+    }
     setSavingProfile(true); setProfileMsg(null);
     try {
       const res = await fetch(`/api/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ name: name.trim() || record?.name, profile: { phone: phone.trim(), bio: bio.trim(), ...(avatarUrl.trim() ? { avatarUrl: avatarUrl.trim() } : {}) } }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not save profile");
+      const saved = { name: name.trim() || record?.name || "", phone: phone.trim(), bio: bio.trim(), avatarUrl: photo || loaded.avatarUrl };
+      setLoaded(saved);
+      setRecord((r: any) => ({ ...r, name: saved.name, profile: { ...(r?.profile || {}), phone: saved.phone, bio: saved.bio, avatarUrl: saved.avatarUrl } }));
       await refresh();
       setProfileMsg({ type: "ok", text: "Profile saved." });
     } catch (e: any) { setProfileMsg({ type: "err", text: e.message || "Could not save profile" }); }
@@ -229,29 +253,29 @@ export default function StudentProfile() {
             <div className="relative -mt-12 h-24 w-24 shrink-0">
               {(previewUrl || avatarUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={previewUrl || avatarUrl} alt="Profile photo" className="h-24 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-card" />
+                <img src={previewUrl || avatarUrl} alt="Profile photo" className="h-24 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-card outline outline-1 outline-[#E5B94F]/50" />
               ) : (
-                <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F5C45E] to-[#F5C45E] font-display text-2xl font-extrabold text-[#075B49] shadow-xl ring-4 ring-card">{initials}</span>
+                <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F2D58A] to-[#E5B94F] font-display text-2xl font-extrabold text-[#075443] shadow-xl ring-4 ring-card outline outline-1 outline-[#E5B94F]/50">{initials}</span>
               )}
-              <button type="button" onClick={() => fileRef.current?.click()} disabled={uploadPct != null} aria-label="Upload profile photo" className="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-royal-dark shadow-lg transition hover:bg-light-blue dark:text-royal">
+              <button type="button" onClick={() => fileRef.current?.click()} disabled={uploadPct != null} aria-label="Upload profile photo" className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-royal-dark shadow-lg transition hover:bg-light-blue dark:text-royal">
                 {uploadPct != null ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
               </button>
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadAvatar(f); e.target.value = ""; }} />
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadAvatar(f); e.target.value = ""; }} />
             </div>
-            <div className="min-w-0 sm:pb-1">
-              <h3 className="truncate font-display text-xl font-extrabold text-primary">{display.name || user?.name}</h3>
-              <p className="truncate text-sm text-muted">{display.email || user?.email}</p>
+            <div className="min-w-0 max-w-full sm:pb-1">
+              <h3 className="break-words font-display text-xl font-extrabold leading-tight text-primary">{display.name || user?.name}</h3>
+              <p className="break-all text-sm text-muted">{display.email || user?.email}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
-                <span className="badge bg-light-blue text-royal-dark dark:text-royal">{display.role || user?.role}</span>
-                <span className="badge bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]">{display.status || "active"}</span>
-                <span className="badge bg-[#B9E5D5]/50 text-[#075B49] dark:text-[#B9E5D5]">{display.bootcamp}</span>
-                <span className="badge bg-[#B9E5D5]/50 text-[#075B49] dark:text-[#B9E5D5]">{display.batch}</span>
-                <span className="badge bg-[#F7EBC8]/70 text-[#7A5A12] dark:text-[#F5C45E]">{display.campus}</span>
+                <span className="badge bg-light-blue text-royal-dark dark:text-royal max-w-full whitespace-normal break-words text-left">{display.role || user?.role}</span>
+                <span className="badge bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5] max-w-full whitespace-normal break-words text-left">{display.status || "active"}</span>
+                <span className="badge bg-[#B9E5D5]/50 text-[#075B49] dark:text-[#B9E5D5] max-w-full whitespace-normal break-words text-left">{display.bootcamp}</span>
+                <span className="badge bg-[#B9E5D5]/50 text-[#075B49] dark:text-[#B9E5D5] max-w-full whitespace-normal break-words text-left">{display.batch}</span>
+                <span className="badge bg-[#F7EBC8]/70 text-[#7A5A12] dark:text-[#F5C45E] max-w-full whitespace-normal break-words text-left">{display.campus}</span>
               </div>
             </div>
           </div>
           <div className="sm:pb-1">
-            <button type="button" onClick={() => fileRef.current?.click()} disabled={uploadPct != null} className="btn btn-secondary btn-sm">
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={uploadPct != null} className="btn btn-secondary btn-sm min-h-10">
               {uploadPct != null ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />} {uploadPct != null ? `Uploading ${uploadPct}%` : "Change photo"}
             </button>
           </div>
@@ -280,7 +304,7 @@ export default function StudentProfile() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="pf-name">Full name</label>
-                <input id="pf-name" className="input" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
+                <input id="pf-name" className="input" required minLength={2} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div>
                 <label className="label" htmlFor="pf-email">Email address <span className="font-normal text-muted">(managed by HR)</span></label>
@@ -293,15 +317,16 @@ export default function StudentProfile() {
                 <label className="label" htmlFor="pf-phone">Phone number</label>
                 <div className="relative">
                   <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <input id="pf-phone" className="input pl-10" placeholder="+92 300 0000000" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <input id="pf-phone" type="tel" autoComplete="tel" inputMode="tel" className="input pl-10" placeholder="+92 300 0000000" value={phone} onChange={(e) => setPhone(e.target.value)} />
                 </div>
               </div>
               <div>
                 <label className="label" htmlFor="pf-photo">Profile photo URL <span className="font-normal text-muted">(or upload above)</span></label>
                 <div className="relative">
                   <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <input id="pf-photo" className="input pl-10" placeholder="https://…" value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} />
+                  <input id="pf-photo" type="url" inputMode="url" autoComplete="off" className="input pl-10" placeholder="https://…" value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} aria-describedby="pf-photo-help" />
                 </div>
+                <p id="pf-photo-help" className="mt-1.5 text-xs leading-relaxed text-muted">Paste a direct https:// image link, or use Change photo above to upload a PNG, JPG or WEBP.</p>
               </div>
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="pf-bio">Short bio</label>
@@ -310,8 +335,9 @@ export default function StudentProfile() {
             </div>
             <Notice msg={profileMsg} />
             <div className="flex flex-wrap items-center gap-3">
-              <button type="submit" className="btn btn-primary" disabled={savingProfile}>{savingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {savingProfile ? "Saving…" : "Save changes"}</button>
-              {avatarUrl && <button type="button" className="btn btn-ghost btn-sm text-muted" onClick={async () => { try { const r = await fetch(`/api/users/${user!.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ profile: { avatarUrl: null, avatarPublicId: null } }) }); if (!r.ok) throw new Error((await r.json()).error || "Could not remove photo"); setAvatarUrl(""); setAvatarMsg({ type: "ok", text: "Profile photo removed." }); } catch (e: any) { setAvatarMsg({ type: "err", text: e.message }); } }}><Trash2 className="h-3.5 w-3.5" /> Remove photo</button>}
+              <button type="submit" className="btn btn-primary min-h-10" disabled={savingProfile}>{savingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {savingProfile ? "Saving…" : "Save changes"}</button>
+              <button type="button" className="btn btn-secondary min-h-10" disabled={!detailsDirty || savingProfile} onClick={resetDetails}>Cancel</button>
+              {avatarUrl && <button type="button" className="btn btn-ghost btn-sm text-muted" onClick={async () => { try { const r = await fetch(`/api/users/${user!.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ profile: { avatarUrl: null, avatarPublicId: null } }) }); if (!r.ok) throw new Error((await r.json()).error || "Could not remove photo"); setAvatarUrl(""); setLoaded((l) => ({ ...l, avatarUrl: "" })); setRecord((r: any) => ({ ...r, profile: { ...(r?.profile || {}), avatarUrl: "" } })); setAvatarMsg({ type: "ok", text: "Profile photo removed." }); await refresh(); } catch (e: any) { setAvatarMsg({ type: "err", text: e.message }); } }}><Trash2 className="h-3.5 w-3.5" /> Remove photo</button>}
             </div>
           </form>
 
@@ -319,7 +345,7 @@ export default function StudentProfile() {
           <form onSubmit={changePassword} className="card space-y-4 p-5 sm:p-6">
             <div className="flex items-center gap-2.5">
               <span className="icon-tile h-10 w-10 rounded-xl"><KeyRound className="h-5 w-5" /></span>
-              <div><h3 className="font-display text-[16px] font-bold text-primary">Change password</h3><p className="text-xs text-muted">Use at least 8 characters with a letter and a number.</p></div>
+              <div><h3 className="font-display text-[16px] font-bold text-primary">Change password</h3><p className="text-xs text-muted">At least 6 characters.</p></div>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               {pwInputs.map((f) => (
